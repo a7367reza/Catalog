@@ -57,3 +57,12 @@ See [Project Architecture](PROJECT_ARCHITECTURE.md), [Decision Register](decisio
 ## 6. Closing an item
 
 Close an item only when its own acceptance criteria and evidence are met and the authoritative source is updated. Update this register, PROJECT_STATE.md, and PRODUCT_ROADMAP.md in the same documentation batch. Do not convert a proposal, synthetic proof, or focused test into broader acceptance than it demonstrates.
+
+
+## 1.1 C8.1 bounded Commerce writer / sequence audit — 2026-12-07
+
+Confirmed: `commerce/admin.py` registers `StoreProduct` and `CommercialPackage`; these are concrete Django Admin write surfaces for the two inbound Commerce→Catalog FK columns. `CommercialPackage.save()` performs `full_clean()` before persistence. Correction: `stores.views.add_product` writes the distinct `stores.Product` model and is not a writer for `commerce_storeproduct.product_variant_id`.
+
+Still OPEN: repository-wide writer closure (including generic/admin, raw SQL, fixtures and external callers), actual Admin transaction/lock prefix, exact 49 post-0050 sequence names/owners/consumers/privileges, all 171 FK constraint/column mappings, and exact 45 partial-index predicate-to-test/run mapping. The raw post-0050 sequence rows were not available in the reviewed docs; no sequence names or dispositions are inferred. See [bounded source audit](reports/CATALOG_C8_1_COMMERCE_WRITER_SEQUENCE_SOURCE_AUDIT_2026-12-07.md).
+
+No tests/workflows or database access occurred. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked. This is evidence refinement only, not architecture approval.

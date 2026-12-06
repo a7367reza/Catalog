@@ -74,3 +74,6 @@ The roadmap controls sequencing, not product authority. The state file is a snap
 - Keep the top-level `docs/` core set small; specialist details belong in the existing subfolders.
 - Do not delete historical evidence to make the index look cleaner. Mark it historical or superseded and preserve its provenance.
 - If a link cannot be verified, mark it unresolved rather than inventing a destination.
+
+
+- [C8.1 Commerce writer and sequence source audit — 2026-12-07](reports/CATALOG_C8_1_COMMERCE_WRITER_SEQUENCE_SOURCE_AUDIT_2026-12-07.md)

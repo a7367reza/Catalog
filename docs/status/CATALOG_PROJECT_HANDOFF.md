@@ -119,3 +119,13 @@ Detailed matrix and source SHAs: [C8.1 FK / transaction-path matrix](../reports/
 **Tests/workflows:** none run. **Database/runtime:** not accessed. **Local Working Tree:** not inspected. No application code, SQL, migration, grants, keys, or verifier changes.
 
 **Next action:** complete per-FK constraint/column inventory, Commerce writer callsites, exact partial-index predicate-to-test mapping, and 49-sequence classification. Then propose only justified COMMIT/ROLLBACK schedules and prepare the per-object Runtime capability matrix. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked; DQ-10 unresolved.
+
+## C8.1 Commerce writer / sequence source audit — 2026-12-07
+
+A bounded source audit confirmed Django Admin write entry points for `commerce.StoreProduct` and `commerce.CommercialPackage`. `CommercialPackage.save()` calls `full_clean()`. The apparent `stores.views.add_product` path was corrected: it writes `stores.Product`, not Commerce StoreProduct. No repository-wide writer closure or Admin transaction/lock proof is claimed.
+
+The 49 post-0050 sequence names, owning columns, consumers and privilege dispositions remain open because raw sequence inventory rows were not available in the reviewed docs. The stale 74-sequence figure remains unreconciled. See [C8.1 Commerce writer and sequence source audit](../reports/CATALOG_C8_1_COMMERCE_WRITER_SEQUENCE_SOURCE_AUDIT_2026-12-07.md).
+
+**Tests/workflows:** none. **Database/runtime:** not accessed. **Local Working Tree:** not inspected. No code, SQL, migration, grants, triggers, keys or verifier changed.
+
+**Next action:** obtain exact post-0050 sequence rows; complete repository-wide Commerce writer scan and exact FK/partial-index mappings. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked; DQ-10 unresolved.
