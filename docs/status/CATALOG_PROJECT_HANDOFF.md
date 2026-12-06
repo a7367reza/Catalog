@@ -136,3 +136,11 @@ The 49 post-0050 sequence names, owning columns, consumers and privilege disposi
 Current repo workflow run [47700786121](https://github.com/a7367reza/Catalog/actions/runs/47700786121) was triggered on an isolated branch `catalog-inventory-run/c8-1-exact-sequence-inventory-2026-12-07` at head `42e92baca17e48dc666404ecf3ecb67ad7d39953`. At checkpoint it remained in progress while initializing disposable PostgreSQL; no artifact/result was available. Do not substitute the historical artifact from `reza-7367/pinmarket-product`.
 
 After completion, retrieve the current artifact and classify the exact 49 sequences and 171 FK constraints/columns. See [inventory run checkpoint](../reports/CATALOG_C8_1_POST_0050_INVENTORY_RUN_CHECKPOINT_2026-12-07.md). No live target DB, application code, migration, grants, verifier, or deployment changed. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved.
+
+## C8.1 current-repository inventory workflow failure — 2026-12-07
+
+Run [47700786121](https://github.com/a7367reza/Catalog/actions/runs/47700786121) failed at Runtime inventory capture: the referenced `devtools/postgres_privilege_proof/inspect_actual_schema.sql` file is absent from the current repository tree. PostgreSQL service startup, role/database setup, dependencies and migrations passed (Catalog 0001–0050, Measurement through 0004, and the other installed apps). The other three identity captures and artifact upload were skipped. No inventory artifact exists from this run.
+
+The workflow, README and `run.sh` all reference the missing file. See [failure analysis](../reports/CATALOG_C8_1_POST_0050_INVENTORY_RUN_FAILURE_2026-12-07.md).
+
+**Next action:** add/review a strictly read-only schema inventory SQL query; retain all four identity captures and scoped totals; rerun the disposable workflow; then derive exact sequence/FK maps from the resulting artifact. No live target DB, migration, grants, verifier, or deployment changed. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved.

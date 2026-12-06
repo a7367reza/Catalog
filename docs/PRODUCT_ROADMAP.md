@@ -992,3 +992,11 @@ See [C8.1 Commerce writer and sequence source audit](reports/CATALOG_C8_1_COMMER
 The current repository's active `.github/workflows/catalog-schema-inventory.yml` was triggered on isolated branch `catalog-inventory-run/c8-1-exact-sequence-inventory-2026-12-07`, run [47700786121](https://github.com/a7367reza/Catalog/actions/runs/47700786121), head `42e92baca17e48dc666404ecf3ecb67ad7d39953`. At checkpoint, GitHub reports the job in progress during PostgreSQL service initialization; no artifact or conclusion is yet available. The legacy repository artifact 15952798672 is not a current-repository artifact and is not substituted.
 
 See [C8.1 post-0050 inventory run checkpoint](reports/CATALOG_C8_1_POST_0050_INVENTORY_RUN_CHECKPOINT_2026-12-07.md). After completion, extract exact 49-sequence and 171-FK rows and update the source maps. No live target database was accessed. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked.
+
+## 2026-12-07 — Current-repository schema inventory run failure
+
+Run [47700786121](https://github.com/a7367reza/Catalog/actions/runs/47700786121) completed with **failure**. The disposable PostgreSQL 18.6/PostGIS 3.6.4 service, role/database provisioning, dependency installation, and repository migrations (Catalog 0001–0050, Measurement through 0004, plus other installed app migrations) all succeeded. The first Runtime inventory capture failed because `devtools/postgres_privilege_proof/inspect_actual_schema.sql` is not tracked at the referenced path. The other three identity captures and artifact upload were skipped; no inventory artifact was produced.
+
+This exposes a repository consistency defect: the active workflow, `devtools/postgres_privilege_proof/README.md`, and `run.sh` reference the absent SQL file. No exact sequence/FK data can be inferred from this run. See [failure analysis](reports/CATALOG_C8_1_POST_0050_INVENTORY_RUN_FAILURE_2026-12-07.md).
+
+**Next action:** design/review and add the missing read-only inventory query, then rerun on a new isolated branch. Do not weaken the four-identity capture or substitute legacy artifact data. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked.

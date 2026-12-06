@@ -41,3 +41,7 @@ Accordingly, no exact post-0050 sequence names, owners, consumers, FK constraint
 - Local Working Tree was not inspected.
 - No architecture option was selected; DQ-10 remains unresolved.
 - C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked.
+
+## Final run outcome — 2026-12-07
+
+The run completed with **failure**, not in progress. Disposable PostgreSQL startup, role/database provisioning, dependency installation, and migration bootstrap all succeeded. The first Runtime inventory step failed because `devtools/postgres_privilege_proof/inspect_actual_schema.sql` is absent from the repository tree. The Migrator, Owner, and Verifier captures and artifact upload were skipped. No raw inventory artifact was created. See [failure analysis](CATALOG_C8_1_POST_0050_INVENTORY_RUN_FAILURE_2026-12-07.md). The next action is to add/review the missing read-only query and rerun on a new isolated branch.

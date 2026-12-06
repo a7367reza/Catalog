@@ -127,3 +127,13 @@ The active schema-inventory workflow in this repository was triggered on an isol
 No exact sequence/FK inventory is claimed until the current run completes and its artifact is downloaded and parsed. See [inventory run checkpoint](reports/CATALOG_C8_1_POST_0050_INVENTORY_RUN_CHECKPOINT_2026-12-07.md).
 
 No production/staging DB access or code/migration/grant/verifier change occurred. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved.
+
+## 12. C8.1 current-repository inventory workflow failure — 2026-12-07
+
+Run [47700786121](https://github.com/a7367reza/Catalog/actions/runs/47700786121) failed at the first Runtime inventory capture because `devtools/postgres_privilege_proof/inspect_actual_schema.sql` is absent from the current repository tree. Disposable PostgreSQL startup, principal/database provisioning, dependencies, and migrations (Catalog 0001–0050; Measurement through 0004; other app migrations) succeeded. Migrator/Owner/Verifier captures and artifact upload were skipped. No exact inventory rows were produced.
+
+The workflow, README and `run.sh` all reference this missing file. This is a source/repository defect, not a PostgreSQL or migration failure. See [failure analysis](reports/CATALOG_C8_1_POST_0050_INVENTORY_RUN_FAILURE_2026-12-07.md).
+
+No live target database or local Working Tree was accessed. No code, migration, grant, role, trigger, verifier, key or deployment was changed in this audit. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved.
+
+**Next action:** add a reviewed read-only inventory SQL file, validate its four identity captures, rerun the disposable workflow, then derive the exact 49-sequence and 171-FK maps from the artifact.
