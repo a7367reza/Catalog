@@ -1,8 +1,14 @@
 # PinMarket Product Catalog — Document Index
 
-**Repository:** `reza-7367/pinmarket-product`  
-**Authoritative continuation branch:** `feature/f1-provisioning-installer`  
+**Repository:** `a7367reza/Catalog`  
+**Official branch:** `main`  
 **Purpose:** First navigation point for every new ChatGPT conversation and every contributor.
+
+## Repository provenance
+
+The official repository is `a7367reza/Catalog` on `main`, initialized from snapshot baseline `6b3a3679f6cb15c7c270d6f660a44c1c2bbb66f0`. The legacy repository `reza-7367/pinmarket-product` and branch `feature/f1-provisioning-installer` are historical provenance only. The legacy Git history was not carried into this repository. Legacy commit SHAs, branch comparisons, and Actions run links must not be treated as current-repository state or test evidence.
+
+**Historical evidence from the legacy repository. Not independently verified against the current `a7367reza/Catalog` main snapshot.**
 
 Read all eight core documents at the top level of this directory at the start of a new project conversation. Then follow the specialist links relevant to the task.
 

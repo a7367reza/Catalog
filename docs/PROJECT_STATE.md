@@ -1,19 +1,29 @@
 # PinMarket Product Catalog — Project State
 
-**Snapshot date:** 2026-12-06  
-**Repository:** reza-7367/pinmarket-product  
-**Authoritative continuation branch:** feature/f1-provisioning-installer  
-**Default branch:** main  
+**Snapshot date:** 2026-12-07  
+**Repository:** `a7367reza/Catalog`  
+**Official repository branch:** `main`  
+**Default branch:** `main`  
 **Status:** Active development; not release-complete.
+
+## Current repository provenance
+
+- Official repository: `a7367reza/Catalog`.
+- Official branch: `main`.
+- Snapshot baseline transferred to this repository: `6b3a3679f6cb15c7c270d6f660a44c1c2bbb66f0`.
+- This repository is a snapshot originating from the legacy `reza-7367/pinmarket-product` repository. The legacy repository and its `feature/f1-provisioning-installer` branch are historical provenance only, not the active development source for this project.
+- The snapshot does not carry the legacy Git history. Legacy HEADs, commit SHAs, branch comparisons, and Actions run links remain historical records and are not independently verified against this repository's `main` snapshot.
+- Historical evidence label: **Historical evidence from the legacy repository. Not independently verified against the current `a7367reza/Catalog` main snapshot.**
+- GitHub API inspection verifies committed refs only; no local Working Tree was inspected for this documentation task.
 
 > Always read the live GitHub branch ref at the start of a new chat. The commit recorded below is the verified baseline for this documentation-standard implementation, not a substitute for checking the live ref again.
 
-## 1. Verified repository baseline
+## 1. Historical legacy-repository baseline (provenance only)
 
-- Active branch HEAD at completion of the main-only documentation reconciliation batch: **45e09ccf5683861138e3fcdaeba64f296122ea5f**.
+- Legacy feature-branch HEAD at completion of the main-only documentation reconciliation batch: **45e09ccf5683861138e3fcdaeba64f296122ea5f**.
 - The documentation-standardization commits after code baseline **a855086af2afdd210bda3220431c4439d1541be0** were reviewed and contain documentation-only changes; the application code baseline was not changed.
-- Default branch baseline at the comparison checkpoint: **main @ 1e0a46d5f47fc2f76c32cdeab16694a169a1d576** (the last of the eight main-only documentation commits reviewed).
-- At the live comparison immediately before this reconciliation batch, the active branch and main were diverged: active branch 633 commits ahead and 8 behind. The eight main-only commits were reviewed individually; they are documentation-only and their substantive findings are now preserved in [Product–Logistics main-branch reconciliation](reports/PRODUCT_LOGISTICS_MAIN_BRANCH_RECONCILIATION_2026-11-30.md). No merge or cherry-pick was performed. Recheck live refs before any future transfer or merge.
+- Legacy repository default-branch baseline at the comparison checkpoint: **main @ 1e0a46d5f47fc2f76c32cdeab16694a169a1d576** (the last of the eight main-only documentation commits reviewed).
+- At the live comparison immediately before this reconciliation batch, the legacy feature branch and legacy main were diverged: feature branch 633 commits ahead and 8 behind. The eight main-only commits were reviewed individually; they are documentation-only and their substantive findings are now preserved in [Product–Logistics main-branch reconciliation](reports/PRODUCT_LOGISTICS_MAIN_BRANCH_RECONCILIATION_2026-11-30.md). No merge or cherry-pick was performed. Recheck live refs before any future transfer or merge.
 - No application code, migration, database, workflow, role, grant, key, or deployment change was made in this documentation-standard work.
 
 ## 2. Current active stage
@@ -46,6 +56,10 @@ Continue C8.1 only:
 2. Reconcile the 45 partial unique indexes with owning write paths and existing concurrency evidence; preserve passing schedules.
 3. Classify all 49 sequences and the 93 effectively executable routines, including the five non-trigger helpers and PUBLIC EXECUTE surface.
 4. Define the intended Runtime read/write execution model and exact per-object privileges.
+
+**Explicit unresolved C8.1 blocker — ORM row locking:** PostgreSQL requires `UPDATE` privilege on the target relation for `SELECT ... FOR UPDATE`. A strictly SELECT-only Runtime principal therefore cannot execute the current Django ORM row-lock paths. In addition, some `SECURITY INVOKER` triggers perform dependent writes during ordinary operations. This is a blocker to record and resolve through the approved C8.1 process; it does not approve broad Runtime DML or select a new security architecture. See `docs/design/CATALOG_MEASUREMENT_RUNTIME_WRITE_MATRIX_v1.md`, §9.
+
+**DQ-10 remains unresolved.** No scope or implementation choice is inferred by this provenance update.
 5. Complete the actual-schema fixed verifier contract and prove both denied direct DML and successful ordinary workflows under the intended non-owner Runtime identity.
 6. Only after those prerequisites, revisit blocked schedule rows 6/12 and issue a formal C8.1 decision.
 
@@ -61,9 +75,9 @@ Do not repeat passing schedules without a relevant uncovered edge. Do not start 
 
 ## 6. Documentation-standard implementation record
 
-This documentation-only standard is being established on the active feature branch. The canonical documents are listed in DOCUMENT_INDEX.md. The current live branch HEAD must be queried directly before each new continuation. The 2026-12-06 documentation-structure commit is docs-only; no application code, migrations, database, workflow, role, grant, key, or deployment files were changed. This file is updated at each completed project stage; its own commit may be newer than the baseline recorded in section 1.
+The earlier documentation-standardization record refers to the legacy repository and its feature branch. For current continuation, use `a7367reza/Catalog` on `main` and query the live ref before each task. This provenance-alignment batch changes documentation only; it does not alter application code, migrations, database behavior, workflows, roles, grants, keys, or deployment.
 
 
 ## 7. Main-only documentation reconciliation — 2026-12-06
 
-The eight commits unique to `main` at the comparison checkpoint were reviewed. All eight changed documentation only. Their substantive Product–Logistics delivery alignment, post-dispatch stock-restoration defect, cancellation-test coverage gap, and Stores source-contract findings were preserved in `reports/PRODUCT_LOGISTICS_MAIN_BRANCH_RECONCILIATION_2026-11-30.md`. The cited `orders/models.py`, `orders/tests.py`, `orders/services.py`, `stores/models.py`, `stores/services.py`, and `orders/views.py` source snapshots were checked against the active branch; the cited key blobs match. No merge, cherry-pick, application-code change, test, migration, or deployment was performed. The active feature branch remains the continuation source; do not merge `main` solely to import those historical documentation commits.
+The eight commits unique to `main` at the comparison checkpoint were reviewed. All eight changed documentation only. Their substantive Product–Logistics delivery alignment, post-dispatch stock-restoration defect, cancellation-test coverage gap, and Stores source-contract findings were preserved in `reports/PRODUCT_LOGISTICS_MAIN_BRANCH_RECONCILIATION_2026-11-30.md`. The cited `orders/models.py`, `orders/tests.py`, `orders/services.py`, `stores/models.py`, `stores/services.py`, and `orders/views.py` source snapshots were checked against the active branch; the cited key blobs match. No merge, cherry-pick, application-code change, test, migration, or deployment was performed. This branch comparison is historical legacy-repository context and does not describe the current `a7367reza/Catalog` branch topology.
