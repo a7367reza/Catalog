@@ -73,3 +73,9 @@ No tests/workflows or database access occurred. C8.1 remains OPEN / BLOCKING —
 A push-triggered run of the active current-repository inventory workflow is in progress on an isolated branch: [run 47700786121](https://github.com/a7367reza/Catalog/actions/runs/47700786121). The checkpoint was taken during disposable PostgreSQL service initialization; no artifact or result was yet available. The old artifact in `reza-7367/pinmarket-product` is legacy evidence and is not treated as a current-repository artifact.
 
 **Open until artifact verification:** exact 49-sequence rows and ownership, exact 171-FK constraint/column rows, and corresponding privilege/consumer mapping. Do not assert results before the artifact is successfully downloaded and parsed. See [run checkpoint](reports/CATALOG_C8_1_POST_0050_INVENTORY_RUN_CHECKPOINT_2026-12-07.md).
+
+## 1.3 Current-repository inventory workflow failure — 2026-12-07
+
+Run [47700786121](https://github.com/a7367reza/Catalog/actions/runs/47700786121) failed at the Runtime capture because the workflow references absent file `devtools/postgres_privilege_proof/inspect_actual_schema.sql`. The disposable PostgreSQL service, principal/database setup, dependency installation and migration bootstrap succeeded; subsequent identity captures and artifact upload were skipped. README and `run.sh` also reference this missing file.
+
+**Open blocker:** create and review the read-only inventory SQL, preserving the four identity captures and exact Catalog/Measurement vs whole-public-schema scope; then rerun in a disposable branch. No inventory facts are claimed from this failed run. See [failure analysis](reports/CATALOG_C8_1_POST_0050_INVENTORY_RUN_FAILURE_2026-12-07.md).
