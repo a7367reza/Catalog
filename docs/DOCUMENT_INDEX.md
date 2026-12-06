@@ -84,3 +84,4 @@ The roadmap controls sequencing, not product authority. The state file is a snap
 - [C8.1 post-0050 inventory run failure analysis — 2026-12-07](reports/CATALOG_C8_1_POST_0050_INVENTORY_RUN_FAILURE_2026-12-07.md)
 - [C8.1 inventory query repair checkpoint — 2026-12-07](reports/CATALOG_C8_1_INVENTORY_QUERY_REPAIR_CHECKPOINT_2026-12-07.md)
 - [C8.1 exact post-0050 object inventory — 2026-12-07](reports/CATALOG_C8_1_POST_0050_EXACT_OBJECT_INVENTORY_2026-12-07.md)
+- [C8.1 exact Catalog/Measurement FK source map — 2026-12-07](reports/data/CATALOG_C8_1_FK_SOURCE_MAP_2026-12-07.csv.gz) — 171 exact source FK rows extracted from current-repository disposable inventory artifact 16009387090.

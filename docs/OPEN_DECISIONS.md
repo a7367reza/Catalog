@@ -89,3 +89,7 @@ Current-repository disposable inventory run [47701464534](https://github.com/a73
 Confirmed: all 216 public FKs are validated DEFERRABLE INITIALLY DEFERRED and NO ACTION; 171 originate from Catalog/Measurement, plus two Commerce→Catalog inbound edges. Runtime/Migrator have no effective table or sequence privileges; Owner has all; Verifier has none. All 93 Catalog/Measurement routines remain effectively EXECUTE by PUBLIC for all identities.
 
 Still OPEN: durable row-by-row 171 FK map; per-index writer and test/run trace for 45 partial predicates; direct-call classification of five routines not attached to non-internal triggers; deferred/trigger/unique wait graph closure; Runtime `select_for_update()` privilege model; fixed verifier contract and signed acceptance. No architecture choice is approved.
+
+## 1.6 C8.1 durable FK source map — 2026-12-07
+
+The 171 exact Catalog/Measurement-source FK rows from artifact 16009387090 are now persisted in [the compressed FK source map](reports/data/CATALOG_C8_1_FK_SOURCE_MAP_2026-12-07.csv.gz), with SHA-256 `e618a462b1fc3c40c340d3d9340daf8854f9a4d15890dffc64c1131fe3a013d9`. This closes the row-level extraction task, not transaction-path acceptance. Remaining: 45 partial-index writer/test mapping, trigger/deferred wait proof, five unattached routine classification, Runtime privilege/row-lock model, verifier safety and DQ-10. C8.1 stays OPEN / BLOCKING — NO-GO; C8.2 stays blocked. No architecture/security decision is inferred.
