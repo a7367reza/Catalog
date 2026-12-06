@@ -14,6 +14,9 @@ Remaining evidence/work:
 3. Freeze per-object Runtime DML/DDL/EXECUTE dispositions, including the PUBLIC EXECUTE routine surface.
 4. Complete the actual-schema fixed verifier contract and prerequisites: operation 1, signed Scope operations 4/5, signer/Actor binding, replay/atomicity/rollback, and owner/migrator-only bootstrap.
 5. Prove denied direct DML and successful ordinary application workflows under the intended actual non-owner Runtime identity.
+6. Reconcile current ORM row-lock targets with the Runtime design; a SELECT-only principal cannot execute current `select_for_update()` paths, while broad UPDATE grants remain prohibited absent explicit approval.
+7. Reconcile invoker-security trigger writes for Product initial Category history, Category Transfer decision aggregation, and MeasurementUnit revision counter/current-pointer updates.
+8. Build concrete transaction-path analysis for the 11 deferred-FK SCCs and two inbound Commerce edges; SCCs alone are not deadlock evidence.
 
 Authoritative evidence:
 - [C8.1 final gate disposition](reports/CATALOG_C8_1_FINAL_GATE_DISPOSITION_2026-12-05.md)
