@@ -107,3 +107,15 @@ Category Transfer still has only lock/validation helpers, not the full Django li
 Detailed findings and source blob SHAs: [C8.1 Runtime / lock-path source reconciliation](../reports/CATALOG_C8_1_RUNTIME_LOCK_PRIVILEGE_SOURCE_RECONCILIATION_2026-12-07.md).
 
 **Next action:** complete the concrete transaction-path matrix for the 11 SCCs and inbound Commerce edges, plus the per-object Runtime capability matrix. Preserve prior PASS evidence and do not start C8.2.
+
+## 2026-12-07 — C8.1 FK / transaction-path matrix
+
+Current `main` was reviewed at `2949c93bd1d90b16623a3de9ba949e3dad8e42a7`. The source-level matrix maps all 11 post-0050 FK SCCs to their identity/revision FK cycle, current service writers, relevant trigger dependencies, and deferred/implicit wait questions. Both Commerce inbound edges remain in scope: StoreProduct → ProductVariant and CommercialPackage → VariantPackage.
+
+The report explicitly does not equate SCCs with deadlocks. A database wait-for graph and commit/rollback schedules have not been captured or executed. Existing service-level PASS/structural evidence and the aggregate five-test partial-unique PASS record are preserved only within their proven scope; the five-test aggregate is not generalized to every one of the 45 partial unique predicates.
+
+Detailed matrix and source SHAs: [C8.1 FK / transaction-path matrix](../reports/CATALOG_C8_1_FK_TRANSACTION_PATH_MATRIX_2026-12-07.md).
+
+**Tests/workflows:** none run. **Database/runtime:** not accessed. **Local Working Tree:** not inspected. No application code, SQL, migration, grants, keys, or verifier changes.
+
+**Next action:** complete per-FK constraint/column inventory, Commerce writer callsites, exact partial-index predicate-to-test mapping, and 49-sequence classification. Then propose only justified COMMIT/ROLLBACK schedules and prepare the per-object Runtime capability matrix. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked; DQ-10 unresolved.
