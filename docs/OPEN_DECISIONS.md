@@ -9,14 +9,14 @@
 C8.1 (global lock graph, Runtime privilege boundary, and verifier safety) is not accepted. **C8.2 Category Transfer adapter/service implementation must not start until C8.1 is formally accepted.**
 
 Remaining evidence/work:
-1. Reconcile concrete transaction paths for the 11 FK strongly connected components, including deferred constraint-trigger/key-share timing and the two inbound Commerce-to-Catalog foreign keys.
+1. Complete the source-level transaction-path matrix for all 11 FK SCCs, then reconcile every FK constraint/column and deferred constraint-trigger/key-share timing; include both inbound Commerce-to-Catalog foreign keys. SCC membership is not deadlock evidence.
 2. Reconcile remaining unique/partial-index, trigger, and sequence waits without repeating already-passing schedules.
 3. Freeze per-object Runtime DML/DDL/EXECUTE dispositions, including the PUBLIC EXECUTE routine surface.
 4. Complete the actual-schema fixed verifier contract and prerequisites: operation 1, signed Scope operations 4/5, signer/Actor binding, replay/atomicity/rollback, and owner/migrator-only bootstrap.
 5. Prove denied direct DML and successful ordinary application workflows under the intended actual non-owner Runtime identity.
 6. Reconcile current ORM row-lock targets with the Runtime design; a SELECT-only principal cannot execute current `select_for_update()` paths, while broad UPDATE grants remain prohibited absent explicit approval.
 7. Reconcile invoker-security trigger writes for Product initial Category history, Category Transfer decision aggregation, and MeasurementUnit revision counter/current-pointer updates.
-8. Build concrete transaction-path analysis for the 11 deferred-FK SCCs and two inbound Commerce edges; SCCs alone are not deadlock evidence.
+8. Trace all Commerce writer callsites, map all 45 partial-unique predicates to exact service/test/run evidence, and classify all 49 sequences before proposing any new COMMIT/ROLLBACK schedule.
 
 Authoritative evidence:
 - [C8.1 final gate disposition](reports/CATALOG_C8_1_FINAL_GATE_DISPOSITION_2026-12-05.md)
@@ -25,6 +25,7 @@ Authoritative evidence:
 - [Lock-order reconciliation plan](design/CATALOG_LOCK_ORDER_RECONCILIATION_PLAN_V1.md)
 - [Schedule coverage matrix](reports/CATALOG_LOCK_ORDER_SCHEDULE_COVERAGE_2026-12-05.md)
 - [C8.1 Runtime / lock-path source reconciliation (2026-12-07)](reports/CATALOG_C8_1_RUNTIME_LOCK_PRIVILEGE_SOURCE_RECONCILIATION_2026-12-07.md)
+- [C8.1 FK / transaction-path matrix (2026-12-07)](reports/CATALOG_C8_1_FK_TRANSACTION_PATH_MATRIX_2026-12-07.md)
 
 ## 2. C8.2 — blocked
 

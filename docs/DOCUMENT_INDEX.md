@@ -62,6 +62,7 @@ The roadmap controls sequencing, not product authority. The state file is a snap
 - [Post-0050 evidence reconciliation](reports/CATALOG_C8_1_POST_0050_EVIDENCE_2026-12-06.md)
 - [Post-0050 lock-graph inventory](reports/CATALOG_C8_1_POST_0050_LOCK_GRAPH_INVENTORY_2026-12-06.md)
 - [C8.1 Runtime / lock-path source reconciliation — 2026-12-07](reports/CATALOG_C8_1_RUNTIME_LOCK_PRIVILEGE_SOURCE_RECONCILIATION_2026-12-07.md)
+- [C8.1 FK / transaction-path matrix — 2026-12-07](reports/CATALOG_C8_1_FK_TRANSACTION_PATH_MATRIX_2026-12-07.md)
 - [Lock-order reconciliation plan](design/CATALOG_LOCK_ORDER_RECONCILIATION_PLAN_V1.md)
 - [Lock-order schedule coverage](reports/CATALOG_LOCK_ORDER_SCHEDULE_COVERAGE_2026-12-05.md)
 - [Product–Logistics main-branch reconciliation (historical source findings and branch disposition)](reports/PRODUCT_LOGISTICS_MAIN_BRANCH_RECONCILIATION_2026-11-30.md)

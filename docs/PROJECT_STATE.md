@@ -94,3 +94,15 @@ The post-0050 counts remain historical disposable-artifact evidence, not a fresh
 **Tests/workflows:** none run. **Database/runtime:** not accessed. **Local Working Tree:** not inspected. **Current gate:** C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked.
 
 **Next action:** build the concrete FK/transaction-path matrix and per-object Runtime capability matrix, then present architecture alternatives for owner decision.
+
+## 9. C8.1 FK / transaction-path matrix — 2026-12-07
+
+A read-only review against current `main` HEAD `2949c93bd1d90b16623a3de9ba949e3dad8e42a7` mapped the 11 post-0050 FK SCCs to current identity/revision model references, Django service writers, relevant triggers, and deferred/implicit wait questions. Both Commerce inbound edges remain included: StoreProduct → ProductVariant and CommercialPackage → VariantPackage.
+
+The report explicitly distinguishes referential SCCs from deadlocks. No PostgreSQL lock wait graph was captured, and no COMMIT/ROLLBACK concurrency test was run in this pass. Existing focused PASS/structural evidence remains scoped; the five-test partial-unique aggregate PASS record is not expanded to all 45 predicates because the current repository evidence does not map every test to each family.
+
+See [C8.1 FK / transaction-path matrix](reports/CATALOG_C8_1_FK_TRANSACTION_PATH_MATRIX_2026-12-07.md). C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked. DQ-10 remains unresolved.
+
+**Tests/workflows:** none run. **Database/runtime:** not accessed. **Local Working Tree:** not inspected. No application code, SQL, migration, role/grant, key, or verifier change.
+
+**Next action:** complete FK constraint/column and Commerce writer inventories, map all 45 partial-index predicates to evidence, classify all 49 sequences, then prepare only justified COMMIT/ROLLBACK schedules and the Runtime per-object capability matrix.
