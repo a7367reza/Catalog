@@ -94,3 +94,16 @@ https://github.com/reza-7367/pinmarket-product/archive/refs/heads/feature/f1-pro
 ## Update rule
 
 After every completed stage, update this handoff and the relevant canonical project documents in the same active branch, commit/push, then verify the resulting branch HEAD and file contents. Never report a GitHub update as complete without verifying it.
+
+
+## 2026-12-07 — Current-source Runtime / lock-path reconciliation
+
+Current `main` was reviewed at `0b614ec5d799591e97abfefd9e4bf0d7f364f89b`. This read-only pass confirmed ORM row-lock calls across Authorization, GTIN, Revisions, Publication, Review, Category Transfer helper, and Measurement services. Migration source confirmed invoker-security dependent writes for Product initial Category assignment history, Category Transfer decision → transfer aggregate status, and MeasurementUnitRevision → MeasurementUnit counter/current pointer.
+
+The SELECT-only Runtime candidate cannot execute current ORM `select_for_update()` paths. No broad UPDATE grant or alternative lock architecture is approved. The post-0050 FK/SCC/unique-index/trigger/sequence/routine figures remain historical disposable-CI artifact evidence, not a fresh live-database inventory. The 11 SCCs are not deadlock proof; both inbound Commerce FKs remain in scope.
+
+Category Transfer still has only lock/validation helpers, not the full Django lifecycle. DQ-10 remains unresolved. No tests, workflows, SQL, database operations, migrations, application code, grants, keys, or deployment actions were performed.
+
+Detailed findings and source blob SHAs: [C8.1 Runtime / lock-path source reconciliation](../reports/CATALOG_C8_1_RUNTIME_LOCK_PRIVILEGE_SOURCE_RECONCILIATION_2026-12-07.md).
+
+**Next action:** complete the concrete transaction-path matrix for the 11 SCCs and inbound Commerce edges, plus the per-object Runtime capability matrix. Preserve prior PASS evidence and do not start C8.2.
