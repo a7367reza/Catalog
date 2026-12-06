@@ -142,3 +142,12 @@ No live target database or local Working Tree was accessed. No code, migration, 
 The missing read-only inventory SQL was added in PR #7, merge `05c5e83d9aaf60da3e627cc0588b4dbf7c6b58fd`. It captures session/role/database/schema, table/column privileges, FK details, constraints, indexes, sequences, triggers, routines and ACLs, inside an explicit READ ONLY transaction.
 
 Retry run [47701464534](https://github.com/a7367reza/Catalog/actions/runs/47701464534) is in progress on an isolated branch. No artifact or SQL execution result is yet available; no inventory counts/names are claimed. See [repair checkpoint](reports/CATALOG_C8_1_INVENTORY_QUERY_REPAIR_CHECKPOINT_2026-12-07.md).
+## 14. C8.1 post-0050 exact inventory — 2026-12-07
+
+Current-repository disposable inventory run [47701464534](https://github.com/a7367reza/Catalog/actions/runs/47701464534) passed all steps and uploaded artifact 16009387090 (SHA-256 `4bac217e517f630cd137e172a36a62af03f243aeb0805ec110cf47af76a0c927`; expiry 2027-01-05). Snapshot `662df3beab50f6ea661bd36f60e87757a1a20c1d` applied Catalog 0001–0050 and Measurement 0001–0004 on PostgreSQL 18.6 / PostGIS 3.6.4.
+
+Catalog/Measurement scope: 49 tables, 440 columns (285 not-null), 171 source FKs, 134 unique/primary indexes (45 partial unique), 123 enabled non-internal triggers / 88 distinct attached functions, 93 routines, and 49 identity sequences. All 216 public FKs are validated, DEFERRABLE INITIALLY DEFERRED, NO ACTION on UPDATE/DELETE. Two inbound Commerce FKs target ProductVariant and VariantPackage.
+
+Runtime and Migrator have zero effective privileges on the 49 tables and sequences; Owner has all; Verifier has none. All 93 routines are effectively EXECUTE via default PUBLIC EXECUTE and all are SECURITY INVOKER. See [exact inventory report](reports/CATALOG_C8_1_POST_0050_EXACT_OBJECT_INVENTORY_2026-12-07.md).
+
+**Remaining:** persist the 171 exact FK rows into a durable source map; map 45 partial predicates to writer/test/run evidence; classify the five unattached routines; reconcile trigger/deferred/unique waits; resolve Runtime row-lock compatibility and verifier contract. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved.
