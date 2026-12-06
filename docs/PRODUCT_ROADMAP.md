@@ -943,3 +943,19 @@ Two inbound cross-domain FKs from Commerce tables into Catalog identities are pr
 The 93 Catalog/Measurement routines are effectively executable by synthetic Runtime because of PUBLIC EXECUTE ACLs; this is not an explicit Runtime grant or fixed Verifier allowlist. 88 are trigger functions; the remaining helper functions need separate classification. Runtime still has no effective table or sequence privileges in the harness, so positive ordinary Django workflow compatibility is unproven. Do not treat this as a deployable grant model.
 
 No new concurrency test was run in this structural pass. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked.
+
+## 2026-12-07 — C8.1 current-source Runtime / lock-path reconciliation
+
+**Disposition: source reconciliation PARTIAL; C8.1 remains OPEN / BLOCKING — NO-GO. C8.2 remains blocked.**
+
+A read-only GitHub API review was performed against current `main` HEAD `0b614ec5d799591e97abfefd9e4bf0d7f364f89b`. Current Django service source confirms `select_for_update()` usage across authorization, Category Transfer helpers, GTIN, revisions, publication, review, and Measurement services. Current migration source independently confirms invoker-security trigger-dependent writes for Product initial Category history, Category Transfer decision → aggregate status, and MeasurementUnitRevision → MeasurementUnit counter/current pointer.
+
+This confirms the Runtime compatibility blocker: a SELECT-only Runtime principal cannot execute the current ORM row-lock paths; the synthetic read-only privilege proof is a negative candidate test, not a deployable Runtime design. Broad UPDATE grants are not approved. The final choice among narrow column privileges, a fixed SECURITY DEFINER coordinator, advisory locks, or another reviewed protocol remains open.
+
+The post-0050 inventory counts (171 deferred FKs, 11 referential SCCs, two inbound Commerce FKs, 45 partial unique indexes, 49 Catalog/Measurement sequences, 123 triggers, 88 trigger functions, 93 effective EXECUTE routines) remain artifact-derived historical disposable-CI evidence, not a fresh database query against this repository or a live target. SCCs do not establish deadlocks. The older 78-table / 74-sequence reference in Runtime matrix §6 is stale relative to the later filtered inventory and is not a current count.
+
+The current Category Transfer service module still contains only sorted endpoint-lock and published-leaf validation helpers; no SUBMIT/DECIDE/REJECT/STALE/APPLY Django workflow was found. DQ-10 remains unresolved. No architecture option is selected.
+
+**Evidence boundary:** source/document review only; no local Working Tree, tests, workflows, database, SQL, migration, role/grant, key, or application code was changed or executed. Detailed findings and reviewed blob SHAs are in [C8.1 Runtime / lock-path source reconciliation](reports/CATALOG_C8_1_RUNTIME_LOCK_PRIVILEGE_SOURCE_RECONCILIATION_2026-12-07.md).
+
+**Next authorized action:** complete a concrete transaction-path matrix for the 11 FK SCCs and two inbound Commerce edges, then a per-object Runtime capability matrix for tables, columns, sequences, routines, PUBLIC/default ACLs, and trigger writes. Preserve passing schedules; add tests only for specific uncovered wait edges. Do not start C8.2 or broaden Runtime grants.
