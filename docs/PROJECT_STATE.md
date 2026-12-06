@@ -106,3 +106,15 @@ See [C8.1 FK / transaction-path matrix](reports/CATALOG_C8_1_FK_TRANSACTION_PATH
 **Tests/workflows:** none run. **Database/runtime:** not accessed. **Local Working Tree:** not inspected. No application code, SQL, migration, role/grant, key, or verifier change.
 
 **Next action:** complete FK constraint/column and Commerce writer inventories, map all 45 partial-index predicates to evidence, classify all 49 sequences, then prepare only justified COMMIT/ROLLBACK schedules and the Runtime per-object capability matrix.
+
+## 10. C8.1 Commerce writer / sequence source audit — 2026-12-07
+
+A bounded current-source review confirms `commerce/admin.py` registers `StoreProduct` and `CommercialPackage`, establishing Django Admin write entry points for the two inbound Catalog FKs. `CommercialPackage.save()` calls `full_clean()` before saving. The previously apparent `stores.views.add_product` path is not a Commerce writer: its form persists `stores.Product`, not `commerce.StoreProduct`.
+
+This does not close the repository-wide writer scan or prove the transaction/lock prefix of Admin writes. No dedicated cross-domain COMMIT/ROLLBACK schedule was run. The 49 post-0050 sequence names, owning columns, consumers, and exact privileges remain unclassified because the raw inventory rows were not available in the reviewed repository documents. The 74-sequence figure in the Runtime matrix remains stale/unreconciled.
+
+See [C8.1 Commerce writer and sequence source audit](reports/CATALOG_C8_1_COMMERCE_WRITER_SEQUENCE_SOURCE_AUDIT_2026-12-07.md).
+
+**Tests/workflows:** none run. **Database/runtime:** not accessed. **Local Working Tree:** not inspected. No code, SQL, migration, role/grant, trigger, key, or verifier change. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked; DQ-10 unresolved.
+
+**Next action:** obtain exact post-0050 sequence inventory rows; complete repository-wide Commerce writer, 171-FK constraint/column, and 45 partial-index predicate-to-test mappings. Do not infer a new concurrency schedule until a concrete uncovered wait edge is identified.

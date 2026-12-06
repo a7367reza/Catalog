@@ -975,3 +975,13 @@ The exact source paths, current model/service/migration blob SHAs, matrix, evide
 **Tests/workflows:** none run in this source review. **Database/runtime:** not accessed. **Local Working Tree:** not inspected. No code, SQL, migration, grants, or verifier changed. DQ-10 remains unresolved.
 
 **Next authorized action:** complete the per-FK constraint-name/column inventory, trace Commerce writer callsites, map all 45 partial-index predicates to exact service/test/run evidence, and classify all 49 sequences. Only then propose additional COMMIT/ROLLBACK schedules for specific uncovered wait edges and prepare the per-object Runtime capability matrix. Do not start C8.2 or broaden Runtime privileges.
+
+## 2026-12-07 — C8.1 Commerce writer / sequence source audit
+
+A bounded read-only source audit confirmed the two Commerce inbound FK fields and identified Django Admin as a concrete write surface: `commerce/admin.py` registers `StoreProduct` and `CommercialPackage`. `CommercialPackage.save()` runs `full_clean()` before persistence, but this is not a transaction lock guarantee. A previous apparent writer path was corrected: `stores.views.add_product` saves the separate `stores.Product` model, not `commerce.StoreProduct`.
+
+The audit did not prove repository-wide writer closure or a Commerce-vs-Catalog COMMIT/ROLLBACK schedule. The raw post-0050 sequence-definition/ownership/consumer rows were not available in the reviewed repository documents; the 49 sequence names and consumers are therefore still unclassified. The stale 74-sequence count in the Runtime matrix remains unreconciled.
+
+See [C8.1 Commerce writer and sequence source audit](reports/CATALOG_C8_1_COMMERCE_WRITER_SEQUENCE_SOURCE_AUDIT_2026-12-07.md). No tests/workflows, DB, SQL, local Working Tree, code, migration, grant, or verifier operations were performed.
+
+**Next authorized action:** obtain the raw post-0050 inventory rows and classify all 49 sequences; complete the repository-wide Commerce FK writer scan, then continue the exact 171-FK constraint/column and 45 partial-index predicate-to-test maps. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked.
