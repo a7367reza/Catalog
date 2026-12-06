@@ -93,3 +93,8 @@ Still OPEN: durable row-by-row 171 FK map; per-index writer and test/run trace f
 ## 1.6 C8.1 durable FK source map — 2026-12-07
 
 The 171 exact Catalog/Measurement-source FK rows from artifact 16009387090 are now persisted in [the compressed FK source map](reports/data/CATALOG_C8_1_FK_SOURCE_MAP_2026-12-07.csv.gz), with SHA-256 `e618a462b1fc3c40c340d3d9340daf8854f9a4d15890dffc64c1131fe3a013d9`. This closes the row-level extraction task, not transaction-path acceptance. Remaining: 45 partial-index writer/test mapping, trigger/deferred wait proof, five unattached routine classification, Runtime privilege/row-lock model, verifier safety and DQ-10. C8.1 stays OPEN / BLOCKING — NO-GO; C8.2 stays blocked. No architecture/security decision is inferred.
+
+
+## 1.7 C8.1 partial unique index writer/test map — 2026-12-07
+
+A first-pass source-level reconciliation now represents all 45 partial unique indexes individually in [the 45-row evidence map](reports/data/CATALOG_C8_1_PARTIAL_UNIQUE_INDEX_WRITER_TEST_MAP_2026-12-07.csv), with method and coverage limitations in [the report](reports/CATALOG_C8_1_PARTIAL_UNIQUE_INDEX_WRITER_TEST_MAP_2026-12-07.md). Five exact concurrent wait/reject tests were identified (GTIN pending identifier, active role assignment, category scope, review category target, Measurement base unit). This is not 45-index acceptance. Media/Review sibling predicates and GTIN pending-prior/target remain without exact concurrent tests; category-transfer writers remain incomplete/unproven. No tests ran. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved.

@@ -1024,3 +1024,8 @@ This closes the durable extraction/persistence item only. It does not close the 
 **Execution evidence:** artifact download and local extraction/count/hash validation only; no app tests, DB transaction schedules, or new workflow were run. No target database, roles, grants, migrations, verifier, keys, or deployment were touched. Local working tree was not inspected.
 
 **Next action:** map each of the 45 partial unique predicates to its owning writer callsites and exact existing test/run evidence; preserve prior aggregate evidence without generalizing it. Then continue only with concrete uncovered transaction edges and the Runtime per-object capability matrix.
+
+
+## 2026-12-07 — 45 partial unique index writer/test evidence map
+
+Completed a first-pass, predicate-specific source reconciliation for all 45 partial unique indexes. Added [the 45-row writer/test evidence map](reports/data/CATALOG_C8_1_PARTIAL_UNIQUE_INDEX_WRITER_TEST_MAP_2026-12-07.csv) and [its methodology/report](reports/CATALOG_C8_1_PARTIAL_UNIQUE_INDEX_WRITER_TEST_MAP_2026-12-07.md). Five exact predicate-specific concurrent wait/reject tests were identified: GTIN pending identifier, active role assignment, category scope, review category target, and Measurement base unit. Other rows are explicitly classified as functional-only, no-direct-concurrency evidence, or writer-gap; the aggregate five-test PASS is not generalized. No tests were run in this documentation pass. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved.

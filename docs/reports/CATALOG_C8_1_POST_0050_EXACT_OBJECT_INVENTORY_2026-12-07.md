@@ -222,3 +222,8 @@ The exact 171 Catalog/Measurement-source FK rows have now been extracted from th
 Source: workflow run 47701464534, artifact 16009387090, Runtime capture section `FOREIGN_KEY_CONSTRAINTS_PUBLIC`; only rows with `source_scope=catalog_measurement` were retained. Independent extraction count: 171. CSV SHA-256: `e618a462b1fc3c40c340d3d9340daf8854f9a4d15890dffc64c1131fe3a013d9`. The artifact SHA-256 is `4bac217e517f630cd137e172a36a62af03f243aeb0805ec110cf47af76a0c927`.
 
 PostgreSQL action code `a` means NO ACTION; all 171 rows are validated, DEFERRABLE INITIALLY DEFERRED, with NO ACTION on UPDATE and DELETE. This map is frozen disposable-CI schema evidence, not a fresh dev/staging/production schema query. It does not prove deadlocks or transaction timing.
+
+
+## Partial unique index writer/test map — 2026-12-07
+
+All 45 index predicates now have individual rows in [the writer/test evidence map](data/CATALOG_C8_1_PARTIAL_UNIQUE_INDEX_WRITER_TEST_MAP_2026-12-07.csv). Five direct predicate-specific concurrent wait/reject tests were found. The remaining predicates are explicitly classified without overclaiming. See [the source reconciliation report](CATALOG_C8_1_PARTIAL_UNIQUE_INDEX_WRITER_TEST_MAP_2026-12-07.md). This is source inspection only; no tests were executed. C8.1 remains OPEN / BLOCKING — NO-GO.
