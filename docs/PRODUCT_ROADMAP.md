@@ -6,12 +6,20 @@
 >
 > **How to use this file:** start here before doing Catalog/Commerce/F1 work. Use the stage-specific source documents linked below for the detailed contract, decision, implementation steps, and acceptance criteria. This roadmap is the navigation and sequencing source of truth; it does not override owner-approved decisions or detailed technical contracts.
 
-**Repository:** `reza-7367/pinmarket-product`  
-**Active work branch:** `feature/f1-provisioning-installer`  
-**Roadmap last reconciled:** 2026-12-06  
+**Repository:** `a7367reza/Catalog`  
+**Official branch:** `main`  
+**Roadmap last reconciled:** 2026-12-07  
 **Earlier evidence checkpoint (2026-12-05):** C8.1 focused PostgreSQL schedules are recorded in `docs/reports/CATALOG_LOCK_ORDER_SCHEDULE_COVERAGE_2026-12-05.md`: rows 2/4/5/7/8/10/11 have passing execution evidence; rows 1/3/9 have scoped structural closure. Direct-DML typed-value trigger proof passed in Actions run `47561078279` after migration 0048. The newly identified AttributeValueChoice trigger inversion was corrected in migration 0049; its focused MODEL direct-DML schedule passed in Actions run `47562430745` (1 test, PostgreSQL 18.6 / PostGIS 3.6.4). The tested migration/test blobs are integrated into the active branch. C8.1 remains OPEN on the remaining global implicit-wait graph and Runtime/verifier gates. The populated-data SaleUnit migration proof remains recorded in status/README.  
 **Latest evidence checkpoint (2026-12-06):** The post-0050 inventory was captured from a disposable PostgreSQL 18.6 / PostGIS 3.6.4 database after applying Catalog 0001–0050 and Measurement 0001–0004. It reports 171 initially deferred Catalog/Measurement FKs, 11 referential SCCs, two inbound deferred Commerce-to-Catalog FKs, 45 partial unique indexes, 49 sequences, and 93 routines with effective EXECUTE under the synthetic Runtime identity through PUBLIC EXECUTE. The synthetic Runtime has no effective table or sequence privileges. This is not an actual target Runtime proof and does not establish an approved deployable grant model. See `reports/CATALOG_C8_1_POST_0050_EVIDENCE_2026-12-06.md` and `reports/CATALOG_C8_1_POST_0050_LOCK_GRAPH_INVENTORY_2026-12-06.md`.  
 **Current high-level disposition (2026-12-06):** C8.1 remains OPEN / BLOCKING on the global actual-schema lock/wait graph, direct-DML dispositions, signed verifier integration and effective non-owner Runtime privileges; rows 6/12 remain blocked. C8.2 must not start. F1 Stage 8/B9 also remains OPEN; Catalog is not yet an end-to-end production/release-complete product.
+
+## Repository provenance and evidence boundary
+
+The official repository is `a7367reza/Catalog`, and its official branch is `main`. The repository was initialized from a snapshot of the legacy `reza-7367/pinmarket-product` source at baseline commit `6b3a3679f6cb15c7c270d6f660a44c1c2bbb66f0`; the legacy Git history and branch refs were not carried into this repository. References below to the legacy repository, its feature branch, legacy commit SHAs, and GitHub Actions runs are retained as historical evidence only. They must not be represented as current-repository runs or current branch state.
+
+**Historical evidence from the legacy repository. Not independently verified against the current `a7367reza/Catalog` main snapshot.** This label applies to legacy Actions links, run IDs, artifacts, and commit-specific test claims retained in this roadmap. Current code presence and current-repository execution evidence must be verified independently. No tests or workflows were run as part of this documentation task.
+
+The historical branch and commit details in dated evidence entries are preserved for provenance; they are not instructions to continue work on the legacy repository or branch.
 
 ---
 
@@ -314,6 +322,8 @@ No Full Suite or GitHub Actions workflow should be started merely to refresh thi
 **Status: OPEN / BLOCKING.**
 
 The source inventory covers the Catalog and Measurement migration families, and the service-level Assignment lock batch has a passing PostgreSQL regression. That does not close trigger-acquired locks, FK/deferred waits, unique-index conflicts, sequences, or raw-SQL lock order.
+
+**Additional unresolved Runtime blocker:** PostgreSQL requires `UPDATE` privilege on a target relation for `SELECT ... FOR UPDATE`. A strictly SELECT-only Runtime identity therefore cannot execute the current Django ORM row-lock paths. Some `SECURITY INVOKER` triggers also perform dependent writes during ordinary workflows. This conflict must be resolved within C8.1 without assuming either blanket read-only Runtime access or broad DML grants. See `design/CATALOG_MEASUREMENT_RUNTIME_WRITE_MATRIX_v1.md`, §9. This records the blocker only; it does not select an architecture or alter C8.1 exit criteria. DQ-10 remains unresolved.
 
 **Exit criteria**
 - Exhaustive current-schema FK, deferrability/action, unique-index, sequence, trigger, owner, role-membership and effective-privilege inventory.
@@ -888,7 +898,7 @@ C8.1 remains **OPEN / BLOCKING**. Continue with the remaining actual-schema impl
 
 ## 2026-12-05 — C8.1 final gate decision
 
-**The C8.1 investigation checkpoint is concluded; the gate decision is NO-GO. C8.1 remains OPEN / BLOCKING and C8.2 remains blocked.** The final evidence assessment is recorded in `docs/reports/reports/CATALOG_C8_1_FINAL_GATE_DISPOSITION_2026-12-05.md`.
+**The C8.1 investigation checkpoint is concluded; the gate decision is NO-GO. C8.1 remains OPEN / BLOCKING and C8.2 remains blocked.** The final evidence assessment is recorded in `reports/CATALOG_C8_1_FINAL_GATE_DISPOSITION_2026-12-05.md`.
 
 The focused service-level schedules and the MODEL direct-DML proofs from migrations 0048/0049 remain valid and must not be repeated without a relevant change. They do not establish the exhaustive final-schema implicit-wait graph or the actual intended non-owner Runtime privilege boundary. The historical PostgreSQL inventory was run against a disposable migrated schema and predates the final 0048/0049 state; it is not proof of target Runtime grants or successful ordinary workflows under the final grant model. Generic verifier operation 1, signed CATEGORY/ENTITY Scope-create operations 4/5, owner/migrator bootstrap acceptance, Category Transfer row 6 and actual Runtime row 12 remain blocked.
 

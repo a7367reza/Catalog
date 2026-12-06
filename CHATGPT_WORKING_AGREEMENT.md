@@ -1,8 +1,11 @@
 # ChatGPT Working Agreement — PinMarket Product Catalog
 
 **Status:** Binding collaboration standard for this repository  
-**Repository:** `reza-7367/pinmarket-product`  
+**Repository:** `a7367reza/Catalog`
+**Official branch:** `main`  
 **Applies to:** Every ChatGPT conversation and every delegated coding-agent session working on this project
+
+**Repository provenance:** This repository is the current official Catalog snapshot at baseline `6b3a3679f6cb15c7c270d6f660a44c1c2bbb66f0`. `reza-7367/pinmarket-product` and `feature/f1-provisioning-installer` are legacy historical references only. Historical CI evidence from that repository is not independently verified against the current `a7367reza/Catalog` `main` snapshot.
 
 ## 1. Purpose and roles
 
