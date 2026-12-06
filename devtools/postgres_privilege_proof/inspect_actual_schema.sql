@@ -1,6 +1,7 @@
 \set ON_ERROR_STOP on
 \pset pager off
 \pset null '(null)'
+BEGIN TRANSACTION READ ONLY;
 \echo === SESSION_DATABASE_SCHEMA ===
 SELECT jsonb_pretty(jsonb_build_object(
   'session_user', session_user,
@@ -16,6 +17,16 @@ SELECT jsonb_pretty(jsonb_build_object(
   'public_schema_owner', pg_get_userbyid(n.nspowner),
   'public_schema_acl', n.nspacl::text
 )) FROM pg_namespace n WHERE n.nspname = 'public';
+\echo === DATABASE_OWNER_AND_ACL ===
+SELECT jsonb_build_object('database', d.datname, 'owner', pg_get_userbyid(d.datdba), 'acl', d.datacl::text, 'connect', has_database_privilege(current_user,d.oid,'CONNECT'), 'create', has_database_privilege(current_user,d.oid,'CREATE'), 'temporary', has_database_privilege(current_user,d.oid,'TEMP'))
+FROM pg_database d WHERE d.datname=current_database();
+\echo === ROLE_ATTRIBUTES ===
+SELECT jsonb_build_object('role', r.rolname, 'login', r.rolcanlogin, 'superuser', r.rolsuper, 'create_role', r.rolcreaterole, 'create_db', r.rolcreatedb, 'replication', r.rolreplication, 'bypass_rls', r.rolbypassrls, 'inherit', r.rolinherit, 'connection_limit', r.rolconnlimit, 'config', r.rolconfig)
+FROM pg_roles r ORDER BY r.rolname;
+\echo === DEFAULT_PRIVILEGES ===
+SELECT jsonb_build_object('owner_role', pg_get_userbyid(d.defaclrole), 'schema', n.nspname, 'object_type', d.defaclobjtype, 'acl', d.defaclacl::text)
+FROM pg_default_acl d LEFT JOIN pg_namespace n ON n.oid=d.defaclnamespace
+ORDER BY d.defaclrole,d.defaclnamespace,d.defaclobjtype;
 \echo === ROLE_MEMBERSHIPS_VISIBLE_TO_CURRENT_SESSION ===
 SELECT jsonb_build_object(
   'member', member.rolname, 'role', granted.rolname,
@@ -125,4 +136,5 @@ SELECT jsonb_build_object(
 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace JOIN pg_language l ON l.oid=p.prolang
 WHERE n.nspname='public'
 ORDER BY p.proname,pg_get_function_identity_arguments(p.oid);
-COMMIT;\n\\echo === END_READ_ONLY_SCHEMA_INVENTORY ===
+COMMIT;
+\echo === END_READ_ONLY_SCHEMA_INVENTORY ===
