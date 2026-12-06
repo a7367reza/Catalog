@@ -77,3 +77,6 @@ The roadmap controls sequencing, not product authority. The state file is a snap
 
 
 - [C8.1 Commerce writer and sequence source audit — 2026-12-07](reports/CATALOG_C8_1_COMMERCE_WRITER_SEQUENCE_SOURCE_AUDIT_2026-12-07.md)
+
+
+- [C8.1 post-0050 inventory run checkpoint — 2026-12-07](reports/CATALOG_C8_1_POST_0050_INVENTORY_RUN_CHECKPOINT_2026-12-07.md)

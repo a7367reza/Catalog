@@ -66,3 +66,10 @@ Confirmed: `commerce/admin.py` registers `StoreProduct` and `CommercialPackage`;
 Still OPEN: repository-wide writer closure (including generic/admin, raw SQL, fixtures and external callers), actual Admin transaction/lock prefix, exact 49 post-0050 sequence names/owners/consumers/privileges, all 171 FK constraint/column mappings, and exact 45 partial-index predicate-to-test/run mapping. The raw post-0050 sequence rows were not available in the reviewed docs; no sequence names or dispositions are inferred. See [bounded source audit](reports/CATALOG_C8_1_COMMERCE_WRITER_SEQUENCE_SOURCE_AUDIT_2026-12-07.md).
 
 No tests/workflows or database access occurred. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked. This is evidence refinement only, not architecture approval.
+
+
+## 1.2 Current-repository schema inventory execution — 2026-12-07
+
+A push-triggered run of the active current-repository inventory workflow is in progress on an isolated branch: [run 47700786121](https://github.com/a7367reza/Catalog/actions/runs/47700786121). The checkpoint was taken during disposable PostgreSQL service initialization; no artifact or result was yet available. The old artifact in `reza-7367/pinmarket-product` is legacy evidence and is not treated as a current-repository artifact.
+
+**Open until artifact verification:** exact 49-sequence rows and ownership, exact 171-FK constraint/column rows, and corresponding privilege/consumer mapping. Do not assert results before the artifact is successfully downloaded and parsed. See [run checkpoint](reports/CATALOG_C8_1_POST_0050_INVENTORY_RUN_CHECKPOINT_2026-12-07.md).

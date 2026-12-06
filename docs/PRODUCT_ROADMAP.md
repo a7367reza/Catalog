@@ -985,3 +985,10 @@ The audit did not prove repository-wide writer closure or a Commerce-vs-Catalog 
 See [C8.1 Commerce writer and sequence source audit](reports/CATALOG_C8_1_COMMERCE_WRITER_SEQUENCE_SOURCE_AUDIT_2026-12-07.md). No tests/workflows, DB, SQL, local Working Tree, code, migration, grant, or verifier operations were performed.
 
 **Next authorized action:** obtain the raw post-0050 inventory rows and classify all 49 sequences; complete the repository-wide Commerce FK writer scan, then continue the exact 171-FK constraint/column and 45 partial-index predicate-to-test maps. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked.
+
+
+## 2026-12-07 — Current-repository post-0050 inventory run checkpoint
+
+The current repository's active `.github/workflows/catalog-schema-inventory.yml` was triggered on isolated branch `catalog-inventory-run/c8-1-exact-sequence-inventory-2026-12-07`, run [47700786121](https://github.com/a7367reza/Catalog/actions/runs/47700786121), head `42e92baca17e48dc666404ecf3ecb67ad7d39953`. At checkpoint, GitHub reports the job in progress during PostgreSQL service initialization; no artifact or conclusion is yet available. The legacy repository artifact 15952798672 is not a current-repository artifact and is not substituted.
+
+See [C8.1 post-0050 inventory run checkpoint](reports/CATALOG_C8_1_POST_0050_INVENTORY_RUN_CHECKPOINT_2026-12-07.md). After completion, extract exact 49-sequence and 171-FK rows and update the source maps. No live target database was accessed. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked.

@@ -118,3 +118,12 @@ See [C8.1 Commerce writer and sequence source audit](reports/CATALOG_C8_1_COMMER
 **Tests/workflows:** none run. **Database/runtime:** not accessed. **Local Working Tree:** not inspected. No code, SQL, migration, role/grant, trigger, key, or verifier change. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked; DQ-10 unresolved.
 
 **Next action:** obtain exact post-0050 sequence inventory rows; complete repository-wide Commerce writer, 171-FK constraint/column, and 45 partial-index predicate-to-test mappings. Do not infer a new concurrency schedule until a concrete uncovered wait edge is identified.
+
+
+## 11. C8.1 current-repository inventory workflow checkpoint — 2026-12-07
+
+The active schema-inventory workflow in this repository was triggered on an isolated branch, producing run [47700786121](https://github.com/a7367reza/Catalog/actions/runs/47700786121), head `42e92baca17e48dc666404ecf3ecb67ad7d39953`. At the checkpoint, the run was still initializing its disposable PostgreSQL service; no artifact or result was available. This run is distinct from the historical inventory run in the legacy `reza-7367/pinmarket-product` repository.
+
+No exact sequence/FK inventory is claimed until the current run completes and its artifact is downloaded and parsed. See [inventory run checkpoint](reports/CATALOG_C8_1_POST_0050_INVENTORY_RUN_CHECKPOINT_2026-12-07.md).
+
+No production/staging DB access or code/migration/grant/verifier change occurred. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved.
