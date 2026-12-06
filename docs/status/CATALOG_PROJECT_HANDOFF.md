@@ -129,3 +129,10 @@ The 49 post-0050 sequence names, owning columns, consumers and privilege disposi
 **Tests/workflows:** none. **Database/runtime:** not accessed. **Local Working Tree:** not inspected. No code, SQL, migration, grants, triggers, keys or verifier changed.
 
 **Next action:** obtain exact post-0050 sequence rows; complete repository-wide Commerce writer scan and exact FK/partial-index mappings. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked; DQ-10 unresolved.
+
+
+## C8.1 current-repository inventory workflow — 2026-12-07
+
+Current repo workflow run [47700786121](https://github.com/a7367reza/Catalog/actions/runs/47700786121) was triggered on an isolated branch `catalog-inventory-run/c8-1-exact-sequence-inventory-2026-12-07` at head `42e92baca17e48dc666404ecf3ecb67ad7d39953`. At checkpoint it remained in progress while initializing disposable PostgreSQL; no artifact/result was available. Do not substitute the historical artifact from `reza-7367/pinmarket-product`.
+
+After completion, retrieve the current artifact and classify the exact 49 sequences and 171 FK constraints/columns. See [inventory run checkpoint](../reports/CATALOG_C8_1_POST_0050_INVENTORY_RUN_CHECKPOINT_2026-12-07.md). No live target DB, application code, migration, grants, verifier, or deployment changed. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved.
