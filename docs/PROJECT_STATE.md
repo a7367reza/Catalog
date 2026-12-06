@@ -151,3 +151,9 @@ Catalog/Measurement scope: 49 tables, 440 columns (285 not-null), 171 source FKs
 Runtime and Migrator have zero effective privileges on the 49 tables and sequences; Owner has all; Verifier has none. All 93 routines are effectively EXECUTE via default PUBLIC EXECUTE and all are SECURITY INVOKER. See [exact inventory report](reports/CATALOG_C8_1_POST_0050_EXACT_OBJECT_INVENTORY_2026-12-07.md).
 
 **Remaining:** persist the 171 exact FK rows into a durable source map; map 45 partial predicates to writer/test/run evidence; classify the five unattached routines; reconcile trigger/deferred/unique waits; resolve Runtime row-lock compatibility and verifier contract. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved.
+
+## 10. C8.1 durable FK source map — 2026-12-07
+
+Artifact 16009387090 from successful current-repository workflow 47701464534 was re-downloaded and parsed. The Runtime capture yielded exactly 171 rows with `source_scope=catalog_measurement`; the rows were sorted and persisted as [the compressed FK source map](reports/data/CATALOG_C8_1_FK_SOURCE_MAP_2026-12-07.csv.gz). CSV SHA-256: `e618a462b1fc3c40c340d3d9340daf8854f9a4d15890dffc64c1131fe3a013d9`. Every row is validated, DEFERRABLE INITIALLY DEFERRED, and NO ACTION for UPDATE/DELETE.
+
+This is frozen disposable PostgreSQL 18.6 / PostGIS 3.6.4 evidence, not a live target-database query. It closes the durable FK row extraction only. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved. No tests or new workflow were run; no DB, roles, grants, migrations, verifier, keys, or deployment changed. Local working tree was not inspected.

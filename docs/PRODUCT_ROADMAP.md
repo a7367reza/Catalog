@@ -1014,3 +1014,13 @@ Filtered Catalog/Measurement inventory reconciles to 49 tables, 440 columns (285
 Runtime and Migrator have zero effective privileges across the 49 tables and sequences; Owner has all; Verifier has none. All 93 routines are nevertheless effectively EXECUTE by all four identities through default PUBLIC EXECUTE (NULL `proacl`), and all are SECURITY INVOKER. This is not an approved Runtime/Verifier policy and does not close the `select_for_update()` UPDATE-privilege blocker.
 
 See [C8.1 exact post-0050 object inventory](reports/CATALOG_C8_1_POST_0050_EXACT_OBJECT_INVENTORY_2026-12-07.md). The exact 216 public FK rows are in the run artifact; the 171 Catalog/Measurement-source map still needs to be persisted as a durable source table. Per-index writer/test mapping, trigger wait analysis, verifier contract, and Runtime architecture remain open. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked.
+
+## 11. C8.1 durable FK source map — 2026-12-07
+
+Live main before this batch: `6aabf61a5cc3886bb1567c46217fdc35476575eb`. The successful current-repository disposable inventory run 47701464534 / artifact 16009387090 was re-downloaded and parsed. Exactly 171 rows with `source_scope=catalog_measurement` were extracted from the Runtime capture's `FOREIGN_KEY_CONSTRAINTS_PUBLIC` section, sorted by source table and constraint, and persisted as a compressed CSV source map at [`reports/data/CATALOG_C8_1_FK_SOURCE_MAP_2026-12-07.csv.gz`](reports/data/CATALOG_C8_1_FK_SOURCE_MAP_2026-12-07.csv.gz). CSV SHA-256: `e618a462b1fc3c40c340d3d9340daf8854f9a4d15890dffc64c1131fe3a013d9`; all rows are validated DEFERRABLE INITIALLY DEFERRED NO ACTION on UPDATE/DELETE.
+
+This closes the durable extraction/persistence item only. It does not close the 45 partial-index writer/test mapping, trigger/deferred wait analysis, five unattached routine classification, per-object Runtime privileges, SELECT FOR UPDATE blocker, signed verifier contract, or DQ-10. No architecture choice is approved. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked.
+
+**Execution evidence:** artifact download and local extraction/count/hash validation only; no app tests, DB transaction schedules, or new workflow were run. No target database, roles, grants, migrations, verifier, keys, or deployment were touched. Local working tree was not inspected.
+
+**Next action:** map each of the 45 partial unique predicates to its owning writer callsites and exact existing test/run evidence; preserve prior aggregate evidence without generalizing it. Then continue only with concrete uncovered transaction edges and the Runtime per-object capability matrix.
