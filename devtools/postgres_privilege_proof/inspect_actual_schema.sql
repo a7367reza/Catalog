@@ -52,6 +52,23 @@ SELECT jsonb_build_object(
 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
 WHERE n.nspname = 'public' AND c.relkind IN ('r','p','v','m','f')
 ORDER BY c.relname;
+\echo === PUBLIC_TABLE_COLUMNS_AND_EFFECTIVE_PRIVILEGES ===
+SELECT jsonb_build_object(
+  'table', c.relname, 'column', a.attname, 'type', format_type(a.atttypid,a.atttypmod),
+  'not_null', a.attnotnull, 'identity', a.attidentity, 'generated', a.attgenerated,
+  'column_acl', a.attacl::text,
+  'select', has_column_privilege(current_user,c.oid,a.attnum,'SELECT'),
+  'insert', has_column_privilege(current_user,c.oid,a.attnum,'INSERT'),
+  'update', has_column_privilege(current_user,c.oid,a.attnum,'UPDATE'),
+  'references', has_column_privilege(current_user,c.oid,a.attnum,'REFERENCES'),
+  'default_expression', pg_get_expr(ad.adbin,ad.adrelid)
+)
+FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+JOIN pg_attribute a ON a.attrelid=c.oid
+LEFT JOIN pg_attrdef ad ON ad.adrelid=c.oid AND ad.adnum=a.attnum
+WHERE n.nspname='public' AND c.relkind IN ('r','p') AND a.attnum>0 AND NOT a.attisdropped
+ORDER BY c.relname,a.attnum;
+
 \echo === FOREIGN_KEY_CONSTRAINTS_PUBLIC ===
 SELECT jsonb_build_object(
   'constraint', c.conname, 'source_schema', sn.nspname, 'source_table', src.relname,
