@@ -79,3 +79,6 @@ A push-triggered run of the active current-repository inventory workflow is in p
 Run [47700786121](https://github.com/a7367reza/Catalog/actions/runs/47700786121) failed at the Runtime capture because the workflow references absent file `devtools/postgres_privilege_proof/inspect_actual_schema.sql`. The disposable PostgreSQL service, principal/database setup, dependency installation and migration bootstrap succeeded; subsequent identity captures and artifact upload were skipped. README and `run.sh` also reference this missing file.
 
 **Open blocker:** create and review the read-only inventory SQL, preserving the four identity captures and exact Catalog/Measurement vs whole-public-schema scope; then rerun in a disposable branch. No inventory facts are claimed from this failed run. See [failure analysis](reports/CATALOG_C8_1_POST_0050_INVENTORY_RUN_FAILURE_2026-12-07.md).
+## 1.4 Inventory SQL repair — retry pending
+
+The missing `inspect_actual_schema.sql` was added in PR #7 and merged to main. Retry run [47701464534](https://github.com/a7367reza/Catalog/actions/runs/47701464534) is in progress. Until the four identity captures and artifact upload succeed, exact 49-sequence/171-FK maps remain open and no inventory result is claimed. See [repair checkpoint](reports/CATALOG_C8_1_INVENTORY_QUERY_REPAIR_CHECKPOINT_2026-12-07.md).

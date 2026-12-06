@@ -144,3 +144,6 @@ Run [47700786121](https://github.com/a7367reza/Catalog/actions/runs/47700786121)
 The workflow, README and `run.sh` all reference the missing file. See [failure analysis](../reports/CATALOG_C8_1_POST_0050_INVENTORY_RUN_FAILURE_2026-12-07.md).
 
 **Next action:** add/review a strictly read-only schema inventory SQL query; retain all four identity captures and scoped totals; rerun the disposable workflow; then derive exact sequence/FK maps from the resulting artifact. No live target DB, migration, grants, verifier, or deployment changed. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved.
+## C8.1 inventory SQL repair and retry — 2026-12-07
+
+The missing `devtools/postgres_privilege_proof/inspect_actual_schema.sql` was added and merged through PR #7 (commit `05c5e83d9aaf60da3e627cc0588b4dbf7c6b58fd`). Retry run [47701464534](https://github.com/a7367reza/Catalog/actions/runs/47701464534) is in progress on isolated branch `catalog-inventory-run/c8-1-readonly-query-retry-2026-12-07`; no artifact/result is yet available. The SQL is explicitly READ ONLY. See [repair checkpoint](../reports/CATALOG_C8_1_INVENTORY_QUERY_REPAIR_CHECKPOINT_2026-12-07.md).
