@@ -40,7 +40,7 @@ SELECT jsonb_build_object(
 )
 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
 WHERE n.nspname = 'public' AND c.relkind IN ('r','p','v','m','f')
-ORDER BY scope, c.relname;
+ORDER BY c.relname;
 \echo === FOREIGN_KEY_CONSTRAINTS_PUBLIC ===
 SELECT jsonb_build_object(
   'constraint', c.conname, 'source_schema', sn.nspname, 'source_table', src.relname,
@@ -57,7 +57,7 @@ FROM pg_constraint c
 JOIN pg_class src ON src.oid=c.conrelid JOIN pg_namespace sn ON sn.oid=src.relnamespace
 JOIN pg_class dst ON dst.oid=c.confrelid JOIN pg_namespace tn ON tn.oid=dst.relnamespace
 WHERE c.contype='f' AND sn.nspname='public' AND tn.nspname='public'
-ORDER BY source_scope, src.relname, c.conname;
+ORDER BY src.relname, c.conname;
 \echo === UNIQUE_PRIMARY_CHECK_AND_CONSTRAINTS_PUBLIC ===
 SELECT jsonb_build_object(
   'constraint', c.conname, 'type', c.contype, 'table', rel.relname,
@@ -78,7 +78,7 @@ SELECT jsonb_build_object(
 FROM pg_index i JOIN pg_class rel ON rel.oid=i.indrelid JOIN pg_class idx ON idx.oid=i.indexrelid
 JOIN pg_namespace n ON n.oid=rel.relnamespace
 WHERE n.nspname='public'
-ORDER BY scope,rel.relname,idx.relname;
+ORDER BY rel.relname,idx.relname;
 \echo === SEQUENCES_PUBLIC_AND_OWNERSHIP ===
 SELECT jsonb_build_object(
   'sequence_schema', ns.nspname, 'sequence', seq.relname, 'sequence_owner', pg_get_userbyid(seq.relowner),
@@ -113,7 +113,7 @@ SELECT jsonb_build_object(
 FROM pg_trigger t JOIN pg_class rel ON rel.oid=t.tgrelid JOIN pg_namespace rn ON rn.oid=rel.relnamespace
 JOIN pg_proc p ON p.oid=t.tgfoid JOIN pg_namespace pn ON pn.oid=p.pronamespace
 WHERE rn.nspname='public'
-ORDER BY scope,rel.relname,t.tgname;
+ORDER BY rel.relname,t.tgname;
 \echo === PUBLIC_ROUTINES_AND_EFFECTIVE_EXECUTE ===
 SELECT jsonb_build_object(
   'schema', n.nspname, 'routine', p.proname, 'identity_arguments', pg_get_function_identity_arguments(p.oid),
@@ -124,5 +124,5 @@ SELECT jsonb_build_object(
 )
 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace JOIN pg_language l ON l.oid=p.prolang
 WHERE n.nspname='public'
-ORDER BY scope,p.proname,pg_get_function_identity_arguments(p.oid);
-\echo === END_READ_ONLY_SCHEMA_INVENTORY ===
+ORDER BY p.proname,pg_get_function_identity_arguments(p.oid);
+COMMIT;\n\\echo === END_READ_ONLY_SCHEMA_INVENTORY ===
