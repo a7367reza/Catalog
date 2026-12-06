@@ -162,3 +162,8 @@ Next: persist 171 FK rows as durable map; complete 45 partial-index writer/test 
 Re-downloaded current-repository artifact 16009387090 from successful run 47701464534 and independently extracted 171 Catalog/Measurement-source FK rows from the Runtime capture. Persisted the sorted, compressed CSV map at [FK source map](../reports/data/CATALOG_C8_1_FK_SOURCE_MAP_2026-12-07.csv.gz); SHA-256 `e618a462b1fc3c40c340d3d9340daf8854f9a4d15890dffc64c1131fe3a013d9`. Rows include exact constraint names, source/target columns, deferrability, initially-deferred, validation and action codes. All 171 are validated DEFERRABLE INITIALLY DEFERRED NO ACTION on UPDATE/DELETE.
 
 This closes only durable FK extraction. No test/workflow/DB schedule was run in this pass. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved. Next: map all 45 partial unique indexes to writer callsites and exact test/run evidence.
+
+
+## 2026-12-07 — Partial unique index writer/test reconciliation
+
+Added a 45-row source map and report. Five indexes have exact concurrent wait/reject test references; other rows explicitly show functional-only evidence, no direct concurrency test, or writer gaps. No test/workflow was run. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved. Next: resolve ProductCategoryAssignment/Transfer writer and trigger paths and complete repo-wide source scan.
