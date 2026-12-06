@@ -147,3 +147,12 @@ The workflow, README and `run.sh` all reference the missing file. See [failure a
 ## C8.1 inventory SQL repair and retry — 2026-12-07
 
 The missing `devtools/postgres_privilege_proof/inspect_actual_schema.sql` was added and merged through PR #7 (commit `05c5e83d9aaf60da3e627cc0588b4dbf7c6b58fd`). Retry run [47701464534](https://github.com/a7367reza/Catalog/actions/runs/47701464534) is in progress on isolated branch `catalog-inventory-run/c8-1-readonly-query-retry-2026-12-07`; no artifact/result is yet available. The SQL is explicitly READ ONLY. See [repair checkpoint](../reports/CATALOG_C8_1_INVENTORY_QUERY_REPAIR_CHECKPOINT_2026-12-07.md).
+## C8.1 post-0050 exact inventory — 2026-12-07
+
+Current-repository run [47701464534](https://github.com/a7367reza/Catalog/actions/runs/47701464534) passed all steps; artifact 16009387090 uploaded (expires 2027-01-05). PostgreSQL 18.6 / PostGIS 3.6.4; Catalog 0001–0050 and Measurement 0001–0004 applied.
+
+Exact filtered counts: 49 tables, 440 columns (285 not-null), 171 Catalog/Measurement-source FKs, 134 unique/primary indexes (45 partial unique), 123 enabled non-internal triggers / 88 attached functions, 93 routines, 49 identity sequences. All 216 public FKs are validated DEFERRABLE INITIALLY DEFERRED NO ACTION. Two inbound Commerce FKs are present.
+
+Runtime/Migrator zero effective table/sequence privileges; Owner all; Verifier none. All 93 routines are PUBLIC EXECUTE and SECURITY INVOKER. See [exact inventory report](../reports/CATALOG_C8_1_POST_0050_EXACT_OBJECT_INVENTORY_2026-12-07.md).
+
+Next: persist 171 FK rows as durable map; complete 45 partial-index writer/test mapping; classify five unattached routines; finish trigger/deferred wait and Runtime/verifier proof. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved.

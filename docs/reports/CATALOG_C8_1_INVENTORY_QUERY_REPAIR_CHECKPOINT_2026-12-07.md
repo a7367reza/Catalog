@@ -32,3 +32,6 @@
 ## Next action
 
 Recheck run 47701464534. If all four identity captures and artifact upload pass, download the artifact and build the exact 49-sequence and 171-FK maps. If it fails, inspect the first failing query/identity and correct only the specific read-only query defect. Keep C8.2 blocked and do not infer a Runtime grant design.
+## Successful retry outcome — 2026-12-07
+
+Retry run [47701464534](https://github.com/a7367reza/Catalog/actions/runs/47701464534) passed all steps, including Runtime, Migrator, Owner and Verifier read-only captures, and uploaded artifact 16009387090. The missing SQL query was added in PR #7. Exact counts, sequence ownership, index predicates, and role privilege observations are recorded in [the exact post-0050 inventory report](CATALOG_C8_1_POST_0050_EXACT_OBJECT_INVENTORY_2026-12-07.md).

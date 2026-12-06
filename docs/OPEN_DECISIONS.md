@@ -82,3 +82,10 @@ Run [47700786121](https://github.com/a7367reza/Catalog/actions/runs/47700786121)
 ## 1.4 Inventory SQL repair — retry pending
 
 The missing `inspect_actual_schema.sql` was added in PR #7 and merged to main. Retry run [47701464534](https://github.com/a7367reza/Catalog/actions/runs/47701464534) is in progress. Until the four identity captures and artifact upload succeed, exact 49-sequence/171-FK maps remain open and no inventory result is claimed. See [repair checkpoint](reports/CATALOG_C8_1_INVENTORY_QUERY_REPAIR_CHECKPOINT_2026-12-07.md).
+## 1.5 Post-0050 inventory evidence — 2026-12-07
+
+Current-repository disposable inventory run [47701464534](https://github.com/a7367reza/Catalog/actions/runs/47701464534) passed all four identity captures and uploaded artifact 16009387090. The exact filtered object counts, 49 sequence ownership map, 45 partial unique predicates, and privilege matrix are recorded in [C8.1 exact post-0050 inventory](reports/CATALOG_C8_1_POST_0050_EXACT_OBJECT_INVENTORY_2026-12-07.md).
+
+Confirmed: all 216 public FKs are validated DEFERRABLE INITIALLY DEFERRED and NO ACTION; 171 originate from Catalog/Measurement, plus two Commerce→Catalog inbound edges. Runtime/Migrator have no effective table or sequence privileges; Owner has all; Verifier has none. All 93 Catalog/Measurement routines remain effectively EXECUTE by PUBLIC for all identities.
+
+Still OPEN: durable row-by-row 171 FK map; per-index writer and test/run trace for 45 partial predicates; direct-call classification of five routines not attached to non-internal triggers; deferred/trigger/unique wait graph closure; Runtime `select_for_update()` privilege model; fixed verifier contract and signed acceptance. No architecture choice is approved.

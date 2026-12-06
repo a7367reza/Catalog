@@ -1005,3 +1005,12 @@ This exposes a repository consistency defect: the active workflow, `devtools/pos
 The missing `devtools/postgres_privilege_proof/inspect_actual_schema.sql` was added in [PR #7](https://github.com/a7367reza/Catalog/pull/7), merge commit `05c5e83d9aaf60da3e627cc0588b4dbf7c6b58fd`. The query is explicitly wrapped in a READ ONLY transaction and captures scoped object, constraint, index, sequence, trigger, routine and effective privilege data for all four workflow identities.
 
 Retry run [47701464534](https://github.com/a7367reza/Catalog/actions/runs/47701464534) is in progress on an isolated branch at checkpoint; no conclusion or artifact is available yet. Static review is not SQL execution. See [inventory query repair checkpoint](reports/CATALOG_C8_1_INVENTORY_QUERY_REPAIR_CHECKPOINT_2026-12-07.md).
+## 2026-12-07 — Post-0050 exact object inventory captured
+
+Current-repository workflow [47701464534](https://github.com/a7367reza/Catalog/actions/runs/47701464534) passed all steps on PostgreSQL 18.6 / PostGIS 3.6.4 after applying Catalog 0001–0050 and Measurement 0001–0004. All four read-only identity captures and artifact upload succeeded (artifact 16009387090, expires 2027-01-05).
+
+Filtered Catalog/Measurement inventory reconciles to 49 tables, 440 columns (285 not-null), 171 source FKs (all validated DEFERRABLE INITIALLY DEFERRED, NO ACTION), 134 unique/primary indexes, 45 partial unique indexes, 123 enabled non-internal triggers / 88 distinct attached functions, 93 routines, and 49 identity sequences. Two inbound Commerce FKs are confirmed with exact constraint names and columns. All 49 sequences are identity-owned by `pinmarket_owner` and map to Catalog/Measurement PK columns.
+
+Runtime and Migrator have zero effective privileges across the 49 tables and sequences; Owner has all; Verifier has none. All 93 routines are nevertheless effectively EXECUTE by all four identities through default PUBLIC EXECUTE (NULL `proacl`), and all are SECURITY INVOKER. This is not an approved Runtime/Verifier policy and does not close the `select_for_update()` UPDATE-privilege blocker.
+
+See [C8.1 exact post-0050 object inventory](reports/CATALOG_C8_1_POST_0050_EXACT_OBJECT_INVENTORY_2026-12-07.md). The exact 216 public FK rows are in the run artifact; the 171 Catalog/Measurement-source map still needs to be persisted as a durable source table. Per-index writer/test mapping, trigger wait analysis, verifier contract, and Runtime architecture remain open. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked.
