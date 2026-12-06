@@ -959,3 +959,19 @@ The current Category Transfer service module still contains only sorted endpoint
 **Evidence boundary:** source/document review only; no local Working Tree, tests, workflows, database, SQL, migration, role/grant, key, or application code was changed or executed. Detailed findings and reviewed blob SHAs are in [C8.1 Runtime / lock-path source reconciliation](reports/CATALOG_C8_1_RUNTIME_LOCK_PRIVILEGE_SOURCE_RECONCILIATION_2026-12-07.md).
 
 **Next authorized action:** complete a concrete transaction-path matrix for the 11 FK SCCs and two inbound Commerce edges, then a per-object Runtime capability matrix for tables, columns, sequences, routines, PUBLIC/default ACLs, and trigger writes. Preserve passing schedules; add tests only for specific uncovered wait edges. Do not start C8.2 or broaden Runtime grants.
+
+## 2026-12-07 — C8.1 FK / transaction-path matrix
+
+**Disposition: PARTIAL SOURCE-LEVEL MATRIX COMPLETE; C8.1 remains OPEN / BLOCKING — NO-GO. C8.2 remains blocked.**
+
+A read-only source reconciliation against current `main` HEAD `2949c93bd1d90b16623a3de9ba949e3dad8e42a7` maps all 11 post-0050 FK SCCs to their identity/revision FK cycle, current service writer paths, relevant trigger/measurement/Commerce cross-edges, and deferred/implicit wait questions. It also retains both inbound Commerce FKs: `commerce_storeproduct.product_variant_id → catalog_productvariant.id` and `commerce_commercialpackage.variant_package_id → catalog_variantpackage.id`.
+
+**Important interpretation:** the SCCs are referential dependency cycles, not proof of database deadlocks. The transaction-level uncertainty is when deferred FK/constraint checks run relative to locks already held, and whether those checks, trigger-dependent writes, or unique-index conflicts can form a wait cycle. The report does not invent a deadlock or claim a PostgreSQL wait graph has been observed.
+
+The 45 partial unique indexes are mapped by family (AttributeValueChoice 3; CatalogMediaUsage 12; CatalogReviewRequest 12; CatalogRoleAssignment 1; CatalogScope 10; GTINChangeRequest 3; ProductCategoryAssignment/ProductCategoryTransfer 3; MeasurementUnit 1). The prior aggregate five-test PASS record is preserved, but the current repository evidence does not map those five tests to every predicate/family; no wider coverage claim is made. Existing service-level PASS and structural proofs remain scoped and are not rerun.
+
+The exact source paths, current model/service/migration blob SHAs, matrix, evidence gaps, and next bounded proof plan are recorded in [C8.1 FK / transaction-path matrix](reports/CATALOG_C8_1_FK_TRANSACTION_PATH_MATRIX_2026-12-07.md).
+
+**Tests/workflows:** none run in this source review. **Database/runtime:** not accessed. **Local Working Tree:** not inspected. No code, SQL, migration, grants, or verifier changed. DQ-10 remains unresolved.
+
+**Next authorized action:** complete the per-FK constraint-name/column inventory, trace Commerce writer callsites, map all 45 partial-index predicates to exact service/test/run evidence, and classify all 49 sequences. Only then propose additional COMMIT/ROLLBACK schedules for specific uncovered wait edges and prepare the per-object Runtime capability matrix. Do not start C8.2 or broaden Runtime privileges.
