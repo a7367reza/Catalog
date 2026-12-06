@@ -81,3 +81,16 @@ The earlier documentation-standardization record refers to the legacy repository
 ## 7. Main-only documentation reconciliation — 2026-12-06
 
 The eight commits unique to `main` at the comparison checkpoint were reviewed. All eight changed documentation only. Their substantive Product–Logistics delivery alignment, post-dispatch stock-restoration defect, cancellation-test coverage gap, and Stores source-contract findings were preserved in `reports/PRODUCT_LOGISTICS_MAIN_BRANCH_RECONCILIATION_2026-11-30.md`. The cited `orders/models.py`, `orders/tests.py`, `orders/services.py`, `stores/models.py`, `stores/services.py`, and `orders/views.py` source snapshots were checked against the active branch; the cited key blobs match. No merge, cherry-pick, application-code change, test, migration, or deployment was performed. This branch comparison is historical legacy-repository context and does not describe the current `a7367reza/Catalog` branch topology.
+
+
+## 8. C8.1 current-source reconciliation — 2026-12-07
+
+Reviewed current `main` at source-review base `0b614ec5d799591e97abfefd9e4bf0d7f364f89b` through GitHub API. Current service files confirm row-lock calls across Authorization, GTIN, Revisions, Publication, Review, Category Transfer helpers, and Measurement. Migration source confirms dependent trigger writes in Product initial Category history, Category Transfer decision aggregation, and MeasurementUnit revision counter/current-pointer maintenance.
+
+The read-only Runtime candidate is incompatible with current ORM row locks; the matrix's options remain alternatives only, not approved architecture. Broad Runtime UPDATE, production ACL changes, SECURITY DEFINER changes, verifier implementation, and Category Transfer integration remain unauthorized. DQ-10 remains unresolved.
+
+The post-0050 counts remain historical disposable-artifact evidence, not a fresh query of a current target database. The 11 FK SCCs are not deadlock proof; two inbound Commerce FKs must remain in scope. See [C8.1 source reconciliation report](reports/CATALOG_C8_1_RUNTIME_LOCK_PRIVILEGE_SOURCE_RECONCILIATION_2026-12-07.md).
+
+**Tests/workflows:** none run. **Database/runtime:** not accessed. **Local Working Tree:** not inspected. **Current gate:** C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked.
+
+**Next action:** build the concrete FK/transaction-path matrix and per-object Runtime capability matrix, then present architecture alternatives for owner decision.
