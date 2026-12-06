@@ -137,3 +137,8 @@ The workflow, README and `run.sh` all reference this missing file. This is a sou
 No live target database or local Working Tree was accessed. No code, migration, grant, role, trigger, verifier, key or deployment was changed in this audit. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved.
 
 **Next action:** add a reviewed read-only inventory SQL file, validate its four identity captures, rerun the disposable workflow, then derive the exact 49-sequence and 171-FK maps from the artifact.
+## 13. C8.1 inventory SQL repair and retry — 2026-12-07
+
+The missing read-only inventory SQL was added in PR #7, merge `05c5e83d9aaf60da3e627cc0588b4dbf7c6b58fd`. It captures session/role/database/schema, table/column privileges, FK details, constraints, indexes, sequences, triggers, routines and ACLs, inside an explicit READ ONLY transaction.
+
+Retry run [47701464534](https://github.com/a7367reza/Catalog/actions/runs/47701464534) is in progress on an isolated branch. No artifact or SQL execution result is yet available; no inventory counts/names are claimed. See [repair checkpoint](reports/CATALOG_C8_1_INVENTORY_QUERY_REPAIR_CHECKPOINT_2026-12-07.md).

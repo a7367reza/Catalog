@@ -1000,3 +1000,8 @@ Run [47700786121](https://github.com/a7367reza/Catalog/actions/runs/47700786121)
 This exposes a repository consistency defect: the active workflow, `devtools/postgres_privilege_proof/README.md`, and `run.sh` reference the absent SQL file. No exact sequence/FK data can be inferred from this run. See [failure analysis](reports/CATALOG_C8_1_POST_0050_INVENTORY_RUN_FAILURE_2026-12-07.md).
 
 **Next action:** design/review and add the missing read-only inventory query, then rerun on a new isolated branch. Do not weaken the four-identity capture or substitute legacy artifact data. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked.
+## 2026-12-07 — Inventory SQL repair and retry
+
+The missing `devtools/postgres_privilege_proof/inspect_actual_schema.sql` was added in [PR #7](https://github.com/a7367reza/Catalog/pull/7), merge commit `05c5e83d9aaf60da3e627cc0588b4dbf7c6b58fd`. The query is explicitly wrapped in a READ ONLY transaction and captures scoped object, constraint, index, sequence, trigger, routine and effective privilege data for all four workflow identities.
+
+Retry run [47701464534](https://github.com/a7367reza/Catalog/actions/runs/47701464534) is in progress on an isolated branch at checkpoint; no conclusion or artifact is available yet. Static review is not SQL execution. See [inventory query repair checkpoint](reports/CATALOG_C8_1_INVENTORY_QUERY_REPAIR_CHECKPOINT_2026-12-07.md).
