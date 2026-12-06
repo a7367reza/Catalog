@@ -1,0 +1,43 @@
+# Python / Django
+venv/
+__pycache__/
+*.pyc
+db.sqlite3
+.env
+media/
+staticfiles/
+.vscode/
+
+# Local secrets
+.env.*
+!.env.example
+
+# Database and backup files
+*.dump
+*.sql
+*.sqlite3
+*.bak
+*.bak-*
+*.backup
+*.tar.gz
+
+# Backup directories
+backups/
+backup/
+
+# Python environments and test artifacts
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Private uploaded files
+private_media/
+
+# F1 catalog_security Installer SQL is source code (design G-23): keep it tracked
+!ops/catalog_security_installer/sql/*.sql
+!ops/catalog_security_installer/tests/fixtures/**/*.sql
+!ops/catalog_security_installer/staging/*.sql
