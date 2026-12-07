@@ -550,10 +550,10 @@ class PgsodiumFunctionIdentityTests(V5Case):
         self.addCleanup(tmp.cleanup)
         pkg = Path(tmp.name)
         (pkg / "sql").mkdir()
-        for f in (PKG / "sql").glob("*.sql"):
+        for f in (V5_PACKAGE / "sql").glob("*.sql"):
             (pkg / "sql" / f.name).write_bytes(f.read_bytes())
         (pkg / "manifest_v4.json").write_bytes((PKG / "manifest_v4.json").read_bytes())
-        m = json.loads((PKG / "manifest.json").read_text())
+        m = json.loads((V5_PACKAGE / "manifest.json").read_text())
         edit(m)
         (pkg / "manifest.json").write_text(json.dumps(m))
         return pkg / "manifest.json"
@@ -635,7 +635,7 @@ class PgsodiumFunctionIdentityTests(V5Case):
         self.assert_fails("is not a superuser")
 
     def test_names_are_not_part_of_the_verifier_privilege_string(self):
-        manifest = json.loads((PKG / "manifest.json").read_text())
+        manifest = json.loads((V5_PACKAGE / "manifest.json").read_text())
         verifier = next(r for r in manifest["role_state"] if r["role"] == "pinmarket_verifier")
         self.assertIn("function pgsodium.crypto_sign_verify_detached(bytea, bytea, bytea):EXECUTE", verifier["privileges"])
         self.assertFalse([p for p in verifier["privileges"] if "sig bytea" in p])
@@ -678,7 +678,7 @@ class RestoreV5Tests(V5Case):
         before, after = self.check_defs(self.db), self.check_defs(restored)
         changed = sorted(k for k in before if before[k] != after[k])
         self.assertEqual(changed, sorted(f"catalog_security.{t}.{n}" for t, n in self.ALLOWED))
-        manifest = json.loads((PKG / "manifest.json").read_text())
+        manifest = json.loads((V5_PACKAGE / "manifest.json").read_text())
         for a in manifest["restore_equivalent_constraints"]:
             key = f"{a['table']}.{a['name']}"
             self.assertEqual(before[key], a["def"])
@@ -715,7 +715,7 @@ class RestoreV5Tests(V5Case):
         rdsn = h.as_dsn(restored)
         counts = self.counts(restored)
         installer.install("objects", dsn=rdsn, psql=h.PSQL, manifest_path=V5)          # pre-upgrade verification of the restored v4 copy tolerates ONLY the allow-list
-        installer.verify(dsn=rdsn, psql=h.PSQL)
+        installer.verify(dsn=rdsn, psql=h.PSQL, manifest_path=V5)
         self.assertEqual(self.states(restored), "4,5")
         self.assertEqual(self.counts(restored), counts)
         self.assertEqual(self.public_usage(restored), "f")
@@ -784,7 +784,7 @@ class VerifyIsReadOnlyTests(V5Case):
         self.assertEqual(self.snap(), before)
         self.assertEqual(self.pgsodium_acl(), acl)
         self.assertIn("SET TRANSACTION READ ONLY", (PKG / "installer.py").read_text())
-        text = (PKG / "sql" / "900_verify.sql").read_text()
+        text = (V5_PACKAGE / "sql" / "900_verify.sql").read_text()
         self.assertNotRegex(re.sub(r"--.*", "", text), r"(?i)\b(GRANT|REVOKE|ALTER|CREATE|DROP|INSERT|UPDATE|DELETE|TRUNCATE)\b\s+(?!.*should)(TABLE|FUNCTION|ROLE|SCHEMA|INTO|ON)\b")
 
 
