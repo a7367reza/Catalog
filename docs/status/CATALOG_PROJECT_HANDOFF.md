@@ -241,3 +241,10 @@ Run [47793461385](https://github.com/a7367reza/Catalog/actions/runs/47793461385)
 
 
 Draft implementation review is tracked in [PR #21](https://github.com/a7367reza/Catalog/pull/21). Latest documentation reconciliation commit: `589c62bdf655d0356ba32705513bb39e373adf54`. Acceptance run [47798720189](https://github.com/a7367reza/Catalog/actions/runs/47798720189) is in progress on code commit `75b36710c6d0619a706407591e0222e065892f23`; all three jobs were still preparing PostgreSQL services at the latest poll. No green result is claimed.
+
+
+## F1 Installer v6 follow-up — 2026-12-07
+
+Run [47798720189](https://github.com/a7367reza/Catalog/actions/runs/47798720189) completed on code SHA `75b36710c6d0619a706407591e0222e065892f23`: static tests, synthetic PostgreSQL Installer tests, and real Django-migrated-schema Installer tests passed. The real-schema run completed CLI install/verify/re-install/verify and Phase 4 integration tests. Artifacts: `16050712730` (synthetic) and `16050243255` (real schema).
+
+The Django job failed at `manage.py check` on the five Commerce `models.E034` index names; independent signer and Runtime adapter E2E were skipped. Commerce PR #19 remains Draft/unmerged despite its scoped forward/reverse migration, Django checks and 2/2 model tests passing. Installer PR #21 remains Draft. Overall F1 acceptance is BLOCKED / NOT ACCEPTED pending normal review/integration of #19 and a full exact-SHA rerun. Do not suppress system checks, merge/deploy Installer v6, or enable `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED`. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved.
