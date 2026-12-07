@@ -287,7 +287,7 @@ class ReinstallTests(DbCase):
         before = _snap(self.db)
         with tempfile.TemporaryDirectory() as tmp:
             shutil.copytree(PKG / "sql", Path(tmp) / "sql")
-            shutil.copy(PKG / "manifest_v4.json", Path(tmp) / "manifest_v4.json")
+            shutil.copy(PKG / "manifest_v5.json", Path(tmp) / "manifest_v5.json")
             m = json.loads((PKG / "manifest.json").read_text())
             m["description"] = "tampered"
             (Path(tmp) / "manifest.json").write_text(json.dumps(m))
