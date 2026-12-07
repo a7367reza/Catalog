@@ -329,3 +329,12 @@ C8.1 remains OPEN / BLOCKING — NO-GO: the architecture is approved, but comple
 The 73 ORM lock callsites have been reconciled into 12 logical operation families in [the Operation-to-Coordinator Coverage Matrix](reports/CATALOG_C8_1_OPERATION_COORDINATOR_COVERAGE_MATRIX_2026-12-07.md). Only the fixed signed Product Create entrypoint is currently evidenced as a Runtime operation. The other Catalog/Measurement service families have no evidenced fixed signed coordinator coverage in the reviewed Installer source. Trigger side effects, cross-app Media locks, Commerce deferred FK writers and commit-time waits remain part of C8.1.
 
 This is a coverage inventory, not a claim that 12 SQL functions should be created one-for-one. Each operation needs typed inputs, fixed lock order, Actor/scope revalidation, exact mutation, Audit/Outbox atomicity, verifier ownership and exact EXECUTE grants under approved DQ-10-B. No broad UPDATE grants or target DB changes were made. No tests ran for this documentation-only pass. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked.
+
+
+## 2026-12-07 — Typed AUTH / Revision / Publication contract checkpoint
+
+- Added [C8.1 Typed Operation Contract Freeze — AUTH, Scope, Revision and Publication](reports/CATALOG_C8_1_TYPED_OPERATION_CONTRACTS_AUTH_REVISION_PUBLICATION_2026-12-07.md).
+- Source-decomposed Scope create, Role grant/revoke, internal authorization checks, 12 Revision mutations, and Publication Group create/publish. Recorded typed inputs, Actor/scope, observed lock order, post-lock validation, mutation, Audit calls and acceptance gaps.
+- Material findings: grant/revoke Assignment lock-order mismatch needs resolution; Scope authority/missing-row races need concurrent proof; Revision operations have non-uniform identity/revision/MeasurementUnit lock sequences; explicit Audit/Outbox semantics are not uniform; Publication pointer/trigger ownership remains unproven.
+- Live GitHub baseline at review: main `5a6ccd019de8115b7799a325c15b81fc1606a818`; PR #21 head `26f73a2ab4814ed6b9212c5cd9390256b252fbd7`. PR body contained stale earlier HEAD metadata. At the inspected head there were no pull_request workflow runs, combined status contexts or review records. PR remains OPEN / DRAFT / NOT MERGED.
+- No generated SQL capture or tests ran. Documentation-only; no application code, migration, Installer SQL, role, grant, ACL, key, feature flag, target DB or deployment changed. `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`. C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked.
