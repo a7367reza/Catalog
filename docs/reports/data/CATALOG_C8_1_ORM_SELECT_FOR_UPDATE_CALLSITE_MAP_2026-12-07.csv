@@ -1,5 +1,5 @@
 source_path,line,function,lock_queryset_expression,model_or_family,physical_table_or_family,lock_mode,source_line
-"catalog/services/authorization.py","271","require_catalog_permissions",".select_for_update(of=(""self"",))","","catalog_catalogroleassignment","FOR UPDATE OF self",".select_for_update(of=(""self"",))"
+"catalog/services/authorization.py","271","require_catalog_permissions",".select_for_update(of=(""self"",))","CatalogRoleAssignment queryset alias","catalog_catalogroleassignment","FOR UPDATE OF self",".select_for_update(of=(""self"",))"
 "catalog/services/authorization.py","294","_catalog_scope_authority","assignments","CatalogRoleAssignment","catalog_catalogroleassignment","FOR UPDATE OF self","assignments = assignments.select_for_update(of=(""self"",))"
 "catalog/services/authorization.py","379","_lock_scope_target_identity","Category","Category","catalog_category","FOR UPDATE (Django default)","return Category.objects.select_for_update().get(pk=target.pk)"
 "catalog/services/authorization.py","411","_lock_scope_target_identity","Category","Category","catalog_category","FOR UPDATE (Django default)","Category.objects.select_for_update().get(pk=discovered_category_id)"
