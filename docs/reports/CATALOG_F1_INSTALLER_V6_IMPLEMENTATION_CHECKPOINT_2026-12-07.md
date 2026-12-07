@@ -2,14 +2,14 @@
 
 ## Status
 
-**IMPLEMENTATION IN PROGRESS — ACCEPTANCE PENDING.** Owner authorization for the Installer v6 work package was given on 2026-12-07. This checkpoint records the first implementation and CI repair cycle; it does not approve deployment or enable signed Product Create.
+**IMPLEMENTATION PARTIALLY VERIFIED — FULL ACCEPTANCE BLOCKED BY COMMERCE PR #19.** Owner authorization for the Installer v6 work package was given on 2026-12-07. This checkpoint records the first implementation and CI repair cycle; it does not approve deployment or enable signed Product Create.
 
 - Official base: `main` at `50d4cebb5ca1940c7db912ce6f8dea4bac09de5d`.
 - Working branch: `f1/installer-v6-implementation`.
 - CI-tested implementation commit: `75b36710c6d0619a706407591e0222e065892f23`.
 - Latest PR branch head after documentation-only reconciliation: `7b2fa44c0c5b71bfb1c2465cde4b93597b7e83b1`.
 - Draft review PR: [#21](https://github.com/a7367reza/Catalog/pull/21).
-- Current F1 acceptance workflow: [run 47798720189](https://github.com/a7367reza/Catalog/actions/runs/47798720189), triggered by push on the checkpoint commit; it is **in progress** at the latest status check.
+- Current F1 acceptance workflow: [run 47798720189](https://github.com/a7367reza/Catalog/actions/runs/47798720189), tested code commit `75b36710c6d0619a706407591e0222e065892f23`; completed with synthetic and real-migrated-schema jobs **success**, but Django job **failure** due to the five known Commerce `models.E034` violations. The signed-command and Runtime adapter steps were skipped.
 - No target database, staging/production environment, feature flag, runtime role, grant, key, or deployment was touched.
 
 ## Implemented scope on the branch
@@ -44,7 +44,7 @@ Earlier F1 run [47793461385](https://github.com/a7367reza/Catalog/actions/runs/4
 
 ## Current verification state
 
-The follow-up run [47798720189](https://github.com/a7367reza/Catalog/actions/runs/47798720189) was pending when this checkpoint was written. No result is inferred from the prior run or from code inspection. Do not mark v6 accepted until the exact latest branch SHA has successful synthetic, real migrated-schema, Django, signed-command, and Runtime adapter jobs, with logs reviewed.
+The follow-up run [47798720189](https://github.com/a7367reza/Catalog/actions/runs/47798720189) has completed. The synthetic PostgreSQL job and real Django-migrated-schema job both concluded **success**. The real-schema job completed role provisioning, Django migrations, CLI install/verify/re-install/verify, and Phase 4 integration tests. Static Installer tests also passed. The Django job concluded **failure** at `python manage.py check` with exactly five `models.E034` violations for the overlength Commerce indexes; the signed-command tests and Runtime adapter E2E were skipped. Job logs were reviewed; successful synthetic and real-schema jobs uploaded artifacts `16050712730` and `16050243255` respectively. Do not mark v6 accepted until the Commerce changes are integrated and the exact resulting SHA passes Django, signed-command and Runtime adapter E2E, with logs/artifacts reviewed.
 
 ## Files and boundaries
 
@@ -62,7 +62,7 @@ The v5 package and its frozen fixtures are intended to remain byte-identical; ve
 - C8.1 remains **OPEN / BLOCKING — NO-GO**; C8.2 remains blocked; DQ-10 remains unresolved.
 - `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`.
 - Commerce PR #19 remains an independent blocker until its reversible migration and model-state changes pass PostgreSQL forward/reverse checks and Django system checks.
-- Next: inspect run 47798720189 on its exact tested SHA, repair only demonstrated failures, rerun affected acceptance jobs, then review and open the Installer v6 PR for owner review. Do not merge or deploy while required acceptance evidence is failing or pending.
+- Next: obtain owner review/merge of the separate Commerce PR #19 (currently Draft and unmerged), then rebase or integrate its migration/model-state fix into the Installer acceptance branch and rerun the full F1 workflow on the resulting exact SHA. Do not waive `models.E034`, merge Installer v6 before full acceptance, or deploy.
 
 ## Additional immutability verification
 
@@ -81,3 +81,22 @@ The workflow is now running on code commit `75b36710c6d0619a706407591e0222e06589
 The Django job completed and failed at `python manage.py check` before the targeted lock-order/signed Product-create tests. It reported exactly five `models.E034` violations for the five overlength Commerce indexes. This is the independent blocker addressed by Draft PR [#19](https://github.com/a7367reza/Catalog/pull/19). PR #19's scoped runs [47786600086](https://github.com/a7367reza/Catalog/actions/runs/47786600086) and [47786977943](https://github.com/a7367reza/Catalog/actions/runs/47786977943) passed Django checks, `makemigrations --check --dry-run`, PostgreSQL migration tests, Commerce model tests (2/2), and the reverse/forward index rename verification. PR #19 is still Draft and unmerged; its changes are not on this Installer branch or main.
 
 No final Installer v6 acceptance conclusion is possible until the synthetic and real-schema Phase 4 suites complete and their artifacts/logs are reviewed. The Django signed-command tests and Runtime adapter E2E remain skipped in this run because `manage.py check` failed first.
+
+
+## Final result of follow-up run 47798720189
+
+The run has completed and was tested against code commit `75b36710c6d0619a706407591e0222e065892f23` (the current PR branch head is `acdde4152fe9ab43a81aca6504943b46af8bbc95`, a later documentation-only commit).
+
+| Job | Result | Evidence |
+|---|---|---|
+| Static Installer tests | PASS | Step completed successfully |
+| Synthetic PostgreSQL Installer tests | PASS | Job `146560877225`; artifact `16050712730` |
+| Real Django-migrated-schema Installer tests | PASS | Job `146560876701`; artifact `16050243255`; includes CLI smoke and Phase 4 integration suite |
+| Django lock-order / signed Product-create test job | FAIL | Job `146560877252`; `manage.py check` stops on exactly five Commerce `models.E034` index-name violations |
+| Independent signer and Runtime adapter E2E | NOT RUN | Workflow correctly skipped these after Django job failure |
+
+The Django log confirms the five names already enumerated in the Commerce remediation: `commerce_inventory_movement_inventory_time_idx`, `commerce_inventory_movement_source_idx`, `commerce_offer_product_avail_idx`, `commerce_store_product_active_idx`, and `commerce_store_product_variant_idx`. This is not an Installer v6 failure established by the passing synthetic/real-schema suites; it is an integration gate that remains unresolved until PR #19 is merged or otherwise integrated through the approved review process.
+
+PR #19 remains Draft/open and unmerged at head `f41beee81f7666b53964dde7dc64a18e481c179a`. Its scoped checks passed, including reversible PostgreSQL index rename verification, Django checks, migration-state check, and Commerce model tests (2/2). This evidence does not authorize merging it or substitute for the integrated F1 run.
+
+**Acceptance conclusion:** Installer v6 has passed its synthetic and real migrated-schema suites, but overall F1 acceptance is **BLOCKED / NOT ACCEPTED**. No production or target database action occurred; `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`; C8.1 remains OPEN / BLOCKING — NO-GO.
