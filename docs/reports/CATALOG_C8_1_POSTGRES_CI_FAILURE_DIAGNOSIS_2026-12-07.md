@@ -54,3 +54,28 @@ The tests use separate worker-thread database connections, synchronization Event
 - Grant grantee is_active remains a pre-lock check. Its linearization contract is still open pending a source review of User lifecycle writers; no User row lock or runtime behavior change has been introduced.
 - No runtime authorization source, migrations, Installer SQL/manifest, roles, grants, ACLs, keys, target DB, feature flag, or deployment changed. CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0 remains unchanged.
 - C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked. PR #21 must not be merged before exact-head CI and required review evidence.
+
+
+## Follow-up: older full run and User active-state writer audit
+
+The older full workflow [47830617995](https://github.com/a7367reza/Catalog/actions/runs/47830617995) subsequently reached the Django test step and reproduced the same CATEGORY fixture NameError on its earlier tested SHA 96ae974643954feb6d53085c72604d16f336fc6d. Its Django job is failed; the two Installer jobs were still in progress at the latest poll. This run predates the complete fixture correction and the new cross-Scope tests, so it is not evidence against the current source.
+
+A workflow-comment-only commit, 3775c29f9b233e8d871c54f8b9b8688e1e4491e6, was then pushed to trigger acceptance on the latest source and documentation ancestry. Exact workflow run [47832412144](https://github.com/a7367reza/Catalog/actions/runs/47832412144) targets that SHA and was still PENDING with no jobs listed at the latest poll. The preceding run 47832042085 was cancelled after the workflow comment commit superseded it.
+
+A bounded User lifecycle source audit found:
+- accounts.User defines is_active as a plain BooleanField; its model has no custom deactivation/reactivation lifecycle method.
+- accounts.UserAdmin exposes is_active through the standard Django UserChangeForm and inherits the normal ModelAdmin save path; no explicit row-lock protocol was found in that path.
+- accounts.management.commands.make_superuser explicitly reactivates a user and saves is_active together with staff/superuser flags, without a User row lock.
+- accounts.UserManager has no active-state mutation method.
+- catalog bootstrap_catalog_admin locks the User row before checking active/superuser state, but that command is a separate initial Catalog-admin bootstrap path, not the general account lifecycle.
+- Profile and authentication views reviewed do not mutate User.is_active.
+
+Therefore, the current source does not expose a single coordinated User active-state lifecycle or an approved User/Scope/Assignment lock order. Grant's current is_active check is a pre-lock precondition, and the correctness expectation under concurrent account deactivation remains an OPEN contract decision. No User row lock or runtime behavior change is introduced by this audit.
+
+## Current evidence boundary
+
+- Latest source/test implementation commit: 63e4c123bb6dfbe8db6ed58d81aaa2cffef36f10.
+- Latest workflow-trigger commit: 3775c29f9b233e8d871c54f8b9b8688e1e4491e6.
+- Exact workflow run: 47832412144 — PENDING at latest poll; no PASS is claimed.
+- Latest branch HEAD at checkpoint: 3775c29f9b233e8d871c54f8b9b8688e1e4491e6; main remains 5a6ccd019de8115b7799a325c15b81fc1606a818.
+- PR #21 remains OPEN / DRAFT / NOT MERGED with no submitted reviews observed.
