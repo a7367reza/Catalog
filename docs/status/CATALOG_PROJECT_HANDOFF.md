@@ -193,3 +193,12 @@ The Runtime Write Matrix §8.1 was corrected. Detailed source SHAs, function rol
 Test source exists for the real-schema signed SQL path and real Django adapter, and the manual F1 workflow includes both. **No tests/workflows were run or current PASS retrieved in this pass.** Target database state was not accessed; local Working Tree not inspected; no code, migration, SQL, Installer manifest, roles/grants, trigger, keys, feature flag or deployment changed.
 
 **Current gate:** C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved. **Next:** obtain current-repository real-schema signed-command and Django adapter acceptance evidence, then continue global per-object Runtime capability/wait analysis. Do not enable the flag or start Category Transfer implementation.
+
+
+## 2026-12-07 — Signed Product-create acceptance run dispatch blocker
+
+Verified live official `main` at `2cb1810e69cd12f45db3b1b0c7f876e6e2c404c7`. The F1 Provisioning Installer workflow is active and manual-dispatch; its source includes real migrated-schema signed-command acceptance and the Django adapter E2E as Runtime. This session's connected GitHub actions do not expose workflow dispatch; available rerun operations cannot start a new run. No tests/workflows were run and no PASS is claimed. This is a tool-capability blocker, not a failing workflow.
+
+**Required next action:** owner manually dispatches [the workflow](https://github.com/a7367reza/Catalog/actions/workflows/f1-provisioning-installer.yml) on `main`; confirm exact tested SHA against current main; inspect all relevant jobs and preserve logs/artifacts. Then continue the C8.1 per-object Runtime capability/global wait graph. Do not enable the feature flag or start Category Transfer.
+
+No DB access, local Working Tree inspection, code/SQL/migration/Installer/role/grant/trigger/key/flag/deployment changes. C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved.
