@@ -376,3 +376,12 @@ This supersedes stale handoff statements that DQ-10 was unresolved or that no ca
 See [Operation-to-Coordinator Coverage Matrix](../reports/CATALOG_C8_1_OPERATION_COORDINATOR_COVERAGE_MATRIX_2026-12-07.md): all 73 ORM row-lock callsites are grouped into 12 logical operation families. Only signed Product Create currently has evidenced fixed Runtime entrypoint coverage. Remaining service families, trigger side effects, Media/Commerce dependencies and commit-time implicit waits remain open. Descriptive coverage IDs in the matrix are not SQL function names.
 
 Next: freeze typed contracts for each operation (identity arguments, Actor binding, scope, lock order, post-lock revalidation, signed mutation, Audit/Outbox transaction, verifier owner, exact EXECUTE); then capture joined-row SQL and target only uncovered deferred-FK/unique schedules. Keep C8.2 blocked. No tests ran; no code, SQL, role, grant, ACL, key, flag, database or deployment changed. PR #21 remains OPEN / DRAFT pending exact-head CI/review.
+
+
+## 2026-12-07 — Typed AUTH / Revision / Publication contract handoff
+
+Read [C8.1 Typed Operation Contract Freeze — AUTH, Scope, Revision and Publication](../reports/CATALOG_C8_1_TYPED_OPERATION_CONTRACTS_AUTH_REVISION_PUBLICATION_2026-12-07.md) before designing SQL adapters. It decomposes Scope create, Role grant/revoke, 12 Revision mutations, and Publication Group create/publish. The labels are semantic operation IDs, not existing SQL routine names.
+
+Do not proceed directly to implementation. First resolve the grant/revoke Assignment lock-order mismatch, Scope authority races, non-uniform Revision lock order, Audit/Outbox contract gaps and Publication trigger/pointer ownership. Capture generated SQL for default joined FOR UPDATE paths and map each operation to the global deferred-FK/unique/trigger wait graph. Then design positive/negative two-connection acceptance under the exact non-owner Runtime identity. Preserve DQ-10-B; no broad UPDATE grants or generic lock APIs.
+
+At the live baseline before this documentation update, main was `5a6ccd019de8115b7799a325c15b81fc1606a818` and PR #21 head was `26f73a2ab4814ed6b9212c5cd9390256b252fbd7`. PR #21 was OPEN / DRAFT with no exact-head pull_request workflow runs, combined status contexts or review records; its body had stale earlier HEAD metadata. Recheck the live head after the documentation commits. No tests or generated SQL capture ran; no application/security/database behavior changed. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked.
