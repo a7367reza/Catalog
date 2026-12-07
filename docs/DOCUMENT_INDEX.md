@@ -135,3 +135,5 @@ The roadmap controls sequencing, not product authority. The state file is a snap
 - [C8.1 PostgreSQL CI failure diagnosis and cross-Scope authorization concurrency tests — 2026-12-07](reports/CATALOG_C8_1_POSTGRES_CI_FAILURE_DIAGNOSIS_2026-12-07.md) — exact two-attempt fixture failure diagnosis, complete fixture correction, two-order Grant/Revoke concurrency tests, and current exact-SHA CI evidence boundary.
 
 - The C8.1 PostgreSQL CI failure diagnosis report also records the User.is_active lifecycle writer audit and the unresolved Grant pre-lock active-state contract; do not infer a User row-lock protocol from the Catalog bootstrap command.
+
+- [C8.1 PostgreSQL CI failure diagnosis and cross-Scope authorization concurrency tests — 2026-12-07](reports/CATALOG_C8_1_POSTGRES_CI_FAILURE_DIAGNOSIS_2026-12-07.md) — includes the final successful PostgreSQL CI run, passing two-order Grant/Revoke tests, Installer suite counts, and remaining C8.1 boundaries.
