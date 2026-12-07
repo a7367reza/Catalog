@@ -151,14 +151,16 @@ They must be renamed by a new reversible forward Commerce migration and reflecte
 
 ## 9. Acceptance and authorization status
 
-This document closes the design analysis for the v5 predecessor compatibility gate; it does not establish implementation or operational acceptance.
+This document closes the design analysis for the v5 predecessor compatibility gate. The owner authorized implementation on 2026-12-07. Implementation is underway on isolated branch `f1/installer-v6-implementation`; this does not establish operational acceptance or deployment authorization.
 
 - C8.1 remains OPEN / BLOCKING — NO-GO.
 - C8.2 remains blocked.
 - DQ-10 remains unresolved.
 - `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`.
-- No roles, grants, triggers, Installer SQL, manifest, migrations, keys, database, or deployment were changed in this design checkpoint.
-- No tests or workflows were run.
-- GitHub API-only; local Working Tree and target environments were not inspected.
+- The branch preserves v5 as the immutable predecessor and adds v6 compatibility/verification logic; acceptance is pending.
+- First implementation run [47793461385](https://github.com/a7367reza/Catalog/actions/runs/47793461385) failed; artifacts were inspected and follow-up test-fixture corrections were committed.
+- Follow-up run [47798720189](https://github.com/a7367reza/Catalog/actions/runs/47798720189) was pending at the time of the latest checkpoint.
+- No target database, role/grant, key, feature flag, staging/production environment, or deployment was changed.
+- See [F1 Installer v6 implementation checkpoint](../reports/CATALOG_F1_INSTALLER_V6_IMPLEMENTATION_CHECKPOINT_2026-12-07.md) for exact commit and test evidence.
 
-**Next authorized review point:** owner approval of the concrete implementation plan and its security-sensitive SQL changes. Only after that approval should v6 code changes begin. The Commerce migration is a separate schema-migration change and should be explicitly scoped/approved independently.
+**Next:** complete exact-SHA synthetic, real migrated-schema, Django, signed-command and Runtime adapter acceptance, review logs, and obtain normal PR review before merge. Commerce index renames remain a separate migration/change.
