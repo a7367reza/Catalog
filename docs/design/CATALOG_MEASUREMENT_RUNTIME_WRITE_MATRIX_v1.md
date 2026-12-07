@@ -262,3 +262,10 @@ Corrections to this v1 inventory:
 - F1 integrated workflow [47805569218](https://github.com/a7367reza/Catalog/actions/runs/47805569218) passed all three jobs on tested code SHA 31435d741c205c68a2c12af369c26033e4314220. This does not prove the general Runtime matrix or close C8.1.
 
 **Disposition unchanged:** provisional source-derived matrix only; no GRANT script, role/ACL decision, target DB action, or deployment authorization. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked; DQ-10 remains unresolved.
+
+
+## DQ-10-B approved architecture reconciliation — 2026-12-07
+
+The consolidated decision register records **DQ-10-B — APPROVED (2026-11-22)**. Its normative direction is typed operation/table-specific SECURITY DEFINER lock coordinators and signed write operations, fixed safe search_path, non-login verifier ownership, locks acquired within the caller's transaction, post-lock security-state revalidation, exact Runtime EXECUTE grants, and verifier-owned trigger-maintained writes. Broad table UPDATE grants must not be added merely to satisfy ORM select_for_update().
+
+This supersedes the stale DQ-10 unresolved wording above. F-01 is a distinct identifier; where its older candidate alternatives conflict with approved DQ-10-B, DQ-10-B governs. The matrix remains provisional because implementation-level coordinator coverage, per-operation grants, trigger invoker migration, sequence/routine ACLs, positive Runtime tests, negative direct-DML tests, and full wait-graph acceptance are incomplete. No GRANT script or target DB action is authorized. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked. See [DQ-10-B authority reconciliation](../reports/CATALOG_C8_1_DQ10_B_AUTHORITY_RECONCILIATION_2026-12-07.md).
