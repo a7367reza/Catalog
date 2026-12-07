@@ -50,6 +50,7 @@ class V6StaticTests(unittest.TestCase):
                          (V5_PACKAGE / "manifest_v4.json").read_bytes())
         self.assertEqual(self.v5["installer_version"], 5)
         self.assertEqual(self.v6["previous_manifest_sha256"], installer.canonical_sha256(self.v5))
+        self.assertEqual(installer.canonical_sha256(self.v5), "4060e6e551e38965a542b3b9ffb04aa739e325aecf56f87b2fa3013431f8ad39")
         for rel, digest in self.v5["files"].items():
             data = (V5_PACKAGE / rel).read_bytes()
             self.assertEqual(hashlib.sha256(data).hexdigest(), digest, rel)
