@@ -229,3 +229,12 @@ Detailed design: [F1 Installer v6 Pre-upgrade Compatibility Contract](../design/
 Critical runner constraint: roles and objects phases are separate transactions. To avoid partial role changes on a failed upgrade, v6 must keep roles/memberships identical to v5 unless a separately approved runner transaction redesign is introduced. The verifier's restore-equivalent allow-list must be read from the selected verification manifest, not the current package manifest.
 
 No implementation or tests were performed. No database or deployment touched. GitHub API-only; local Working Tree not inspected. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved; feature flag OFF. Next: owner approval of security-sensitive implementation plan; Commerce migration remains separately scoped.
+
+
+## 2026-12-07 — F1 Installer v6 implementation in progress
+
+Owner authorization is in place. Isolated branch: `f1/installer-v6-implementation`; checkpoint commit: `75b36710c6d0619a706407591e0222e065892f23`. The branch preserves the v5 predecessor package and implements the one-function migration-0050 compatibility preflight, v6 verification/state transition, no-role-delta requirement, and added synthetic/real-schema test coverage.
+
+Run [47793461385](https://github.com/a7367reza/Catalog/actions/runs/47793461385) failed; synthetic and real-schema artifacts were retrieved and reviewed. Follow-up fixes address legacy pre-0050 fixtures, v6 test SQL, temporary package contents, and failure propagation/diagnostics. Run [47798720189](https://github.com/a7367reza/Catalog/actions/runs/47798720189) was pending when this handoff was updated. Do not treat the earlier failures as resolved until the new run is complete and logs confirm it.
+
+**Next:** inspect the exact run SHA and all job results; address observed failures; obtain green synthetic, real-schema, Django, signed-command and Runtime adapter acceptance. Keep Commerce separate, do not merge without review, and do not touch target environments or enable `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED`. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved.
