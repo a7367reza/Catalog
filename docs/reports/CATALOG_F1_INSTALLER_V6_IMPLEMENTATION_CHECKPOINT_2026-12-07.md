@@ -107,3 +107,15 @@ PR #19 remains Draft/open and unmerged at head `f41beee81f7666b53964dde7dc64a18e
 Following verification of the exact PR file list and both completed PostgreSQL workflow runs, Commerce PR #19 was marked **Ready for review** (not merged). Its changed-file set contains the reversible migration `commerce/migrations/0004_rename_overlength_indexes.py`, model metadata, focused tests, CI workflow/trigger and documentation; `commerce/migrations/0001_initial.py` is not changed. Runs 47786600086 and 47786977943 each completed successfully (`django-postgres-tests` job conclusion `success`). The second run explicitly verified reverse to Commerce 0003 and forward to 0004 with all five old/new index names.
 
 PR #19 remains open, ready for owner review, and unmerged. This status change is not an approval or merge. PR #21 remains Draft. Do not integrate #19 into the F1 branch until it is merged through normal review; then rerun the full F1 workflow on the combined exact SHA. Overall F1 acceptance remains BLOCKED / NOT ACCEPTED.
+
+
+## Live GitHub revalidation — 2026-12-07 (supersedes earlier PR-state wording above)
+
+At this revalidation, the implementation branch contained commit `7b2fa44c0c5b71bfb1c2465cde4b93597b7e83b1` before this documentation update. The branch comparison against `main` reports 95 commits ahead and 0 behind; the comparison base remains `50d4cebb5ca1940c7db912ce6f8dea4bac09de5d`.
+
+- Commerce PR [#19](https://github.com/a7367reza/Catalog/pull/19) is **OPEN / READY FOR REVIEW / NOT MERGED**, head `f41beee81f7666b53964dde7dc64a18e481c179a`. The two targeted PostgreSQL workflow runs recorded above passed. Current review submissions and inline review threads were empty at this revalidation. Its five-index migration has not been integrated into the Installer branch or `main`.
+- Installer PR [#21](https://github.com/a7367reza/Catalog/pull/21) is **OPEN / DRAFT / NOT MERGED**. Current review submissions and inline review threads were empty at this revalidation.
+- No workflow runs were returned for either PR head by the commit-run lookup in this revalidation. This does not change the recorded results of runs 47798720189, 47786600086, or 47786977943; it means no additional exact-head run was verified here.
+- No PR merge, deployment, target database operation, role/grant/key change, or feature-flag change was performed. `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0` remains the required setting.
+
+**Next gated action:** the repository owner must complete the normal review and merge of PR #19. Only after that merge may its Commerce migration be integrated into `f1/installer-v6-implementation`, followed by full F1 acceptance on the resulting exact commit. Do not treat the general instruction to continue as a substitute for the explicit owner review/merge gate.
