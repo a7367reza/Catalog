@@ -120,3 +120,8 @@ The roadmap controls sequencing, not product authority. The state file is a snap
 
 
 - [C8.1 Operation-to-Coordinator Coverage Matrix — 2026-12-07](reports/CATALOG_C8_1_OPERATION_COORDINATOR_COVERAGE_MATRIX_2026-12-07.md) — maps 73 ORM lock callsites into 12 operation families and distinguishes the single evidenced Product Create verifier operation from remaining uncovered service families.
+
+
+## C8.1 operation-contract evidence — 2026-12-07
+
+- [Typed AUTH, Scope, Revision and Publication Operation Contracts](reports/CATALOG_C8_1_TYPED_OPERATION_CONTRACTS_AUTH_REVISION_PUBLICATION_2026-12-07.md) — operation-level typed input, Actor/scope binding, current lock sequence, mutation, Audit and missing acceptance evidence.
