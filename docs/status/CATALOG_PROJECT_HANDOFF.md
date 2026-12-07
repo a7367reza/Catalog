@@ -337,3 +337,12 @@ A source scan of the active branch found 73 explicit Django select_for_update() 
 **Do not treat this as a completed lock graph.** The CSV maps base queryset expressions; joined rows selected by default FOR UPDATE, dynamic model classes, trigger/raw SQL locks and cross-app MediaAsset/MediaDerivative targets still need expansion. Assign every resulting relation lock to Runtime, fixed verifier, trigger owner, or owner/migrator before proposing a privilege. The existing verifier column UPDATE grants do not make ordinary Runtime ORM calls work.
 
 No tests/workflows ran; no code or security changes occurred. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked. Next: expand dynamic/joined/trigger locks and complete the caller-specific capability matrix.
+
+
+## 2026-12-07 — C8.1 lock-target expansion handoff
+
+Added [C8.1 Lock-Target Expansion Checkpoint](../reports/CATALOG_C8_1_LOCK_TARGET_EXPANSION_CHECKPOINT_2026-12-07.md). The read-only pass expanded dynamic typed AttributeValue and publication/authorization model families; confirmed Catalog media services lock cross-app MediaAsset and MediaDerivative rows; traced Catalog trigger SQL locks in 0038–0050 and MeasurementUnit revision-trigger writes; and distinguished the Installer's fixed SECURITY DEFINER lock path from ordinary Django service locks.
+
+**Newly concrete:** Category Transfer trigger paths lock Category, Product, Transfer, authority Assignment and Actor rows; GTIN and typed AttributeValue triggers lock additional identity/revision/value rows; Measurement revision triggers update MeasurementUnit counters/pointers. Invoker trigger functions require the effective transaction principal to satisfy their lock/write privileges. Cross-app media relations are not in the 49-table Catalog/Measurement inventory.
+
+**Still blocking:** complete generated-SQL capture for default FOR UPDATE querysets; exact closed-set expansion of all dynamic publication/relationship/owner model registries; Commerce inbound writer and transaction paths; caller-specific relation/column privileges; negative direct-DML proof for any lock-only UPDATE proposal; canonical DQ-10 record reconciliation with F-01. No tests/workflows ran; no code/security behavior changed. C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked; PR #21 OPEN / DRAFT / NOT MERGED; no merge or deployment authorization.
