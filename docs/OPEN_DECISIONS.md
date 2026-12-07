@@ -257,3 +257,10 @@ The canonical consolidated decision register `decisions/CATALOG_COMMERCE_DECISIO
 This supersedes prior entries in this register that say DQ-10 is unresolved or that no canonical DQ-10 record exists. DQ-10-B is not the same identifier as F-01. Where F-01's earlier candidate alternatives conflict, the later approved DQ-10-B register entry governs; any remaining F-01 task is contract-to-implementation reconciliation, not an outstanding owner choice between superseded architectures. See [DQ-10-B authority reconciliation](reports/CATALOG_C8_1_DQ10_B_AUTHORITY_RECONCILIATION_2026-12-07.md).
 
 C8.1 remains OPEN / BLOCKING — NO-GO because implementation and acceptance evidence is incomplete: per-operation coordinator coverage, trigger side effects, positive Runtime workflows, negative direct-DML proof, deferred-FK/unique waits, sequence/routine ACLs and verifier safety. C8.2 remains blocked. No grant, role, target DB, key, feature-flag or deployment change is authorized by this correction.
+
+
+## 1.14 C8.1 operation-to-coordinator coverage — 2026-12-07
+
+The 73 ORM row-lock callsites are grouped into 12 logical operation families in [the Operation-to-Coordinator Coverage Matrix](reports/CATALOG_C8_1_OPERATION_COORDINATOR_COVERAGE_MATRIX_2026-12-07.md). Product Create through `catalog_security.consume_signed_command(bytea,bytea)` is the only fixed Runtime signed domain operation evidenced in the current Installer. Do not infer coverage for ordinary authorization, revisions, publication, review, media, lifecycle, Measurement, AttributeValue, relationship, VariantPackage, or Category Transfer services.
+
+The matrix's AUTH/CATEGORY/etc. labels are descriptive coverage IDs, not SQL function names. Each actual operation requires a fixed typed contract and exact verifier EXECUTE surface under DQ-10-B. No broad UPDATE grants, generic caller-selected lock API, or new roles are approved. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked. Preserve existing passing concurrency schedules; rows 6 and 12 remain blocked as documented.
