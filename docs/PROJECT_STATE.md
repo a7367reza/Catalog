@@ -297,3 +297,12 @@ Next: finish operation-to-column / lock-target mapping and present the F-01/DQ-1
 - This remains source evidence, not a complete SQL lock graph or grant plan. Caller-specific privileges, default-query joined-row SQL capture, Commerce inbound writers and negative direct-DML proof remain open.
 - No tests/workflows ran. No application code, migrations, Installer SQL, roles, grants, ACLs, keys, feature flags, target databases or deployments changed.
 - C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10/F-01 unresolved; PR #21 OPEN / DRAFT / NOT MERGED; `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`.
+
+
+## 2026-12-07 — Dynamic registries and Commerce inbound FK evidence
+
+- Added [C8.1 Dynamic Registry and Commerce FK Expansion](reports/CATALOG_C8_1_DYNAMIC_REGISTRY_COMMERCE_FK_EXPANSION_2026-12-07.md).
+- Source-level closed registries: Publication has nine concrete revision targets; ProductRelationship has three typed endpoint levels; Authorization scope-target lock helper has an explicit supported target allowlist.
+- Commerce adds inbound FK dependencies into Catalog: StoreProduct → ProductVariant and CommercialPackage → VariantPackage, both PROTECT. Treat as FK integrity/key-share wait edges, not as explicit Commerce ORM `select_for_update()` calls. CommercialPackage same-variant validation is model-level `full_clean()`; concurrency safety remains unproven. Inventory remains deferred.
+- PR #21 is intentionally not merged yet: current Draft head has zero check runs/status contexts and no review records; passing integrated CI is on tested source SHA, not exact current head. Owner delegated merge timing; merge after exact-head CI/review, not before.
+- No tests/workflows ran for this source/documentation checkpoint. No code, SQL, roles, grants, ACLs, keys, flags, target DB or deployment changed. C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked.
