@@ -11,7 +11,7 @@
 -- Nothing here ever repairs pre-existing drifted objects.
 SELECT set_config('pm.manifest', :'manifest', false) AS pm_ignored \gset
 SELECT set_config('pm.manifest_sha', :'manifest_sha', false) AS pm_ignored \gset
-SELECT set_config('pm.manifest_prev', :'manifest_prev', false) AS pm_ignored \\gset
+SELECT set_config('pm.manifest_prev', :'manifest_prev', false) AS pm_ignored \gset
 SELECT set_config('pm.manifest_prev_sha', :'manifest_prev_sha', false) AS pm_ignored \gset
 SELECT set_config('pm.mode', 'apply', false) AS pm_ignored \gset
 SELECT set_config('pm.from_version', '0', false) AS pm_ignored \gset
@@ -184,7 +184,7 @@ DECLARE
     overlay_m jsonb;
 BEGIN
     IF current_setting('pm.mode') = 'upgrade' AND (current_m ->> 'installer_version')::integer = 6 THEN
-        IF (previous_m ->> 'installer_version')::integer <> 5 THEN
+        IF (previous_m ->> 'installer_version')::integer IS DISTINCT FROM 5 THEN
             RAISE EXCEPTION 'PRECONDITION FAILED: Installer v6 predecessor manifest must be version 5';
         END IF;
 
@@ -198,7 +198,7 @@ BEGIN
             RAISE EXCEPTION 'PRECONDITION FAILED: immutable v5 manifest must contain exactly one migration-0050 guard function entry; found %', v_count;
         END IF;
         v_old_sha := previous_m #>> ARRAY['functions', v_index::text, 'body_sha256'];
-        IF v_old_sha <> '58145e0b8e58a106473751573f3fda655ab22b2d877d60d2186f42d76bea539f' THEN
+        IF v_old_sha IS DISTINCT FROM '58145e0b8e58a106473751573f3fda655ab22d60d2186f42d76bea539fd60d2186f42d76bea539f' THEN
             RAISE EXCEPTION 'PRECONDITION FAILED: immutable v5 guard-function hash is not the approved predecessor value';
         END IF;
 
