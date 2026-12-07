@@ -369,3 +369,10 @@ The consolidated decision register explicitly records **DQ-10-B — APPROVED (20
 This supersedes stale handoff statements that DQ-10 was unresolved or that no canonical DQ-10 record existed. F-01 and DQ-10-B remain distinct identifiers; where older F-01 candidate alternatives conflict, approved DQ-10-B governs. Remaining work is implementation/contract reconciliation, not a request for an owner choice between those alternatives.
 
 **Still blocking:** map every ORM/trigger/FK lock operation to a typed fixed coordinator and signed mutation; prove trigger-maintained writes execute through verifier-owned paths; capture the global cross-app/deferred-FK/unique wait graph; close sequence/routine ACLs; demonstrate positive workflows and denied direct DML under exact non-owner roles. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked. PR #21 stays Draft pending exact-head CI and review. No tests ran in this documentation-only update; no application/security/database behavior changed.
+
+
+## 2026-12-07 — C8.1 operation coverage handoff
+
+See [Operation-to-Coordinator Coverage Matrix](../reports/CATALOG_C8_1_OPERATION_COORDINATOR_COVERAGE_MATRIX_2026-12-07.md): all 73 ORM row-lock callsites are grouped into 12 logical operation families. Only signed Product Create currently has evidenced fixed Runtime entrypoint coverage. Remaining service families, trigger side effects, Media/Commerce dependencies and commit-time implicit waits remain open. Descriptive coverage IDs in the matrix are not SQL function names.
+
+Next: freeze typed contracts for each operation (identity arguments, Actor binding, scope, lock order, post-lock revalidation, signed mutation, Audit/Outbox transaction, verifier owner, exact EXECUTE); then capture joined-row SQL and target only uncovered deferred-FK/unique schedules. Keep C8.2 blocked. No tests ran; no code, SQL, role, grant, ACL, key, flag, database or deployment changed. PR #21 remains OPEN / DRAFT pending exact-head CI/review.
