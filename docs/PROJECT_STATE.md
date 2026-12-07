@@ -386,3 +386,14 @@ The User model has only a plain is_active BooleanField and no custom lifecycle m
 Grant's grantee is_active check remains pre-lock and is not revalidated. This is an OPEN contract question, not an approved request-start guarantee or a proven race-safe lifecycle. No User lock or runtime change was made.
 
 The two cross-Scope Grant/Revoke schedules are implemented but await PostgreSQL CI. Workflow [47832412144](https://github.com/a7367reza/Catalog/actions/runs/47832412144) targets trigger commit 3775c29f9b233e8d871c54f8b9b8688e1e4491e6 and was PENDING at latest poll. No PASS is claimed. C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked.
+
+
+## 2026-12-07 — Exact CI validation of cross-Scope Grant/Revoke
+
+Full workflow [47832412144](https://github.com/a7367reza/Catalog/actions/runs/47832412144) completed SUCCESS on SHA 3775c29f9b233e8d871c54f8b9b8688e1e4491e6, including source/test commit 63e4c123bb6dfbe8db6ed58d81aaa2cffef36f10. All three jobs passed:
+- Django/PostgreSQL selected authorization + signed Product Create suite: 48 tests, OK; both cross-Scope Grant/Revoke ordering tests passed.
+- Real-schema Django adapter E2E: 2 tests, OK.
+- Installer on real Django-migrated schema: 318 tests; job SUCCESS.
+- Installer on synthetic schema: 368 tests; job SUCCESS.
+
+Subsequent branch commits through pre-doc-update HEAD 58ab9afc91db601384bf61e88f37ba502e3787ab were documentation/PR metadata only, so the tested source is the current source. The execution gap for the two cross-Scope tests is closed. Grantee is_active semantics remain an OPEN contract decision pending a coordinated User lifecycle/lock-order design. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked. No runtime, migration, Installer SQL/manifest, role/grant/ACL, key, target DB, feature flag or deployment change; CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0.
