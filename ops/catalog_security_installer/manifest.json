@@ -122,7 +122,7 @@
   },
   "files": {
     "sql/010_roles.sql": "978ea3e7ef222362cfa5196bb4044885a3a710eeac30041a7248a6e6f84c44c0",
-    "sql/020_objects.sql": "8436352e3b54be8eb412bd5bf464628069be3aba11ab6bc3f4c873901e3b2cde",
+    "sql/020_objects.sql": "99066c26f752673a119249936b5b923a46b95010a419ca1978fd8cc6e9eca9e3",
     "sql/900_verify.sql": "5e51a6737cfe8560a1cdfcba64e8b95e27b96ca4f4858c4124049ac34357da68"
   },
   "functions": [
