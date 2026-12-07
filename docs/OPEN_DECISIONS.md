@@ -131,3 +131,13 @@ The active manual F1 Provisioning Installer workflow contains the required real-
 **Owner action:** manually dispatch [the workflow](https://github.com/a7367reza/Catalog/actions/workflows/f1-provisioning-installer.yml) on `main`, confirm the tested SHA equals current `main`, and inspect/preserve the real-schema and Django adapter job logs. See [dispatch blocker report](reports/CATALOG_C8_1_SIGNED_PRODUCT_CREATE_ACCEPTANCE_DISPATCH_BLOCKER_2026-12-07.md).
 
 C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved. Feature flag stays disabled; no target database or deployment authorization is implied.
+
+
+## 1.11 C8.1 F1 acceptance blockers — 2026-12-07
+
+Run [47775733191](https://github.com/a7367reza/Catalog/actions/runs/47775733191) on exact current-main SHA `1178f1268056ecb0d3a86c235e7fc185f3711c91` failed. Two independent blockers prevent signed Product-create acceptance:
+
+1. Installer manifest drift: manifest expects body hash `58145e0b...` for `catalog_product_category_assignment_insert_guard_fn`, while migration 0050 source yields `d0ca0f38...`. Static manifest tests and real-schema Installer Verify fail; the signed-command test suite is skipped. Because Installer checksum is persisted in `catalog_security.installer_state`, do not change the v5 manifest in place until the existence of any installed v5 estate is established. If v5 may exist, preserve v5 as immutable and design a pinned forward version/upgrade (likely v6). If no v5 install is proven, owner must still approve the package correction under release policy.
+2. Django System Check: five Commerce index names exceed Django's 30-character cross-database `Index` limit. Add a forward Commerce migration to rename them and align model state; do not edit `commerce/migrations/0001_initial.py`.
+
+No code changes or target DB inspection occurred in this pass. See [F1 acceptance failure analysis](reports/CATALOG_C8_1_F1_ACCEPTANCE_FAILURE_ANALYSIS_2026-12-07.md). Required: owner decision on v5 installation/versioning, then reviewed implementation of both blockers and full acceptance rerun. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved.

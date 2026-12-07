@@ -191,3 +191,12 @@ Current official `main` was verified at `2cb1810e69cd12f45db3b1b0c7f876e6e2c404c
 Owner action: manually run [the workflow](https://github.com/a7367reza/Catalog/actions/workflows/f1-provisioning-installer.yml) on `main`; verify the checked-out SHA equals current `main`; inspect the real migrated-schema and Django adapter jobs and preserve their logs/artifacts. Details: [acceptance dispatch blocker](reports/CATALOG_C8_1_SIGNED_PRODUCT_CREATE_ACCEPTANCE_DISPATCH_BLOCKER_2026-12-07.md).
 
 No tests/workflows or DB operations ran in this checkpoint; no code, migration, SQL, Installer, role/grant, trigger, key, feature flag, or deployment changed. GitHub API-only; local Working Tree not inspected. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved.
+
+
+## 2026-12-07 — F1 acceptance run failure analysis
+
+Run [47775733191](https://github.com/a7367reza/Catalog/actions/runs/47775733191) was dispatched on exact current-main SHA `1178f1268056ecb0d3a86c235e7fc185f3711c91`; all three jobs failed. The synthetic Installer static suite ran 8 tests (6 passed, 2 failed): manifest body hash and manifest freshness checks both identify stale `catalog_product_category_assignment_insert_guard_fn` metadata (manifest 58145..., migration-0050 source d0ca...). The real migrated-schema job completed migrations through Catalog 0050, then Installer verification failed on the same hash mismatch; signed-command tests skipped. The Django job failed at `manage.py check` with five Commerce Index names violating Django's 30-character `models.E034` rule; targeted signed Product-create tests did not run and Runtime adapter E2E skipped. No workflow artifacts were uploaded.
+
+Detailed logs, source reconciliation and safe remediation order: [F1 acceptance failure analysis](reports/CATALOG_C8_1_F1_ACCEPTANCE_FAILURE_ANALYSIS_2026-12-07.md). Do not regenerate v5 manifest in place without establishing whether a v5 installation exists; checksum is persisted in `installer_state`, so a changed same-version package would reject an installed v5 estate. If v5 may exist, preserve it and design a pinned forward upgrade. Rename the five Commerce indexes using a new migration; do not edit 0001.
+
+No remediation code or tests were run in this documentation checkpoint; no target DB, role, grant, trigger, key, flag or deployment was touched. C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved. Feature flag remains disabled.
