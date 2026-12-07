@@ -108,3 +108,17 @@ Transfer submission/decision triggers exist, but the two-sided approval trigger 
 Detailed evidence: [Product Category Assignment / Transfer writer trace](reports/CATALOG_C8_1_PRODUCT_CATEGORY_ASSIGNMENT_TRANSFER_WRITER_TRACE_2026-12-07.md). The initial assignment partial index has functional-only concurrency evidence; transfer assignment and open-transfer partial indexes remain WRITER_GAP. No tests/workflows/DB operations ran. No architecture decision or implementation authorization is inferred.
 
 **Next:** incorporate the trigger-dependent Product→Assignment write into the Runtime per-object capability/implicit-wait matrix; separately review the signed Product-create verifier SQL contract. Keep C8.2 blocked; DQ-10 unresolved.
+
+## 1.9 C8.1 Signed Product-create verifier / trigger boundary — 2026-12-07
+
+Source reconciliation against `d6c770491f1d392146767b58f3458835ddf9f6a0` establishes the repository's intended installed boundary:
+- Runtime calls only `catalog_security.consume_signed_command(bytea,bytea)` for signed PRODUCT_CREATE.
+- The consume API is SECURITY DEFINER, owned by `pinmarket_verifier`; it performs command/nonce advisory locking, key re-verification, Category → Actor → RoleAssignment authority locking, and the atomic Product/ledger/outcome transaction.
+- The migration's history trigger is raw SECURITY INVOKER, but the Installer manages its installed state as SECURITY DEFINER owned by separate NOLOGIN `pinmarket_initial_history_writer`; exact body hash, `pg_catalog, public, pg_temp` search_path, owner-only ACL and narrow SELECT Product / INSERT history / sequence usage are pinned in the manifest.
+- The Django adapter takes no locks and calls no helper other than the consume API. The database is the authorization authority; the Python Scope resolution is a hint only.
+
+The former Runtime Write Matrix §8.1 claims that the adapter acquires locks and that the trigger should be verifier-owned are corrected. This is a source reconciliation, not a new architecture approval. Real-schema SQL and Django adapter test definitions exist; the manual workflow includes them, but no current-repository PASS was retrieved or executed here. Target DB installation/grants and feature-flag state remain unverified.
+
+Detailed report: [Signed Product Create verifier / trigger trace](reports/CATALOG_C8_1_SIGNED_PRODUCT_CREATE_VERIFIER_TRIGGER_TRACE_2026-12-07.md).
+
+**Open acceptance:** obtain current real-schema signed-command and Django adapter test results against the current commit; verify installed role/function/ACL/search_path state; retain the disabled feature flag until acceptance and separate authorization. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved.
