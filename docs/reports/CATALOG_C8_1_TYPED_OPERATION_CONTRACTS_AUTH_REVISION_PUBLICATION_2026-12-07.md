@@ -119,7 +119,7 @@ The current `revisions.py` exposes distinct domain mutations. They must not be c
 
 - **Input:** Actor plus a non-empty, duplicate-collapsed set of review-request IDs. Future signed contract must define maximum cardinality and canonical order.
 - **Current lock sequence:** lock ReviewRequest rows by PK; validate PUBLISH/APPROVED and DRAFT target revisions; reject already-member requests; lock Category child/parent identities by PK; run dependency validation (typed endpoint revision and identity/owner locks); lock/resolve all `catalog.publish` Assignment candidates; insert Group and ordered Members.
-- **Mutation and Audit:** Group, Members and `PUBLICATION_GROUP_CREATED` event are written in the same atomic service transaction.
+- **Mutation and Audit/Outbox:** Group and Members are written in the atomic service transaction; `PUBLICATION_GROUP_CREATED` calls `record_catalog_event`, which atomically pairs the Audit row with its Outbox row.
 - **Open issues:** the dependency validator's exact lock set and generated SQL need capture; uniqueness races on group membership must be proved at database level; verify the paired Audit/Outbox writes roll back with the group if any step fails and are compatible with the verifier-owned database write boundary.
 
 ### PUB-GROUP-PUBLISH — publish every member atomically
@@ -165,7 +165,7 @@ Every concurrency test must use two independent database connections and the rea
 2. A single cross-operation wait graph including Scope/Assignment, Category/identity, Revision/owner, MeasurementUnit, trigger side effects, partial unique indexes and deferred FK/key-share waits.
 3. Trigger execution ownership and direct-DML denial for Scope, Assignment, revision, publication pointers and related tables.
 4. Per-operation exact table/column/routine/sequence privileges and negative direct-DML proof under the actual non-owner Runtime principal.
-5. Explicit Audit and Outbox schema/API semantics and atomicity for every operation.
+5. Audit/Outbox coverage: preserve the verified `record_catalog_event` atomic Audit+Outbox helper for operations that call it; identify missing required events on Revision creation and prove its database write path is verifier-owned.
 6. Positive/negative acceptance runs on exact branch HEAD and an independently reviewed contract.
 
 No code, migration, Installer SQL, manifest, role, grant, revoke, ACL, key, feature flag, target database or deployment was changed. `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0` remains unchanged. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked pending formal C8.1 acceptance.
