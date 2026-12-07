@@ -279,3 +279,11 @@ Next action: read-only Runtime capability / sequence / routine matrix reconcilia
 - No tests/workflows were run for this documentation/source reconciliation. No code, SQL, migration, DB, role/grant, ACL, key or deployment changed.
 
 Next: finish operation-to-column / lock-target mapping and present the F-01/DQ-10 decision alternatives for owner review. See [the sequence/routine report](reports/CATALOG_C8_1_RUNTIME_SEQUENCE_ROUTINE_RECONCILIATION_2026-12-07.md).
+
+
+## 2026-12-07 — ORM row-lock callsite inventory
+
+- Static source scan found 73 Django select_for_update() callsites across 12 Catalog/Measurement service modules; exact rows are in [the CSV](reports/data/CATALOG_C8_1_ORM_SELECT_FOR_UPDATE_CALLSITE_MAP_2026-12-07.csv), analysis in [the report](reports/CATALOG_C8_1_ORM_ROW_LOCK_CALLSITE_INVENTORY_2026-12-07.md).
+- This proves the row-lock dependency is distributed across normal domain services, not isolated to Product Create. It does not complete the lock graph: dynamic model families, joined relations, trigger/raw SQL locks and cross-app MediaAsset/MediaDerivative remain open.
+- Every actual relation targeted by SELECT FOR UPDATE needs UPDATE privilege; the current F1 verifier's narrow column UPDATE grants are isolated to its NOLOGIN operation and do not grant Runtime ORM compatibility.
+- No tests ran; no code, grants, roles, SQL or database changed. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked.
