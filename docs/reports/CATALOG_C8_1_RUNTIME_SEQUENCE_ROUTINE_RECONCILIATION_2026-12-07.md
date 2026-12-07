@@ -170,3 +170,67 @@ No option is selected. Do not add column UPDATE grants, SECURITY DEFINER routine
 ## Next action
 
 Produce the final operation-to-column and lock-target matrix from the exact current source, then present the F-01/DQ-10 alternatives for owner decision. Only after that decision should implementation of a general Runtime write boundary or additional PostgreSQL acceptance be scoped.
+
+
+## 8. Exact F1 Product-create capability slice from the v6 manifest
+
+This section records the current manifest's operation-specific privilege contract; it is not a general Catalog Runtime grant matrix.
+
+### Runtime principal
+Required privileges in manifest:
+- `schema catalog_security:USAGE`
+- `function catalog_security.consume_signed_command(p_envelope bytea, p_signature bytea):EXECUTE`
+
+The manifest explicitly denies Runtime access to verifier internals, the managed trigger function, domain table DML, and public schema CREATE. Runtime has no direct Catalog/Measurement table or sequence grant in this operation slice.
+
+### Verifier principal — exact domain column privileges
+
+The manifest's current `pinmarket_verifier` domain privileges are:
+- `column public.accounts_user.id:SELECT`
+- `column public.accounts_user.id:UPDATE`
+- `column public.accounts_user.is_active:SELECT`
+- `column public.catalog_catalogpermission.code:SELECT`
+- `column public.catalog_catalogpermission.id:SELECT`
+- `column public.catalog_catalogroleassignment.id:SELECT`
+- `column public.catalog_catalogroleassignment.id:UPDATE`
+- `column public.catalog_catalogroleassignment.is_active:SELECT`
+- `column public.catalog_catalogroleassignment.role:SELECT`
+- `column public.catalog_catalogroleassignment.scope_id:SELECT`
+- `column public.catalog_catalogroleassignment.user_id:SELECT`
+- `column public.catalog_catalogrolepermission.permission_id:SELECT`
+- `column public.catalog_catalogrolepermission.role:SELECT`
+- `column public.catalog_catalogscope.category_id:SELECT`
+- `column public.catalog_catalogscope.id:SELECT`
+- `column public.catalog_catalogscope.scope_type:SELECT`
+- `column public.catalog_category.id:SELECT`
+- `column public.catalog_category.id:UPDATE`
+- `column public.catalog_product.category_id:INSERT`
+- `column public.catalog_product.created_at:INSERT`
+- `column public.catalog_product.created_by_id:INSERT`
+- `column public.catalog_product.id:SELECT`
+- `column public.catalog_product.lifecycle_status:INSERT`
+- `column public.catalog_productcategoryassignment.assignment_type:SELECT`
+- `column public.catalog_productcategoryassignment.id:SELECT`
+- `column public.catalog_productcategoryassignment.product_id:SELECT`
+- `schema public:USAGE`
+
+The UPDATE column grants used for row-lock compatibility are exactly:
+- `catalog_category.id:UPDATE` — `SELECT ... FOR UPDATE` on the requested Category.
+- `accounts_user.id:UPDATE` — `SELECT ... FOR SHARE` on the Actor row.
+- `catalog_catalogroleassignment.id:UPDATE` — `SELECT ... FOR UPDATE` on candidate authority Assignment rows.
+
+The verifier's authority lock helper in `020_objects.sql` acquires Category → Actor → candidate RoleAssignment rows (ordered by Assignment ID). Command and nonce advisory locks precede this row-lock prefix. This is a narrow, NOLOGIN, SECURITY DEFINER operation; Runtime cannot assume this role and cannot call the lock helper directly. The Product row is inserted by the verifier but is not part of this authority lock prefix.
+
+### Initial-history writer principal
+
+Manifest privileges:
+- `schema public:USAGE`
+- `sequence public.catalog_productcategoryassignment_id_seq:USAGE`
+- `table public.catalog_product:SELECT`
+- `table public.catalog_productcategoryassignment:INSERT`
+
+This separate NOLOGIN role is the only domain role with explicit USAGE on `catalog_productcategoryassignment_id_seq`. It reads Product and inserts the INITIAL history row; it cannot insert Product or read/update/delete assignment history.
+
+### Acceptance boundary
+
+Workflow [47805569218](https://github.com/a7367reza/Catalog/actions/runs/47805569218) passed all three jobs on tested code SHA `31435d741c205c68a2c12af369c26033e4314220`, including the real-schema Django adapter E2E under Runtime. This supports the exact Product-create slice above. It does not prove the same pattern for ordinary ORM services, GTIN, Media, Publication, Review, Measurement, Audit/Outbox, or Category Transfer.
