@@ -57,7 +57,7 @@ BEGIN
               INTO v_history FROM catalog_security.installer_state;
             IF v_state_version = 5 AND v_history NOT IN ('5', '4,5') THEN
                 RAISE EXCEPTION 'PRECONDITION FAILED: v5 predecessor history must be [5] or [4,5], found [%]', v_history;
-            ELSIF v_state_version = 6 AND v_history NOT IN ('5,6', '4,5,6') THEN
+            ELSIF v_state_version = 6 AND v_history NOT IN ('6', '5,6', '4,5,6') THEN
                 RAISE EXCEPTION 'PRECONDITION FAILED: v6 installer history must be [5,6] or [4,5,6], found [%]', v_history;
             ELSIF v_state_version NOT IN (5, 6) THEN
                 RAISE EXCEPTION 'PRECONDITION FAILED: Installer v6 supports only fresh install or exact v5 predecessor, found latest version %', v_state_version;
