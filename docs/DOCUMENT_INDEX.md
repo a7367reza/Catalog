@@ -130,3 +130,4 @@ The roadmap controls sequencing, not product authority. The state file is a snap
 ## C8.1 AUTH / Scope lock evidence — 2026-12-07
 
 - [AUTH / Scope Lock-Graph Reconciliation and SQL Capture](reports/CATALOG_C8_1_AUTH_SCOPE_LOCK_GRAPH_RECONCILIATION_2026-12-07.md) — corrected Grant/Revoke deadlock analysis, existing PostgreSQL concurrency-test inventory, new generated-SQL capture tests, and remaining cross-scope authority/active-user acceptance.
+- [C8.1 Authorization / Scope PostgreSQL CI coverage checkpoint](reports/CATALOG_C8_1_AUTH_SCOPE_POSTGRES_CI_COVERAGE_2026-12-07.md) — test-selection expansion for generated-SQL, Scope, Batch Permission, Attribute Scope and Revoke concurrency suites; exact CI outcome pending.
