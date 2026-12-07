@@ -385,3 +385,8 @@ Read [C8.1 Typed Operation Contract Freeze — AUTH, Scope, Revision and Publica
 Do not proceed directly to implementation. First resolve the grant/revoke Assignment lock-order mismatch, Scope authority races, non-uniform Revision lock order, Audit/Outbox contract gaps and Publication trigger/pointer ownership. Capture generated SQL for default joined FOR UPDATE paths and map each operation to the global deferred-FK/unique/trigger wait graph. Then design positive/negative two-connection acceptance under the exact non-owner Runtime identity. Preserve DQ-10-B; no broad UPDATE grants or generic lock APIs.
 
 At the live baseline before this documentation update, main was `5a6ccd019de8115b7799a325c15b81fc1606a818` and PR #21 head was `26f73a2ab4814ed6b9212c5cd9390256b252fbd7`. PR #21 was OPEN / DRAFT with no exact-head pull_request workflow runs, combined status contexts or review records; its body had stale earlier HEAD metadata. Recheck the live head after the documentation commits. No tests or generated SQL capture ran; no application/security/database behavior changed. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked.
+
+
+### Audit / Outbox evidence refinement — 2026-12-07
+
+`catalog/services/audit.py::record_catalog_event` is transaction-atomic and creates/reuses both immutable `CatalogAuditEvent` and idempotent `CatalogOutboxEvent` records. Scope creation, Role grant/revoke and Publication Group create/publish call it. Do not treat Audit/Outbox pairing as absent for those paths. Instead, identify required event coverage missing from Revision creation and prove the paired write path is verifier-owned under the DQ-10-B boundary. The typed-contract report includes the corrected evidence. No tests ran and no application/security behavior changed.
