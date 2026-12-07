@@ -418,3 +418,12 @@ Added two TransactionTestCase PostgreSQL schedules on source commit 63e4c123bb6d
 Both tests use separate connections, Events, PostgreSQL wait-state observation, and assert Assignment plus Audit/Outbox results. They are implemented but unexecuted. Exact-SHA full workflow [47832042085](https://github.com/a7367reza/Catalog/actions/runs/47832042085) was pending at last poll. Inspect all job logs before claiming PASS. The earlier run 47830617995 does not test current HEAD; run 47831884758 was cancelled after a newer commit.
 
 Next: validate exact-head CI; fix concrete test failures only; trace User lifecycle writers and settle whether Grant's pre-lock grantee is_active check is a request-start precondition or requires linearization. Do not add User locks or change runtime authorization without that analysis. C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked; PR #21 OPEN / DRAFT / NOT MERGED. No runtime/security/database/deployment changes; CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0.
+
+
+## 2026-12-07 — User active-state contract and CI queue
+
+Reviewed accounts.User, UserManager, UserAdmin, make_superuser, account profile/auth views and Catalog bootstrap command. is_active is a plain BooleanField; no custom lifecycle service exists. Admin updates use the default ModelAdmin save path; make_superuser reactivates a user without an explicit User row lock. The Catalog bootstrap command's User lock is specific to initial Catalog-admin creation and is not a general lifecycle protocol. No safe User/Scope/Assignment lock order is established.
+
+Grant's grantee is_active check remains before Scope/Assignment locks. Keep semantics OPEN: decide whether it is a request-start precondition or must be linearized with account deactivation/reactivation, after defining the lifecycle write path. Do not add a User lock or change authorization behavior yet.
+
+The two cross-Scope Grant/Revoke schedules are implemented in catalog/test_governance.py but remain unexecuted. Exact workflow [47832412144](https://github.com/a7367reza/Catalog/actions/runs/47832412144) was pending with no jobs at latest poll. It targets trigger commit 3775c29f9b233e8d871c54f8b9b8688e1e4491e6; latest source/test implementation commit is 63e4c123bb6dfbe8db6ed58d81aaa2cffef36f10. No PASS is claimed. C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked; PR #21 OPEN / DRAFT / NOT MERGED.
