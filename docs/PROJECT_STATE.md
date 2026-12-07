@@ -306,3 +306,10 @@ Next: finish operation-to-column / lock-target mapping and present the F-01/DQ-1
 - Commerce adds inbound FK dependencies into Catalog: StoreProduct → ProductVariant and CommercialPackage → VariantPackage, both PROTECT. Treat as FK integrity/key-share wait edges, not as explicit Commerce ORM `select_for_update()` calls. CommercialPackage same-variant validation is model-level `full_clean()`; concurrency safety remains unproven. Inventory remains deferred.
 - PR #21 is intentionally not merged yet: current Draft head has zero check runs/status contexts and no review records; passing integrated CI is on tested source SHA, not exact current head. Owner delegated merge timing; merge after exact-head CI/review, not before.
 - No tests/workflows ran for this source/documentation checkpoint. No code, SQL, roles, grants, ACLs, keys, flags, target DB or deployment changed. C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked.
+
+
+### Commerce writer-path clarification
+
+- Commerce admin registers StoreProduct, StoreOffer, CommercialPackage, Inventory and InventoryMovement; no dedicated Commerce service module was found. Current Commerce tests do not test FK concurrency or the CommercialPackage same-variant race.
+- Storefront `add_product/product_edit` use a distinct legacy `stores.models.Product`, not Commerce StoreProduct or Catalog Product. Do not conflate these product tables.
+- Commerce admin/model write paths and any external callsites remain to be exercised under the exact intended principal. No new privilege or architecture conclusion.
