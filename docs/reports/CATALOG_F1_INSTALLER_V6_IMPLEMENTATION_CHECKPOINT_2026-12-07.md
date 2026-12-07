@@ -61,3 +61,13 @@ The v5 package and its frozen fixtures are intended to remain byte-identical; ve
 - `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`.
 - Commerce PR #19 remains an independent blocker until its reversible migration and model-state changes pass PostgreSQL forward/reverse checks and Django system checks.
 - Next: inspect run 47798720189 on its exact tested SHA, repair only demonstrated failures, rerun affected acceptance jobs, then review and open the Installer v6 PR for owner review. Do not merge or deploy while required acceptance evidence is failing or pending.
+
+## Additional immutability verification
+
+A direct GitHub Contents comparison against `main` confirmed byte-identical v5 package preservation on the implementation branch:
+
+- `ops/catalog_security_installer/manifest_v5.json` == `main:ops/catalog_security_installer/manifest.json` (blob SHA `6e791977c88cf5a90f6d30850ec95bf2321c8521`).
+- Frozen fixture `tests/fixtures/installer_v5/manifest.json` is byte-identical to `manifest_v5.json`.
+- Frozen v5 `010_roles.sql`, `020_objects.sql`, and `900_verify.sql` fixtures each match their corresponding `main` v5 source files byte-for-byte (blob SHAs: `831b2121a7e1128cf1c0aed22d43b2b880a801dd`, `b5afcbf5d91819a1fc0c3074ac6712970d14e362`, and `16f048028c038782159c3b30889f78ab8972ebc5` respectively).
+
+This is repository-content verification, not a replacement for the required CI test that rejects tampered v5 packages before database mutation.
