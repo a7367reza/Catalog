@@ -355,3 +355,8 @@ Added [C8.1 Dynamic Registry and Commerce FK Expansion](../reports/CATALOG_C8_1_
 PR #21 is not merged yet. Current Draft head has no CI check runs/status contexts and no review records; the integrated pass is tied to the earlier tested code SHA. Since the owner delegated merge timing, proceed to merge only after exact-head relevant CI and review evidence. No new user approval is needed at that point.
 
 No tests/workflows ran; no application code, SQL, roles, grants, ACLs, keys, flags, database or deployment changed. C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked.
+
+
+### Commerce writer-path clarification
+
+A follow-up source check found Django admin registrations for all Commerce models and no dedicated `commerce/services.py`; existing Commerce tests do not prove FK concurrency or CommercialPackage same-variant race safety. Storefront `add_product/product_edit` use the separate legacy `stores.models.Product` table, not `commerce.StoreProduct` or `catalog.Product`. Therefore, the Commerce → Catalog FK path must be investigated through admin/model writes and any verified external callsites; legacy storefront Product views are not evidence for that path. See section 8 of the linked dynamic registry / Commerce FK report.
