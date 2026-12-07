@@ -256,7 +256,7 @@ BEGIN
         -- and the canonical definition of the allow-list entry is literally the one this manifest expects.  Anything else stays drift.
         k2 := '[]'::jsonb;
         FOR ce IN SELECT x FROM jsonb_array_elements(k) x LOOP
-            ca := (SELECT a FROM jsonb_array_elements(coalesce(current_setting('pm.manifest')::jsonb -> 'restore_equivalent_constraints', '[]'::jsonb)) a
+            ca := (SELECT a FROM jsonb_array_elements(coalesce(m -> 'restore_equivalent_constraints', '[]'::jsonb)) a
                     WHERE a ->> 'table' = j ->> 'name' AND a ->> 'name' = ce ->> 'name' AND ce ->> 'type' = 'c'
                       AND ce ->> 'def' <> a ->> 'def' AND (a -> 'equivalent_defs') ? (ce ->> 'def')
                       AND EXISTS (SELECT 1 FROM jsonb_array_elements(j -> 'constraints') x2 WHERE x2 ->> 'name' = ce ->> 'name' AND x2 ->> 'def' = a ->> 'def')
