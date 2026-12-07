@@ -273,3 +273,5 @@ jobs:
             django-adapter-e2e.log
           if-no-files-found: ignore
           retention-days: 7
+
+# CI trigger: rerun full F1 acceptance after Commerce PR #19 integration on this branch.
