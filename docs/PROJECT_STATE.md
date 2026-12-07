@@ -250,3 +250,18 @@ The transfer preserves the PR implementation: five shortened index names, revers
 The Commerce evidence remains scoped to runs [47786600086](https://github.com/a7367reza/Catalog/actions/runs/47786600086) and [47786977943](https://github.com/a7367reza/Catalog/actions/runs/47786977943), both successful on their recorded PR commits; the full Catalog/Measurement regression was skipped. **No new tests have yet been run on the combined Installer branch.** The next mandatory step is a full F1 workflow on the exact combined branch SHA, including static, synthetic PostgreSQL, real migrated-schema, Django, signer, signed-command and Runtime adapter coverage, with logs/artifacts reviewed.
 
 Installer PR [#21](https://github.com/a7367reza/Catalog/pull/21) remains OPEN / DRAFT / NOT MERGED. Do not merge it until exact-SHA integrated acceptance passes. `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`; no target database, staging/production environment, role/grant, key or deployment was touched. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved.
+
+
+## 2026-12-07 — Current repository state reconciliation
+
+- Official repository/default branch: `a7367reza/Catalog` / `main`.
+- Current working branch: `f1/installer-v6-implementation`.
+- PR #21: OPEN / DRAFT / NOT MERGED; current pre-documentation head `395c3c2036745c6c8a8977394f536ee854774205`; base main `5a6ccd019de8115b7799a325c15b81fc1606a818`.
+- F1 integrated acceptance: workflow [47805569218](https://github.com/a7367reza/Catalog/actions/runs/47805569218) SUCCESS; all three jobs PASS on tested code SHA `31435d741c205c68a2c12af369c26033e4314220`. The compare to the branch head shows only workflow/documentation changes after that tested source snapshot.
+- F1 Installer v6 + Commerce is CI-accepted at that scope only. No staging/production or target DB qualification is implied.
+- Catalog C8.1: OPEN / BLOCKING — NO-GO. C8.2 blocked. C8.3 and C9 remain incomplete. DQ-10 unresolved.
+- Remaining C8.1 work: per-object Runtime table/column capability, ordinary `SELECT FOR UPDATE` privilege compatibility, 49 sequence consumer/privilege classification, 93 routine/PUBLIC EXECUTE disposition, trigger-dependent writes, and actual transaction-path/commit-time wait analysis for deferred FKs and partial unique indexes.
+- `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`; no target DB, role/grant, key, deployment or production state was touched.
+- This checkpoint is GitHub API-only. No local Working Tree was inspected and no tests/workflows were run for the documentation update.
+
+Next action: read-only Runtime capability / sequence / routine matrix reconciliation as defined in [the C8.1 checkpoint](reports/CATALOG_C8_1_RUNTIME_CAPABILITY_RECONCILIATION_CHECKPOINT_2026-12-07.md).
