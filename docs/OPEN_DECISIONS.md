@@ -170,3 +170,10 @@ The owner-approved implementation is underway on isolated branch `f1/installer-v
 Run [47793461385](https://github.com/a7367reza/Catalog/actions/runs/47793461385) failed on the first implementation attempt; its artifacts were inspected and fixture/harness corrections committed. Follow-up run [47798720189](https://github.com/a7367reza/Catalog/actions/runs/47798720189) is in progress at the latest status check. This is not accepted until exact-SHA synthetic, real migrated-schema, Django, signed-command and Runtime adapter evidence passes and logs are reviewed.
 
 The separate Commerce migration remains independently required. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved; feature flag OFF. No target DB or deployment action is authorized. See [implementation checkpoint](reports/CATALOG_F1_INSTALLER_V6_IMPLEMENTATION_CHECKPOINT_2026-12-07.md).
+
+
+## 9. F1 Installer v6 acceptance gate update — 2026-12-07
+
+Follow-up run [47798720189](https://github.com/a7367reza/Catalog/actions/runs/47798720189) completed: static tests, synthetic PostgreSQL Installer tests and real Django-migrated-schema Installer tests passed. The real-schema job completed the CLI smoke sequence and Phase 4 integration suite. The Django job failed at `manage.py check` on the five known Commerce overlength index names (`models.E034`), so the independent signer and Runtime adapter E2E steps were skipped. See the [implementation checkpoint](reports/CATALOG_F1_INSTALLER_V6_IMPLEMENTATION_CHECKPOINT_2026-12-07.md).
+
+**Open gate:** PR #19 (Commerce reversible index rename) remains Draft/unmerged. Its scoped checks passed, but its changes are not integrated. No system-check suppression or exception is acceptable. After normal review/integration, rerun full F1 acceptance on the exact combined SHA, including Django, independent signer, signed-command and Runtime adapter tests. PR #21 remains Draft; overall F1 acceptance is BLOCKED / NOT ACCEPTED. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved; feature flag OFF. No target DB or deployment action occurred.
