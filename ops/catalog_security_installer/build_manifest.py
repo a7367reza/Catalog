@@ -284,7 +284,8 @@ def build():
             {"role": OWNER, "member": MIGRATOR, "admin": False, "inherit": False, "set": True, "required": True},
             {"role": KEY_ADMIN, "member": OPERATOR, "admin": False, "inherit": False, "set": True, "required": False},
         ],
-        "required_migrations": [{"app": "catalog", "name": "0044_legacy_attribute_value_trigger_table_safe_guards"},\n                               {"app": "catalog", "name": "0050_product_category_assignment_lock_order"}],
+        "required_migrations": [{"app": "catalog", "name": "0044_legacy_attribute_value_trigger_table_safe_guards"},
+                               {"app": "catalog", "name": "0050_product_category_assignment_lock_order"}],
         "domain_tables": [
             {"name": "catalog_product", "columns": ["id", "created_at", "created_by_id", "category_id", "lifecycle_status"]},
             {"name": "catalog_productcategoryassignment", "columns": ["id", "product_id", "assignment_type"]},
