@@ -1250,3 +1250,12 @@ Added two real-connection PostgreSQL concurrency tests to CatalogScopeAssignment
 The tests use separate connections, Events, and pg_stat_activity wait observation. They are implemented but not yet verified by execution. Source commit: 63e4c123bb6dfbe8db6ed58d81aaa2cffef36f10. Exact-SHA full PostgreSQL workflow [47832042085](https://github.com/a7367reza/Catalog/actions/runs/47832042085) was PENDING at the latest poll. Older run 47830617995 targets a prior SHA and cannot validate current HEAD; intermediate run 47831884758 was cancelled after a newer commit.
 
 Next: inspect all jobs/logs for run 47832042085, fix any concrete test failures, and only then decide the grantee is_active linearization contract after reviewing User lifecycle writers. No User row lock or runtime authorization behavior change is authorized by the current evidence. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked; PR #21 remains OPEN / DRAFT / NOT MERGED.
+
+
+## 2026-12-07 — User active-state lifecycle audit and exact CI queue
+
+The second rerun confirmed the remaining CATEGORY fixture NameError on the earlier SHA; this is now corrected alongside GLOBAL. Two cross-Scope Grant/authority-Revoke PostgreSQL schedules are implemented on source commit 63e4c123bb6dfbe8db6ed58d81aaa2cffef36f10. A workflow-comment commit 3775c29f9b233e8d871c54f8b9b8688e1e4491e6 triggered full workflow [47832412144](https://github.com/a7367reza/Catalog/actions/runs/47832412144), which was still PENDING with no jobs listed at latest poll. The previous exact-source run 47832042085 was cancelled after the newer workflow commit; older run 47830617995 reproduced the old fixture error and is not current acceptance evidence.
+
+A bounded User lifecycle review found a plain User.is_active BooleanField, no custom account lifecycle service, default Django UserAdmin update behavior, and a make_superuser recovery command that reactivates accounts without an explicit User row lock. The Catalog bootstrap command locks User only for its separate initial-admin check. This does not establish a coordinated User lifecycle lock contract. Keep Grant's grantee is_active precheck as an unresolved semantics decision; do not add a User row lock or alter runtime behavior without a reviewed lock-order decision.
+
+C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked. Next: monitor run 47832412144, inspect all exact-SHA job logs, and resolve concrete test failures before claiming acceptance.
