@@ -1152,3 +1152,12 @@ The five functions outside the 88 captured trigger-attached functions were sourc
 Architecture decision still open: F-01 in the runtime privilege proof review documents the competing Runtime-callable signed API and separate Governance executor trust models. DQ-10 remains unresolved, and the reviewed docs/decisions/ folder has no dedicated DQ-10 record; do not conflate DQ-10 with F-01 without locating its canonical record.
 
 Next: complete the per-operation table/column and lock-target matrix, prove identity sequence behavior for each intended caller, and present F-01/DQ-10 alternatives for owner decision. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked. No tests ran for this documentation/source pass; no code, SQL, database, roles, grants, keys, feature flags or deployment changed.
+
+
+## 2026-12-07 — C8.1 ORM row-lock callsite inventory
+
+A static scan of the active branch identified 73 explicit Django select_for_update() callsites across 12 service modules. The [73-row callsite CSV](reports/data/CATALOG_C8_1_ORM_SELECT_FOR_UPDATE_CALLSITE_MAP_2026-12-07.csv) and [analysis report](reports/CATALOG_C8_1_ORM_ROW_LOCK_CALLSITE_INVENTORY_2026-12-07.md) are now persisted. This makes the ordinary Runtime row-lock dependency concrete across Revision, Authorization, GTIN, Publication, Review, Media, Lifecycle, Attribute Values, Relationships, Variant Packages, Category Transfer helpers and Measurement.
+
+This is not the full lock graph: dynamic model families, joined rows selected without of=("self",), trigger SQL locks, raw SQL, cross-app MediaAsset/MediaDerivative, advisory locks, unique-index waits and deferred FK/key-share work remain to be expanded. PostgreSQL's UPDATE privilege requirement applies to every actual row-lock relation. No broad UPDATE or lock-only column grant is approved; no tests ran and no code/security behavior changed.
+
+Next: expand all dynamic/joined/trigger targets, classify the actual caller identity per operation, and only then present lock-capability options. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10/F-01 unresolved.
