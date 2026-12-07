@@ -163,12 +163,12 @@ class V6UpgradeTests(V5Case):
                    rolcreaterole::int || ':' || rolreplication::int || ':' || rolbypassrls::int || ':' || coalesce(rolconfig::text, '')
               FROM pg_roles WHERE rolname LIKE 'pinmarket\\_%'
             UNION ALL
-            SELECT 'member:' || roleid::regrole || '<-' || member::regrole || ':' ||
+            SELECT 'member:' || roleid::regrole::text || '<-' || member::regrole::text || ':' ||
                    admin_option::int || ':' || inherit_option::int || ':' || set_option::int
               FROM pg_auth_members
              WHERE roleid::regrole::text LIKE 'pinmarket%' OR member::regrole::text LIKE 'pinmarket%'
             UNION ALL
-            SELECT 'setting:' || setrole::regrole || ':' || setdatabase::text || ':' || setconfig::text
+            SELECT 'setting:' || setrole::regrole::text || ':' || setdatabase::text || ':' || setconfig::text
               FROM pg_db_role_setting WHERE setrole::regrole::text LIKE 'pinmarket%'
         ) AS s(x)""", self.db)
 
