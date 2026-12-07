@@ -287,3 +287,13 @@ Next: finish operation-to-column / lock-target mapping and present the F-01/DQ-1
 - This proves the row-lock dependency is distributed across normal domain services, not isolated to Product Create. It does not complete the lock graph: dynamic model families, joined relations, trigger/raw SQL locks and cross-app MediaAsset/MediaDerivative remain open.
 - Every actual relation targeted by SELECT FOR UPDATE needs UPDATE privilege; the current F1 verifier's narrow column UPDATE grants are isolated to its NOLOGIN operation and do not grant Runtime ORM compatibility.
 - No tests ran; no code, grants, roles, SQL or database changed. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked.
+
+
+## 2026-12-07 — C8.1 lock-target expansion
+
+- Added [C8.1 Lock-Target Expansion Checkpoint](reports/CATALOG_C8_1_LOCK_TARGET_EXPANSION_CHECKPOINT_2026-12-07.md).
+- Expanded the 73-callsite inventory with concrete typed AttributeValue/owner families, dynamic publication/authorization targets, cross-app MediaAsset/MediaDerivative locks, Catalog trigger SQL (0038–0050), Measurement revision trigger locks/writes, and Installer SECURITY DEFINER lock routines.
+- Ordinary media service locks reach MediaAsset and MediaDerivative, outside the 49 Catalog/Measurement table inventory. Category Transfer, GTIN and typed AttributeValue triggers have additional invoker-context lock targets; Measurement revision triggers update MeasurementUnit state.
+- This remains source evidence, not a complete SQL lock graph or grant plan. Caller-specific privileges, default-query joined-row SQL capture, Commerce inbound writers and negative direct-DML proof remain open.
+- No tests/workflows ran. No application code, migrations, Installer SQL, roles, grants, ACLs, keys, feature flags, target databases or deployments changed.
+- C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10/F-01 unresolved; PR #21 OPEN / DRAFT / NOT MERGED; `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`.
