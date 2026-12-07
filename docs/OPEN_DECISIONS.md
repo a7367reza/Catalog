@@ -181,3 +181,21 @@ Follow-up run [47798720189](https://github.com/a7367reza/Catalog/actions/runs/47
 ## 10. Commerce PR #19 review gate — 2026-12-07
 
 The five-index reversible Commerce migration has passed its focused PostgreSQL CI runs and PR #19 is now Ready for owner review, open and unmerged. `commerce/migrations/0001_initial.py` is not among the changed files. The remaining decision is owner review/merge; no target database operation is implied. After merge, integrate the reviewed change and rerun the full Installer v6 acceptance workflow. Until then F1 remains BLOCKED / NOT ACCEPTED and PR #21 remains Draft.
+
+
+## Commerce PR #19 merged and integrated into Installer branch — 2026-12-07
+
+The repository owner explicitly authorized the merge. Commerce PR [#19](https://github.com/a7367reza/Catalog/pull/19) was successfully squash-merged into `main` as commit `5a6ccd019de8115b7799a325c15b81fc1606a818`. It is CLOSED / MERGED. The five-index reversible migration, model state, focused tests, and PostgreSQL workflow correction have now also been integrated into `f1/installer-v6-implementation` as a separate sequence of commits; no direct changes were made to `main` after the PR merge.
+
+Integrated files:
+- `.github/catalog-test-trigger.txt`
+- `.github/workflows/catalog-postgres-tests.yml`
+- `commerce/models.py`
+- `commerce/migrations/0004_rename_overlength_indexes.py`
+- `commerce/tests.py`
+
+The transfer preserves the PR implementation: five shortened index names, reversible Commerce 0004 RenameIndex operations, model metadata assertions, and CI verification of reverse-to-0003 / forward-to-0004. `commerce/migrations/0001_initial.py` remains unchanged. The workflow no longer suppresses the five `models.E034` errors and verifies old/new index names in disposable PostgreSQL.
+
+The Commerce evidence remains scoped to runs [47786600086](https://github.com/a7367reza/Catalog/actions/runs/47786600086) and [47786977943](https://github.com/a7367reza/Catalog/actions/runs/47786977943), both successful on their recorded PR commits; the full Catalog/Measurement regression was skipped. **No new tests have yet been run on the combined Installer branch.** The next mandatory step is a full F1 workflow on the exact combined branch SHA, including static, synthetic PostgreSQL, real migrated-schema, Django, signer, signed-command and Runtime adapter coverage, with logs/artifacts reviewed.
+
+Installer PR [#21](https://github.com/a7367reza/Catalog/pull/21) remains OPEN / DRAFT / NOT MERGED. Do not merge it until exact-SHA integrated acceptance passes. `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`; no target database, staging/production environment, role/grant, key or deployment was touched. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved.
