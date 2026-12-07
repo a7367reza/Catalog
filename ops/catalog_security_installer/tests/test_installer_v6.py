@@ -119,7 +119,7 @@ class V6UpgradeTests(V5Case):
             raise AssertionError("current migration definition not found")
         _, head, body = found
         body = body if body_override is None else body_override
-        sql = f"CREATE OR REPLACE FUNCTION public.{GUARD}(){head}$v6body$${body}$v6body$;"
+        sql = f"CREATE OR REPLACE FUNCTION public.{GUARD}(){head}$v6body${body}$v6body$;"
         self.sql(sql)
         if record_migration:
             self.sql(f"""INSERT INTO public.django_migrations (app, name)
