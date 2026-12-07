@@ -417,3 +417,14 @@ Added [C8.1 Domain Mutation Audit / Outbox Coverage Matrix](reports/CATALOG_C8_1
 No explicit owner-approved policy defining the audit boundary for draft construction and Attribute Value mutations was found in the decision register. No event expansion should be made until this is resolved. No tests/workflows run; no code, SQL, migration, privilege, key, feature flag, target DB or deployment changed.
 
 **Current gate:** C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked. **Next:** resolve audit-boundary policy and classify Product Create's SQL evidence before finalizing additional event contracts.
+
+
+## 2026-12-07 — Signed Product Create SQL audit/outcome classification
+
+The current Installer v6 signed Product Create path writes three linked append-only records — command, nonce and successful outcome — in the same caller transaction. The deferred completeness trigger prevents a command row from committing without both its nonce and outcome. Runtime receives only EXECUTE on `catalog_security.consume_signed_command`; it has no direct ledger table/API privileges. The verifier and command-ledger NOLOGIN principals remain separate, and the Product INITIAL Category history row is written through its separately constrained Installer-managed trigger identity.
+
+This is strong security-command audit evidence for successful execution, but it is not a Catalog domain Audit/Outbox event: there is no Catalog Audit row, Outbox row, Product-created event contract, or delivery worker on this path. The signed payload is only a correlation UUID, with the Category target represented separately. Failed/aborted attempts do not leave committed command-ledger records. See [the reconciliation report](reports/CATALOG_C8_1_SIGNED_PRODUCT_CREATE_SQL_AUDIT_OUTCOME_RECONCILIATION_2026-12-07.md).
+
+The relevant PostgreSQL 18 Actions run [47832412144](https://github.com/a7367reza/Catalog/actions/runs/47832412144) passed all three jobs on tested code SHA `3775c29f9b233e8d871c54f8b9b8688e1e4491e6`; the compare to current HEAD `38b0aa816ff82ef8f9b59891d2ed4f87e6b1d979` contains documentation-only changes. No tests were run in this documentation pass. No code, SQL, migration, role/grant/ACL, key, flag, target DB or deployment changed. `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`.
+
+**Current gate:** Signed Product Create SQL classification DONE; draft/value audit-boundary policy OPEN; C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked. The next technical acceptance work remains the per-object Runtime capability/ACL matrix, trigger-dependent writes, complete lock closure and global wait graph.
