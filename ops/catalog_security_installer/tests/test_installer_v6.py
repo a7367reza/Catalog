@@ -174,13 +174,17 @@ class V6UpgradeTests(V5Case):
         ) AS s(x)""", self.db)
 
     def data_snapshot(self):
-        return h.q("""SELECT md5(
-            coalesce((SELECT string_agg(to_jsonb(t)::text, E'\\n' ORDER BY to_jsonb(t)::text) FROM catalog_security.public_keys t), '') || E'\\n' ||
-            coalesce((SELECT string_agg(to_jsonb(t)::text, E'\\n' ORDER BY to_jsonb(t)::text) FROM catalog_security.key_audit_log t), '') || E'\\n' ||
-            coalesce((SELECT string_agg(to_jsonb(t)::text, E'\\n' ORDER BY to_jsonb(t)::text) FROM catalog_security.command_ledger t), '') || E'\\n' ||
-            coalesce((SELECT string_agg(to_jsonb(t)::text, E'\\n' ORDER BY to_jsonb(t)::text) FROM catalog_security.nonce_ledger t), '') || E'\\n' ||
-            coalesce((SELECT string_agg(to_jsonb(t)::text, E'\\n' ORDER BY to_jsonb(t)::text) FROM catalog_security.command_outcomes t), '')
-        )""", self.db)
+        tables = h.q("""SELECT quote_ident(table_schema) || '.' || quote_ident(table_name)
+                        FROM information_schema.tables
+                        WHERE table_type = 'BASE TABLE'
+                          AND table_schema IN ('public', 'catalog_security')
+                          AND NOT (table_schema = 'catalog_security' AND table_name = 'installer_state')
+                        ORDER BY table_schema, table_name""", self.db).splitlines()
+        snapshots = []
+        for table in tables:
+            digest = h.q(f"SELECT md5(coalesce(string_agg(to_jsonb(t)::text, E'\\n' ORDER BY to_jsonb(t)::text), '')) FROM {table} AS t", self.db)
+            snapshots.append(f"{table}:{digest}")
+        return "\\n".join(snapshots)
 
     def test_v5_to_v6_from_history_5_preserves_roles_acl_ledgers_and_domain_state(self):
         self.prepare_v5("5")
