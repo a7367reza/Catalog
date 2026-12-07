@@ -390,3 +390,10 @@ At the live baseline before this documentation update, main was `5a6ccd019de8115
 ### Audit / Outbox evidence refinement — 2026-12-07
 
 `catalog/services/audit.py::record_catalog_event` is transaction-atomic and creates/reuses both immutable `CatalogAuditEvent` and idempotent `CatalogOutboxEvent` records. Scope creation, Role grant/revoke and Publication Group create/publish call it. Do not treat Audit/Outbox pairing as absent for those paths. Instead, identify required event coverage missing from Revision creation and prove the paired write path is verifier-owned under the DQ-10-B boundary. The typed-contract report includes the corrected evidence. No tests ran and no application/security behavior changed.
+
+
+## 2026-12-07 — AUTH / Scope lock-graph handoff
+
+Read [C8.1 AUTH / Scope Lock-Graph Reconciliation and SQL Capture](../reports/CATALOG_C8_1_AUTH_SCOPE_LOCK_GRAPH_RECONCILIATION_2026-12-07.md). Do not repeat the previous unsupported inference that Grant's different Assignment acquisition order is itself a deadlock: both Grant and Revoke lock the target Scope first, and their target/authority rows belong to different users. A cross-scope Grant waiting on a revoked authority still needs an explicit two-connection revalidation test.
+
+Existing source tests already cover multiple Scope/Assignment concurrency schedules, but the current F1 workflow's explicit Django test command selects only the Revoke lock-order class plus signed Product-create tests. Two SQL-capture tests were added to `catalog/test_governance.py`; they are not run or CI-wired yet. Next: wire Scope/Batch/Attribute/SQL-capture tests into PostgreSQL CI; add Grant-vs-authority-Revoke and User active-state schedules; run exact-head tests. Preserve DQ-10-B and do not broaden Runtime grants. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked.
