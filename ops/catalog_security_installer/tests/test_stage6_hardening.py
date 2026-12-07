@@ -75,7 +75,7 @@ class PgsodiumHardeningTests(V5Case):
 @needs_db
 class RuntimeProvisioningTests(SignedCase):
     TABLES = ["accounts_user", "catalog_category", "catalog_product", "catalog_catalogpermission",
-              "catalog_catalogrolepermission", "catalog_catalogroleassignment", "catalog_catalogscope"]
+              "catalog_catalogrolepermission", "catalog_catalogroleassignment", "catalog_catalogscope", "stores_storemembership", "stores_store"]
 
     def privs(self):
         return self.q("SELECT string_agg(c.relname||':'||a.privilege_type, ',' ORDER BY c.relname, a.privilege_type) FROM pg_class c "
@@ -91,11 +91,14 @@ class RuntimeProvisioningTests(SignedCase):
         first = self.privs()
         self.assertEqual(self.apply().returncode, 0)
         self.assertEqual(self.privs(), first)
-        expected = ",".join(f"{t}:SELECT" for t in sorted(self.TABLES))
-        self.assertEqual(first, expected)
-        self.assertNotIn("INSERT", first or "")
-        self.assertNotIn("UPDATE", first or "")
-        self.assertNotIn("DELETE", first or "")
+        expected_items = [f"{t}:SELECT" for t in self.TABLES]
+        expected_items.extend(["django_session:DELETE", "django_session:INSERT",
+                               "django_session:SELECT", "django_session:UPDATE"])
+        self.assertEqual(first, ",".join(sorted(expected_items)))
+        for table in self.TABLES:
+            self.assertNotIn(f"{table}:INSERT", first or "")
+            self.assertNotIn(f"{table}:UPDATE", first or "")
+            self.assertNotIn(f"{table}:DELETE", first or "")
         self.assertEqual(self.q("SELECT has_schema_privilege('pinmarket_runtime','public','CREATE')"), "f")
         self.assertEqual(self.q("SELECT has_schema_privilege('pinmarket_runtime','public','USAGE')"), "t")
         # nothing was granted on catalog_security or pgsodium by this script, and the census still passes
