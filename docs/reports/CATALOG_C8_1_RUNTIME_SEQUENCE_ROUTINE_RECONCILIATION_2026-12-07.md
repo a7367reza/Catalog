@@ -117,7 +117,7 @@ The current v6 manifest and `020_objects.sql` show a specific implemented bounda
 - The initial-history trigger is SECURITY DEFINER owned by separate NOLOGIN `pinmarket_initial_history_writer`, with fixed `pg_catalog, public, pg_temp` search_path, owner-only function EXECUTE, Product SELECT, assignment INSERT, and explicit assignment-sequence USAGE. It is denied Product INSERT and assignment SELECT/UPDATE/DELETE.
 - The integrated F1 run above proves this signed Product-create path at the tested source snapshot. It does not prove ordinary Runtime ORM writes for other Catalog/Measurement operations.
 
-This is evidence that a narrow fixed-verifier boundary is already implemented for one operation. It is **not** a decision that all Catalog writes must use this exact pattern, and it does not resolve the older F-01 conflict between a Runtime-callable signed API and a separate Governance executor.
+This is evidence that a narrow fixed-verifier boundary is already implemented for one operation. The later consolidated decision register records DQ-10-B as APPROVED: typed operation/table-specific SECURITY DEFINER lock coordinators and signed writes, exact Runtime EXECUTE grants, and verifier-owned trigger writes. Product Create is still only one implemented operation; the approved architecture does not imply coverage for other service families. F-01 remains a distinct identifier and is now a contract-to-implementation reconciliation task where it conflicts with DQ-10-B.
 
 ## 4. Row-lock decision space — evidence, not approval
 
@@ -133,20 +133,17 @@ Current Django service source has `select_for_update()` in at least:
 
 PostgreSQL requires UPDATE privilege on a relation targeted by `SELECT FOR UPDATE`, in addition to SELECT. The disposable SELECT-only Runtime proof returns SQLSTATE 42501. The current F1 verifier avoids broad UPDATE through selected column-level grants under a NOLOGIN fixed verifier; ordinary Runtime does not inherit those privileges.
 
-Possible architecture directions that require explicit owner decision and test evidence:
+Historical alternatives below are superseded where they conflict with the approved DQ-10-B architecture. They are retained as provenance, not current options for a new owner decision:
 1. **Typed fixed SECURITY DEFINER lock/write operations:** preserve Runtime's EXECUTE-only interface, but define operation-specific SQL routines, lock order, and Audit/Outbox atomicity. This extends the current Product-create pattern and requires signer/verifier/authorization review.
 2. **Narrow Runtime lock-only column privileges:** grant UPDATE on a non-business column (often a key column) only if the schema has a proven immutable-key guard that rejects any actual value change, and prove the principal cannot modify any other column. No such complete guard/test matrix has been demonstrated across all lock targets; this option is not approved.
 3. **Separate Governance executor:** keep ordinary web Runtime distinct from a trusted write executor. This is the alternate F-01 trust boundary; transaction propagation, actor identity, signer isolation and atomicity need explicit design before selection.
 4. **Advisory-lock redesign:** replace row-lock dependencies only where stable lock keys and a complete cross-service/trigger lock graph can be proven. This is not a shortcut around existing database constraints and would require broad source/test changes.
 
-No option is selected. Do not add column UPDATE grants, SECURITY DEFINER routines, advisory locks, role memberships, or executor processes in this checkpoint.
+DQ-10-B selects the typed fixed SECURITY DEFINER coordinator and signed-operation direction. This does not authorize implementation or rollout by itself; no additional column UPDATE grants, role memberships, target ACL changes, or executor process are authorized by this evidence checkpoint.
 
 ## 5. Open-decision/document reconciliation
 
-- `docs/OPEN_DECISIONS.md` still lists DQ-10 as unresolved.
-- The current `docs/decisions/` directory has no dedicated DQ-10 decision record.
-- The related detailed privilege review documents **F-01** as an explicit conflict: one design rejects Runtime EXECUTE on privileged governance routines / proposes a separate Governance login; another proposes a constrained Runtime-callable signed API. The current Product Create implementation demonstrates the latter for one narrowly defined operation only.
-- Do not assume DQ-10 and F-01 are the same decision ID. The canonical DQ-10 record and its relationship to F-01 must be located/reconciled before a final architecture decision.
+**Superseded status correction (2026-12-07):** `docs/decisions/CATALOG_COMMERCE_DECISION_REGISTER.md` contains the canonical DQ-10-B — APPROVED (2026-11-22) decision. It selects typed SECURITY DEFINER lock coordinators and signed write operations. DQ-10-B and F-01 are distinct identifiers; where older F-01 alternatives conflict, DQ-10-B governs. The residual task is implementation-contract reconciliation, not a pending choice between architectures. See `CATALOG_C8_1_DQ10_B_AUTHORITY_RECONCILIATION_2026-12-07.md` and `CATALOG_C8_1_OPERATION_COORDINATOR_COVERAGE_MATRIX_2026-12-07.md`.
 
 ## 6. Remaining C8.1 evidence gates
 
@@ -155,7 +152,7 @@ No option is selected. Do not add column UPDATE grants, SECURITY DEFINER routine
 3. Reconcile the 88 trigger-attached functions, their nested helper EXECUTE requirements, and the two orphan trigger functions against actual trigger attachments and reverse migrations.
 4. Map all 45 partial unique predicates to exact writer, savepoint/error handling, concurrency test, exact tested SHA and run. Existing five concurrent tests do not constitute all-45 acceptance.
 5. Complete concrete transaction-prefix and deferred COMMIT/ROLLBACK analysis for the 171 FKs and two inbound Commerce edges; 11 referential SCCs are not deadlock proof.
-6. Resolve the F-01/DQ-10 trust boundary and signer/Actor authorization responsibilities before generalizing the Product Create verifier.
+6. Freeze typed per-operation contracts under approved DQ-10-B, including signer/Actor binding, authorization scope, lock order, exact mutation and Audit/Outbox atomicity.
 7. Prove positive ordinary workflows and negative direct DML under the actual candidate Runtime/Verifier identities on the real migrated disposable schema.
 
 ## 7. Explicit boundaries
@@ -169,7 +166,7 @@ No option is selected. Do not add column UPDATE grants, SECURITY DEFINER routine
 
 ## Next action
 
-Produce the final operation-to-column and lock-target matrix from the exact current source, then present the F-01/DQ-10 alternatives for owner decision. Only after that decision should implementation of a general Runtime write boundary or additional PostgreSQL acceptance be scoped.
+The operation-to-coordinator coverage matrix is now recorded in `CATALOG_C8_1_OPERATION_COORDINATOR_COVERAGE_MATRIX_2026-12-07.md`. Next, freeze typed contracts for each uncovered operation under DQ-10-B, then implement and prove exact non-owner Runtime workflows and denied direct DML. Do not reopen the superseded architecture choice.
 
 
 ## 8. Exact F1 Product-create capability slice from the v6 manifest
