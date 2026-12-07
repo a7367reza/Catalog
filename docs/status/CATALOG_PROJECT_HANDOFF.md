@@ -228,7 +228,7 @@ Detailed design: [F1 Installer v6 Pre-upgrade Compatibility Contract](../design/
 
 Critical runner constraint: roles and objects phases are separate transactions. To avoid partial role changes on a failed upgrade, v6 must keep roles/memberships identical to v5 unless a separately approved runner transaction redesign is introduced. The verifier's restore-equivalent allow-list must be read from the selected verification manifest, not the current package manifest.
 
-No implementation or tests were performed. No database or deployment touched. GitHub API-only; local Working Tree not inspected. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved; feature flag OFF. Next: owner approval of security-sensitive implementation plan; Commerce migration remains separately scoped.
+No implementation or tests were performed in this original design checkpoint. No database or deployment touched. GitHub API-only; local Working Tree not inspected. The owner subsequently authorized v6 implementation and the separate Commerce migration; see the latest execution checkpoint. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved; feature flag OFF.
 
 
 ## 2026-12-07 — Owner authorization supersedes pending-approval checkpoint

@@ -1078,7 +1078,7 @@ The detailed v5→v6 pre-upgrade contract is now documented in [F1 Installer v6 
 
 Important implementation constraint: Python currently runs the roles and objects phases in separate transactions. To preserve atomicity without redesigning the runner, v6 must introduce no role/membership delta; the v5 roles phase must be a no-op on an existing v5 estate. The verifier must also use the selected manifest (`m`) for its restore-equivalent CHECK allow-list, not the current package manifest.
 
-**Status:** DESIGN REVIEW COMPLETE — implementation not yet authorized. No code, Installer SQL, manifest, migration, DB, role/grant, key, feature flag, or deployment changed; no tests run. GitHub API-only; local Working Tree not inspected. C8.1 remains OPEN / BLOCKING — NO-GO. Next: owner review/approval of security-sensitive v6 implementation plan; Commerce index migration remains a separate approval/change.
+**Status at original design checkpoint:** design review complete; implementation had not yet been authorized at that time. The owner subsequently authorized Installer v6 under this contract and the separate reversible Commerce migration; see §1.15 and the [execution checkpoint](reports/CATALOG_F1_REMEDIATION_EXECUTION_CHECKPOINT_2026-12-07.md). No code or tests were performed in the original design checkpoint.
 
 
 ## 1.15 Owner authorization and execution evidence — 2026-12-07

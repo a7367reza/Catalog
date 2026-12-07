@@ -160,7 +160,7 @@ The v5 predecessor compatibility design is now specified in [F1 Installer v6 Pre
 
 A key implementation hazard is now explicit: `install(phase="all")` runs roles and objects in separate transactions. To avoid role mutations surviving a failed object upgrade, v6 must have no role/membership delta unless the runner transaction model is separately redesigned and approved. Also correct `900_verify.sql` to use the selected manifest variable for restore-equivalent constraint allow-list evaluation.
 
-**Decision status:** design analysis complete; security-sensitive SQL/Installer implementation has not yet been authorized. No code or tests were changed/run. Obtain explicit owner approval before modifying Installer SQL, Python runner, manifest or security behavior. The five Commerce index renames remain a separate reversible schema-migration change and must not be bundled into the Installer PR.
+**Decision status at original design checkpoint:** design analysis complete; the owner has since explicitly authorized Installer v6 under this contract and separately authorized the reversible Commerce index migration. No code or tests were changed/run in the original design checkpoint. Current authorization and implementation status are recorded in §9 and the [execution checkpoint](reports/CATALOG_F1_REMEDIATION_EXECUTION_CHECKPOINT_2026-12-07.md).
 
 
 ## 9. Owner authorization and current execution status
