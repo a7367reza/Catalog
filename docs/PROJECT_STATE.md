@@ -360,3 +360,10 @@ Follow-up source inspection verified that `record_catalog_event` is `transaction
 - Added [C8.1 Authorization / Scope PostgreSQL CI coverage checkpoint](reports/CATALOG_C8_1_AUTH_SCOPE_POSTGRES_CI_COVERAGE_2026-12-07.md).
 - Next: test Grant-vs-cross-Scope-authority-Revoke in both linearization orders; define grantee active-state semantics without assuming a User row-lock contract.
 - No runtime source, migrations, Installer SQL, role/grant/ACL, key, target DB, feature flag or deployment changed. `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`. C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked.
+## 2026-12-07 — PostgreSQL CI failure and correction
+
+- Diagnosed first expanded run [47826406190](https://github.com/a7367reza/Catalog/actions/runs/47826406190): synthetic and real-migrated Installer jobs PASS; Django job failed only because the new SQL-capture fixture referenced undefined `CatalogScopeType`. 44 other selected Django tests passed. The later signer and adapter E2E steps were skipped after the job failure.
+- Fixed the fixture in `catalog/test_governance.py` to use `"GLOBAL"`; fixed F1 push path filter to include governance tests and authorization service changes.
+- Reran failed Django job (attempt 2, job ID `146667949477`) and queued full run [47830617995](https://github.com/a7367reza/Catalog/actions/runs/47830617995) on HEAD `96ae974643954feb6d53085c72604d16f336fc6d`. Outcomes were pending/running at checkpoint time.
+- Report: [C8.1 PostgreSQL CI failure diagnosis](reports/CATALOG_C8_1_POSTGRES_CI_FAILURE_DIAGNOSIS_2026-12-07.md).
+- C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked. No runtime/security/database/deployment behavior changed.
