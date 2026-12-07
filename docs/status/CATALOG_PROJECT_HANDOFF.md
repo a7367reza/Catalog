@@ -221,3 +221,11 @@ Owner approved the conservative v6 direction because installed-v5 estate status 
 The Commerce names must be fixed through a new reversible migration and model-state update; do not edit `commerce/migrations/0001_initial.py`. No implementation/tests/DB access occurred in this checkpoint. GitHub API-only; local Working Tree not inspected. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved; feature flag OFF.
 
 **Next action:** close the exact v5 predecessor compatibility contract and its acceptance matrix before changing Installer SQL or manifest. Then implement/test the Commerce migration separately.
+
+## 2026-12-07 — v6 predecessor contract completed
+
+Detailed design: [F1 Installer v6 Pre-upgrade Compatibility Contract](../design/F1_INSTALLER_V6_PREUPGRADE_COMPATIBILITY_CONTRACT.md). The design now specifies exact v5 checksum/history checks, migration-0050 gate, exact one-function compatibility overlay, strict verification of all other v5 properties, final v6 verification, and disposable-PostgreSQL acceptance tests.
+
+Critical runner constraint: roles and objects phases are separate transactions. To avoid partial role changes on a failed upgrade, v6 must keep roles/memberships identical to v5 unless a separately approved runner transaction redesign is introduced. The verifier's restore-equivalent allow-list must be read from the selected verification manifest, not the current package manifest.
+
+No implementation or tests were performed. No database or deployment touched. GitHub API-only; local Working Tree not inspected. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved; feature flag OFF. Next: owner approval of security-sensitive implementation plan; Commerce migration remains separately scoped.

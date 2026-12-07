@@ -153,3 +153,11 @@ A v6 predecessor check cannot simply run the frozen v5 verifier unchanged: Catal
 Separate blocker: rename the five overlength Commerce indexes in a new reversible forward migration and update model state. Never edit `commerce/migrations/0001_initial.py`.
 
 Detailed mandatory contract and test matrix: [F1 Installer v6 versioning design review](reports/CATALOG_F1_INSTALLER_V6_VERSIONING_DESIGN_REVIEW_2026-12-07.md). No v6 implementation, manifest update, migration, DB action, or tests are authorized by this design checkpoint. C8.1 remains NO-GO; C8.2 blocked; DQ-10 unresolved.
+
+## 7. F1 Installer v6 implementation authorization
+
+The v5 predecessor compatibility design is now specified in [F1 Installer v6 Pre-upgrade Compatibility Contract](design/F1_INSTALLER_V6_PREUPGRADE_COMPATIBILITY_CONTRACT.md). The contract requires immutable v5 artifacts; exact v5 installer-state checksum and supported history; Catalog migration 0050 and exact current trigger-body hash; a transaction-local compatibility overlay changing exactly one body-hash leaf; strict verification of every other v5 property; final verification against v6; and rollback tests for every object-phase mutation boundary.
+
+A key implementation hazard is now explicit: `install(phase="all")` runs roles and objects in separate transactions. To avoid role mutations surviving a failed object upgrade, v6 must have no role/membership delta unless the runner transaction model is separately redesigned and approved. Also correct `900_verify.sql` to use the selected manifest variable for restore-equivalent constraint allow-list evaluation.
+
+**Decision status:** design analysis complete; security-sensitive SQL/Installer implementation has not yet been authorized. No code or tests were changed/run. Obtain explicit owner approval before modifying Installer SQL, Python runner, manifest or security behavior. The five Commerce index renames remain a separate reversible schema-migration change and must not be bundled into the Installer PR.
