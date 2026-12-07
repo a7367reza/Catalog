@@ -470,3 +470,14 @@ Verified Actions run [47832412144](https://github.com/a7367reza/Catalog/actions/
 **Current gate:** Product Create SQL audit/outcome classification DONE; draft/value and Product-created domain-event policy remains OPEN where a concrete business/downstream requirement must be established. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked.
 
 **Next:** continue the global C8.1 per-object Runtime capability, routine/sequence ACL, trigger-write and cross-transaction wait-graph acceptance work. Do not close C8.1 or begin C8.2 based on this narrow path.
+
+
+## 2026-12-07 — Runtime effective-privilege verifier gap
+
+Added [C8.1 Runtime Effective-Privilege Closure — Manifest and Verifier Gap](../reports/CATALOG_C8_1_RUNTIME_EFFECTIVE_PRIVILEGE_VERIFIER_GAP_2026-12-07.md).
+
+Installer v6 compares explicit Runtime ACL entries and PinMarket memberships, but its effective negative checks do not cover the full 49-table / 49-sequence / 93-routine Catalog + Measurement inventory. The disposable post-0050 capture shows Runtime 0/49 table privileges and 0/49 sequence privileges, but 93/93 routine EXECUTE via default PUBLIC behavior. The manifest has eight domain tables and the verifier has no sequence denied-kind. This is a verifier acceptance gap, not proof of broad table DML in the captured schema.
+
+Three scalar helpers are used by invoker-security triggers; two orphan routines need reverse-migration review. Do not blanket-revoke PUBLIC EXECUTE. The next bounded task is a manifest-driven effective privilege verifier with PUBLIC/default-ACL drift tests, preserving read-only verify behavior.
+
+No code, SQL, manifest, test, role, grant, ACL, key, feature flag, target DB or deployment changed; no tests were run in this source-only pass. `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked.
