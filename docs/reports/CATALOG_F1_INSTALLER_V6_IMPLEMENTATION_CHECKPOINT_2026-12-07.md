@@ -1,0 +1,63 @@
+# F1 Installer v6 Implementation Checkpoint — 2026-12-07
+
+## Status
+
+**IMPLEMENTATION IN PROGRESS — ACCEPTANCE PENDING.** Owner authorization for the Installer v6 work package was given on 2026-12-07. This checkpoint records the first implementation and CI repair cycle; it does not approve deployment or enable signed Product Create.
+
+- Official base: `main` at `50d4cebb5ca1940c7db912ce6f8dea4bac09de5d`.
+- Working branch: `f1/installer-v6-implementation`.
+- Latest checkpoint commit: `75b36710c6d0619a706407591e0222e065892f23`.
+- Current F1 acceptance workflow: [run 47798720189](https://github.com/a7367reza/Catalog/actions/runs/47798720189), triggered by push on the checkpoint commit; it was **pending** at the time of this report.
+- No target database, staging/production environment, feature flag, runtime role, grant, key, or deployment was touched.
+
+## Implemented scope on the branch
+
+- Preserved the v5 package as a separate frozen `manifest_v5.json` and v5 SQL fixture; v6 builder uses the pinned v5 predecessor manifest.
+- Added the v6 manifest and predecessor compatibility preflight for the exact Catalog 0050 change to `catalog_product_category_assignment_insert_guard_fn`. The compatibility overlay is transaction-local and is constrained to the one body-hash leaf; other predecessor properties remain subject to strict verification.
+- Added v6 object-phase state transition and verification paths, with no v6 role/membership delta.
+- Corrected selected-manifest restore-equivalent CHECK verification to use the selected manifest variable.
+- Added disposable PostgreSQL v6 coverage for fresh install, same-version verify-only rerun, supported v5 histories, exact migration/body/metadata gates, tampering, drift, and rollback/state preservation.
+- Added v6 tests to synthetic and real-migrated-schema workflow commands, and enabled `pipefail` for test commands piped through `tee`.
+- Kept the separate Commerce remediation out of this branch. The five overlength indexes remain a separate forward-migration work package; `commerce/migrations/0001_initial.py` remains untouched.
+
+## CI evidence and repair cycle
+
+Earlier F1 run [47793461385](https://github.com/a7367reza/Catalog/actions/runs/47793461385) tested commit `0dcd06383c350eb2df3f8de05154a8d983ceeb11` and failed. Its artifacts were retrieved and inspected.
+
+### Synthetic PostgreSQL job
+
+- 368 tests ran; result: **4 failures, 6 errors, 1 skipped**.
+- Findings included legacy v1–v4 comparison databases not being reconstructed to the pre-0050 function state; a v6 role-snapshot SQL alias issue; migration-row fixture insertion omitting the non-null `applied` value; a malformed drift-injection string; a temporary package test not copying the pinned v5 manifest; a brittle workflow static assertion; and Runtime provisioning diagnostics that did not expose captured output.
+- Follow-up changes on the branch add pre-0050 preparation for secondary legacy fixture databases, correct the migration-row fixture, make the drift injection use an explicit newline, include the immutable v5 manifest in temporary package fixtures, replace the brittle workflow regex assertion, and expose both stdout/stderr when Runtime provisioning fails.
+
+### Real Django-migrated-schema job
+
+- 318 tests ran; result: **2 failures, 13 errors, 16 skipped**.
+- The legacy predecessor fixture failures and v6 fixture errors overlap the synthetic findings above. The run was not an acceptance pass.
+- The next workflow attempt must demonstrate that these fixture corrections resolve the errors against both synthetic and real migrated schemas.
+
+### Django job
+
+- Failed before its targeted signed Product-create acceptance could complete. The independent Commerce index-name remediation remains separate and is not silently waived by this Installer branch.
+
+## Current verification state
+
+The follow-up run [47798720189](https://github.com/a7367reza/Catalog/actions/runs/47798720189) was pending when this checkpoint was written. No result is inferred from the prior run or from code inspection. Do not mark v6 accepted until the exact latest branch SHA has successful synthetic, real migrated-schema, Django, signed-command, and Runtime adapter jobs, with logs reviewed.
+
+## Files and boundaries
+
+Implementation/test changes are under:
+
+- `ops/catalog_security_installer/` — builder, manifests, SQL verifier/object phase, migration-body source tooling, and tests.
+- `.github/workflows/f1-provisioning-installer.yml` — acceptance workflow and failure-propagation safeguards.
+- `.github/workflows/f1-installer-v6-manifest-builder.yml` — v6 manifest generation workflow.
+- `docs/` — roadmap, project state, decision/handoff and this checkpoint.
+
+The v5 package and its frozen fixtures are intended to remain byte-identical; verify this explicitly in acceptance. The branch does not change Django migrations or any target database. No deployment or feature-flag activation is authorized by this implementation work.
+
+## Current project gates and next action
+
+- C8.1 remains **OPEN / BLOCKING — NO-GO**; C8.2 remains blocked; DQ-10 remains unresolved.
+- `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`.
+- Commerce PR #19 remains an independent blocker until its reversible migration and model-state changes pass PostgreSQL forward/reverse checks and Django system checks.
+- Next: inspect run 47798720189 on its exact tested SHA, repair only demonstrated failures, rerun affected acceptance jobs, then review and open the Installer v6 PR for owner review. Do not merge or deploy while required acceptance evidence is failing or pending.
