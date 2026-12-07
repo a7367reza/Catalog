@@ -134,6 +134,15 @@ Integrated files:
 
 The transfer preserves the PR implementation: five shortened index names, reversible Commerce 0004 RenameIndex operations, model metadata assertions, and CI verification of reverse-to-0003 / forward-to-0004. `commerce/migrations/0001_initial.py` remains unchanged. The workflow no longer suppresses the five `models.E034` errors and verifies old/new index names in disposable PostgreSQL.
 
-The Commerce evidence remains scoped to runs [47786600086](https://github.com/a7367reza/Catalog/actions/runs/47786600086) and [47786977943](https://github.com/a7367reza/Catalog/actions/runs/47786977943), both successful on their recorded PR commits; the full Catalog/Measurement regression was skipped. **No new tests have yet been run on the combined Installer branch.** The next mandatory step is a full F1 workflow on the exact combined branch SHA, including static, synthetic PostgreSQL, real migrated-schema, Django, signer, signed-command and Runtime adapter coverage, with logs/artifacts reviewed.
+The Commerce evidence remains scoped to runs [47786600086](https://github.com/a7367reza/Catalog/actions/runs/47786600086) and [47786977943](https://github.com/a7367reza/Catalog/actions/runs/47786977943), both successful on their recorded PR commits; the full Catalog/Measurement regression was skipped. No new test result is available yet on the combined Installer branch. The push-triggered full F1 workflow [run 47805710557](https://github.com/a7367reza/Catalog/actions/runs/47805710557) has been created on exact SHA `230c2cbe2fe48a3720677258bf3c7467be2c1f21` and was **PENDING** at this checkpoint; jobs had not yet been reported. Review all jobs, logs and artifacts before acceptance.
 
 Installer PR [#21](https://github.com/a7367reza/Catalog/pull/21) remains OPEN / DRAFT / NOT MERGED. Do not merge it until exact-SHA integrated acceptance passes. `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`; no target database, staging/production environment, role/grant, key or deployment was touched. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved.
+
+
+## Exact combined-branch acceptance run — 2026-12-07
+
+- Final combined branch SHA: `230c2cbe2fe48a3720677258bf3c7467be2c1f21`.
+- Main merge commit is an ancestor of the Installer branch; compare reports 113 commits ahead and 0 behind.
+- Push-triggered F1 workflow run [47805710557](https://github.com/a7367reza/Catalog/actions/runs/47805710557) targets this exact SHA. At the latest poll recorded here, run status was **PENDING** and no job results were yet returned. Do not claim any tests passed on this combined SHA until the run completes and logs/artifacts are inspected.
+- `commerce/migrations/0001_initial.py` is byte-identical between `main` and the Installer branch. The immutable v5 manifest on the Installer branch retains blob SHA `6e791977c88cf5a90f6d30850ec95bf2321c8521`.
+- PR #19 is CLOSED / MERGED; PR #21 remains OPEN / DRAFT / NOT MERGED.
