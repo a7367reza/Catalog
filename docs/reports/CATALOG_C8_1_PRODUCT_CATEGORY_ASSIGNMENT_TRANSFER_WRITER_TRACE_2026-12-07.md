@@ -123,3 +123,11 @@ The three CSV rows are updated to record these distinctions. The five existing d
 C8.1 remains **OPEN / BLOCKING — NO-GO**. C8.2 remains blocked. DQ-10 remains unresolved.
 
 Next: incorporate the Product-trigger dependent write into the C8.1 per-object Runtime capability / trigger wait matrix; separately obtain and review the verifier SQL contract for signed Product creation. Keep transfer lifecycle/application implementation out of scope until C8.1 is formally accepted and a separately authorized design/implementation task is issued.
+
+## Follow-up correction — signed Product-create / Installer-managed trigger boundary
+
+The separate signed-path review is now recorded in [C8.1 Signed Product Create verifier / trigger trace](CATALOG_C8_1_SIGNED_PRODUCT_CREATE_VERIFIER_TRIGGER_TRACE_2026-12-07.md).
+
+Clarification: migration 0038 defines the initial-history trigger as SECURITY INVOKER, but the F1 Installer's installed state manages that function as SECURITY DEFINER owned by the dedicated NOLOGIN `pinmarket_initial_history_writer` role, with fixed `pg_catalog, public, pg_temp` search_path and owner-only EXECUTE ACL. It is not owned by `pinmarket_verifier`. The verifier owns `catalog_security.consume_signed_command`; that function inserts Product, causing the dedicated history-writer trigger to insert INITIAL history. The trigger's body hash and exact security attributes are pinned in the Installer manifest. This is the intended installed path; the raw migration definition must not be conflated with post-Installer state.
+
+The Django adapter takes no locks. The verifier SQL performs the advisory/key/Category → Actor → RoleAssignment lock protocol. The Runtime Write Matrix §8.1 has been corrected accordingly. No tests were run in this source-only follow-up.
