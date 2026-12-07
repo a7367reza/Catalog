@@ -136,8 +136,8 @@ class V6UpgradeTests(V5Case):
         sql = f"CREATE OR REPLACE FUNCTION public.{GUARD}(){head}$v6body${body}$v6body$;"
         self.sql(sql)
         if record_migration:
-            self.sql(f"""INSERT INTO public.django_migrations (app, name)
-                         SELECT 'catalog', '{MIGRATION_0050}'
+            self.sql(f"""INSERT INTO public.django_migrations (app, name, applied)
+                         SELECT 'catalog', '{MIGRATION_0050}', now()
                          WHERE NOT EXISTS (SELECT 1 FROM public.django_migrations
                                            WHERE app = 'catalog' AND name = '{MIGRATION_0050}')""")
 
