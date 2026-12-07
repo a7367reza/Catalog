@@ -79,3 +79,24 @@ Therefore, the current source does not expose a single coordinated User active-s
 - Exact workflow run: 47832412144 — PENDING at latest poll; no PASS is claimed.
 - Latest branch HEAD at checkpoint: 3775c29f9b233e8d871c54f8b9b8688e1e4491e6; main remains 5a6ccd019de8115b7799a325c15b81fc1606a818.
 - PR #21 remains OPEN / DRAFT / NOT MERGED with no submitted reviews observed.
+
+
+## Final CI result — exact source tests validated (2026-12-07)
+
+The full workflow [47832412144](https://github.com/a7367reza/Catalog/actions/runs/47832412144) has now completed with conclusion **SUCCESS**. Its tested commit is 3775c29f9b233e8d871c54f8b9b8688e1e4491e6, which contains the source/test commit 63e4c123bb6dfbe8db6ed58d81aaa2cffef36f10. Subsequent commits through the current branch HEAD are documentation-only.
+
+All three jobs completed successfully:
+- **Django tests (PostgreSQL 18 + pgsodium + Django + GDAL/GEOS/PROJ): SUCCESS.** The selected governance/authorization and signed Product Create command reported Ran 48 tests ... OK. Both new tests passed: test_cross_scope_grant_commits_before_waiting_authority_revoke and test_cross_scope_grant_is_denied_when_authority_revoke_locks_first. The SQL-capture tests also passed. The separate real-schema Django adapter E2E phase reported Ran 2 tests ... OK, including runtime adapter and replay-after-revocation checks.
+- **Installer against the REAL Django-migrated schema: SUCCESS.** The test log reported Ran 318 tests; the job conclusion is success.
+- **Installer tests on a synthetic schema using real migration function bodies: SUCCESS.** The test log reported Ran 368 tests; the job conclusion is success.
+
+The earlier failed runs were caused by the now-corrected test-only fixture enum references; this final run confirms both fixture values and the two cross-Scope concurrency schedules. No test failure or skipped acceptance phase was reported in the successful run's selected Django job. ResourceWarning lines appeared in the E2E log, but both E2E tests completed ok and the job succeeded.
+
+Evidence boundary:
+- Run SHA: 3775c29f9b233e8d871c54f8b9b8688e1e4491e6.
+- Source/test commit containing the tested implementation: 63e4c123bb6dfbe8db6ed58d81aaa2cffef36f10.
+- Current branch HEAD at the subsequent documentation checkpoint: 58ab9afc91db601384bf61e88f37ba502e3787ab. No application/test/workflow source changes occurred after the tested run; only documentation and PR metadata were updated.
+- main: 5a6ccd019de8115b7799a325c15b81fc1606a818.
+- PR #21 remains OPEN / DRAFT / NOT MERGED and has no submitted reviews.
+
+This successful CI closes the execution gap for the cross-Scope Grant/Revoke tests; it does not by itself close C8.1. The grantee is_active lifecycle contract remains open, as do the other C8.1 acceptance gates. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked. No runtime authorization code, migrations, Installer SQL/manifest, roles, grants, ACLs, keys, target DB, feature flag, or deployment changed; CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0.
