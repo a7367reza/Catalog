@@ -139,3 +139,6 @@ The roadmap controls sequencing, not product authority. The state file is a snap
 
 
 - [C8.1 Audit / Outbox Typed Coordinator Contract Reconciliation — 2026-12-07](reports/CATALOG_C8_1_AUDIT_OUTBOX_TYPED_COORDINATOR_CONTRACT_2026-12-07.md) — maps atomic Audit/Outbox append, event registry and persistence guards to DQ-10-B; records Revision event coverage gaps and the absent/undefined delivery worker boundary.
+
+ 
+- [C8.1 Domain Mutation Audit / Outbox Coverage Matrix — 2026-12-07](reports/CATALOG_C8_1_DOMAIN_MUTATION_AUDIT_OUTBOX_COVERAGE_2026-12-07.md) — operation-by-operation callsite/registry coverage, policy gaps and unimplemented Category Transfer / delivery boundaries.
