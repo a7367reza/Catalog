@@ -98,3 +98,5 @@ The roadmap controls sequencing, not product authority. The state file is a snap
 
 - [F1 Installer v6 versioning and migration-0050 compatibility design review — 2026-12-07](reports/CATALOG_F1_INSTALLER_V6_VERSIONING_DESIGN_REVIEW_2026-12-07.md) — immutable v5 predecessor requirements, exact compatibility preflight needed for migration 0050, and separate Commerce index migration gates.
 - [F1 Installer v6 Pre-upgrade Compatibility Contract](design/F1_INSTALLER_V6_PREUPGRADE_COMPATIBILITY_CONTRACT.md) — exact immutable-v5 predecessor checks, migration-0050 one-function compatibility overlay, transaction boundary, supported upgrade paths, and acceptance test matrix.
+
+- [F1 Installer v6 implementation and CI repair checkpoint — 2026-12-07](reports/CATALOG_F1_INSTALLER_V6_IMPLEMENTATION_CHECKPOINT_2026-12-07.md) — implementation scope, first failed CI evidence, follow-up fixture corrections, and pending exact-SHA acceptance.
