@@ -13,7 +13,7 @@ on:
       - ".github/workflows/f1-installer-v6-manifest-builder.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -28,6 +28,22 @@ jobs:
           python-version: "3.12"
       - name: Build manifest from the committed v6 builder
         run: python -m ops.catalog_security_installer.build_manifest
+      - name: Commit generated manifest to the isolated v6 branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF_NAME" != "f1/installer-v6-implementation" ]]; then
+            echo "::error::Manifest builder may write only to f1/installer-v6-implementation"
+            exit 1
+          fi
+          if ! git diff --quiet -- ops/catalog_security_installer/manifest.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add ops/catalog_security_installer/manifest.json
+            git commit -m "installer-v6: generate manifest from pinned builder"
+            git push origin "HEAD:$GITHUB_REF_NAME"
+          fi
       - name: Record v5 predecessor and v6 candidate checksums
         run: |
           python - <<'PY'
