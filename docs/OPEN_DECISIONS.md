@@ -264,3 +264,12 @@ C8.1 remains OPEN / BLOCKING — NO-GO because implementation and acceptance evi
 The 73 ORM row-lock callsites are grouped into 12 logical operation families in [the Operation-to-Coordinator Coverage Matrix](reports/CATALOG_C8_1_OPERATION_COORDINATOR_COVERAGE_MATRIX_2026-12-07.md). Product Create through `catalog_security.consume_signed_command(bytea,bytea)` is the only fixed Runtime signed domain operation evidenced in the current Installer. Do not infer coverage for ordinary authorization, revisions, publication, review, media, lifecycle, Measurement, AttributeValue, relationship, VariantPackage, or Category Transfer services.
 
 The matrix's AUTH/CATEGORY/etc. labels are descriptive coverage IDs, not SQL function names. Each actual operation requires a fixed typed contract and exact verifier EXECUTE surface under DQ-10-B. No broad UPDATE grants, generic caller-selected lock API, or new roles are approved. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked. Preserve existing passing concurrency schedules; rows 6 and 12 remain blocked as documented.
+
+
+## 1.15 C8.1 typed AUTH / Revision / Publication contracts — 2026-12-07
+
+See [C8.1 Typed Operation Contract Freeze — AUTH, Scope, Revision and Publication](reports/CATALOG_C8_1_TYPED_OPERATION_CONTRACTS_AUTH_REVISION_PUBLICATION_2026-12-07.md). The source-level decomposition covers Scope create, Role grant/revoke, internal authorization checks, 12 distinct Revision mutations, and Publication Group create/publish. These are semantic operation contracts, not existing PostgreSQL coordinators or approved routine names.
+
+Priority gaps: reconcile Role grant's lock order with revoke's combined ascending-PK Assignment lock; prove missing-Scope and authority-change races; normalize Revision lock/discovery order including BrandRevision and MeasurementUnit; define per-operation Audit/Outbox semantics; and prove verifier-owned Publication pointer/trigger writes. Capture generated SQL for joined/default FOR UPDATE querysets and run only missing two-connection schedules on the real migrated schema. Do not add broad UPDATE grants or expose generic lock APIs.
+
+No tests or generated SQL capture ran in this documentation-only stage. No code, SQL, roles, grants, ACLs, keys, flags, database or deployment changed. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked. PR #21 remains OPEN / DRAFT pending exact-head CI and review.
