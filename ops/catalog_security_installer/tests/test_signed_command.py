@@ -781,6 +781,7 @@ V4_PKG = h.PKG / "tests" / "fixtures" / "installer_v4" / "manifest.json"
 
 @needs_db
 class UpgradeV3ToV4Tests(DbCase):
+    PRE_0050_SCHEMA = True
     """A genuine v3 estate (frozen v3 package, no pgsodium) is upgraded in place by the FROZEN v4 package (since Stage 7 the current package is v5)."""
 
     def install(self, **kw):
