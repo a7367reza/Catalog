@@ -729,7 +729,7 @@ class RestoreV5Tests(V5Case):
         self.assertIn(f"table catalog_security.{table}: constraint definitions drift", str(cm.exception), mutated_def)
         self.assertEqual(self.snap(db), before)
         self.sql_on(db, f"ALTER TABLE catalog_security.{table} DROP CONSTRAINT {name}; ALTER TABLE catalog_security.{table} ADD CONSTRAINT {name} {restored_def}")
-        installer.verify(dsn=h.as_dsn(db), psql=h.PSQL)               # putting the approved form back verifies again
+        installer.verify(dsn=h.as_dsn(db), psql=h.PSQL, manifest_path=V5)               # putting the approved form back verifies again
 
     def sql_on(self, db, statement):
         return h.sh(statement, db)
