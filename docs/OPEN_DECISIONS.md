@@ -278,3 +278,12 @@ No tests or generated SQL capture ran in this documentation-only stage. No code,
 ### Audit / Outbox clarification — 2026-12-07
 
 Source review of `catalog/services/audit.py` confirms `record_catalog_event` is atomic and creates/reuses both `CatalogAuditEvent` and `CatalogOutboxEvent`. Scope create, Role grant/revoke and Publication Group create/publish invoke it. The open question is operation coverage and database ownership: reviewed Revision creation functions do not uniformly emit events, and the paired write path must be reconciled with verifier-owned trigger/privilege boundaries. The typed-contract report records this distinction. No tests ran; no code or security behavior changed.
+
+
+## C8.1 AUTH / Scope lock graph — evidence correction and remaining tests (2026-12-07)
+
+See [C8.1 AUTH / Scope Lock-Graph Reconciliation and SQL Capture](reports/CATALOG_C8_1_AUTH_SCOPE_LOCK_GRAPH_RECONCILIATION_2026-12-07.md). The earlier claim that Grant's different Assignment acquisition sequence may conflict with Revoke's sorted union was too strong: both operations lock the target Scope first, so same-Scope operations serialize; the Grant target belongs to the grantee and selected authority belongs to the grantor. No Grant/Revoke deadlock is established from that difference alone. Cross-scope Grant-versus-authority-Revoke still needs a two-connection post-wait authorization test.
+
+Existing PostgreSQL source tests already cover Scope identity-before-authority, Scope lookup vs authority revoke, same-target Scope creation/idempotency, unique-index waits, multi-permission sorted locks, and the historical Revoke deadlock schedule. Most are not in the current F1 workflow's explicit Django test selection. Two generated-SQL capture tests were added for authority and multi-permission joined querysets; they assert Assignment-only `FOR UPDATE OF` targets, but remain unexecuted and are not yet in CI selection.
+
+Remaining: cross-scope Grant/revoke linearization; Actor/grantee active-state semantics (Grant currently reads grantee `is_active` before locks); add these tests; wire existing Scope/Batch/Attribute and generated-SQL tests into PostgreSQL CI; run exact-head acceptance. No tests or live SQL capture ran in this stage. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked. No runtime/security/database behavior changed.
