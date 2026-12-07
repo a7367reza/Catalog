@@ -142,3 +142,6 @@ The roadmap controls sequencing, not product authority. The state file is a snap
 
  
 - [C8.1 Domain Mutation Audit / Outbox Coverage Matrix — 2026-12-07](reports/CATALOG_C8_1_DOMAIN_MUTATION_AUDIT_OUTBOX_COVERAGE_2026-12-07.md) — operation-by-operation callsite/registry coverage, policy gaps and unimplemented Category Transfer / delivery boundaries.
+
+
+- [C8.1 Signed Product Create SQL Audit / Outcome Reconciliation — 2026-12-07](reports/CATALOG_C8_1_SIGNED_PRODUCT_CREATE_SQL_AUDIT_OUTCOME_RECONCILIATION_2026-12-07.md) — classifies the append-only command/nonce/outcome ledger as successful security-command audit evidence, distinguishes it from Catalog domain Audit/Outbox, and records the exact PostgreSQL 18 CI evidence and remaining policy boundary.
