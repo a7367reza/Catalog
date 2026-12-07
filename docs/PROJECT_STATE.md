@@ -408,3 +408,12 @@ The existing `record_catalog_event` helper atomically creates/reuses an immutabl
 No tests/workflows were run in this documentation-only checkpoint. No code, SQL, migration, role, grant, ACL, key, feature flag, target database or deployment changed. `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`.
 
 **Current gate:** C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked. **Next:** complete per-operation event coverage across remaining domain mutations, preserving DQ-10-B and existing domain lock prefixes.
+
+ 
+## 2026-12-07 — Domain mutation Audit / Outbox coverage checkpoint
+
+Added [C8.1 Domain Mutation Audit / Outbox Coverage Matrix](reports/CATALOG_C8_1_DOMAIN_MUTATION_AUDIT_OUTBOX_COVERAGE_2026-12-07.md). Source-level review mapped mutation callsites to `EVENT_SPECS`. Existing callsites cover Review transitions, lifecycle submission/application, publication group/revision publication, and Media Usage add/remove. Category Transfer has registry-only event specs but no workflow service. Attribute Value, Relationship, Variant Package and most draft construction operations lack event callsites/specs. Media ingestion/rights review lack explicit events. Signed Product Create's adapter calls the SQL consume API directly; its SQL ledger/audit-equivalent behavior remains unclassified.
+
+No explicit owner-approved policy defining the audit boundary for draft construction and Attribute Value mutations was found in the decision register. No event expansion should be made until this is resolved. No tests/workflows run; no code, SQL, migration, privilege, key, feature flag, target DB or deployment changed.
+
+**Current gate:** C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked. **Next:** resolve audit-boundary policy and classify Product Create's SQL evidence before finalizing additional event contracts.
