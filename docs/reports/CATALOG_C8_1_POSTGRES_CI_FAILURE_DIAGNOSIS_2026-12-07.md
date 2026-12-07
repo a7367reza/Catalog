@@ -100,3 +100,12 @@ Evidence boundary:
 - PR #21 remains OPEN / DRAFT / NOT MERGED and has no submitted reviews.
 
 This successful CI closes the execution gap for the cross-Scope Grant/Revoke tests; it does not by itself close C8.1. The grantee is_active lifecycle contract remains open, as do the other C8.1 acceptance gates. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked. No runtime authorization code, migrations, Installer SQL/manifest, roles, grants, ACLs, keys, target DB, feature flag, or deployment changed; CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0.
+
+
+### Installer test skip accounting
+
+The completed Installer logs include two expected environment/fixture-scoped skips, not failures:
+- Real Django-migrated-schema Installer job: test_missing_postgis_is_a_failure_by_default is skipped because PostGIS is installed in that job; the negative case requires a server without PostGIS.
+- Synthetic-schema Installer job: test_legacy_product_creation_before_and_after_installation is skipped because it requires the real Django-migrated schema fixture, which is exercised by the separate real-schema job.
+
+The selected Django/PostgreSQL authorization job reported no skipped tests: 48 tests completed; the real-schema Django adapter E2E phase completed 2 tests. All three job conclusions remain SUCCESS. This clarifies the test accounting without changing the successful acceptance result.
