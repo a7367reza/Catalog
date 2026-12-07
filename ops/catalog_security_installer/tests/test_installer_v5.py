@@ -189,18 +189,20 @@ SELECT coalesce(string_agg(x, E'\\n' ORDER BY x), '') FROM (
 
 
 class V5Case(DbCase):
-    def setUp(self):
-        super().setUp()
-        # The v5 fixture represents the pre-0050 package state. Reconstruct its exact
-        # trigger body in this disposable per-test database, then remove the 0050 ledger row.
+    def restore_pre_0050(self, db):
+        # Reconstruct the exact pre-0050 trigger body in this disposable database.
         found = last_definition_before("catalog_product_category_assignment_insert_guard_fn", "0050_")
         if found is None:
             raise AssertionError("pre-0050 trigger definition not found")
         _, head, body = found
         sql = ("CREATE OR REPLACE FUNCTION public.catalog_product_category_assignment_insert_guard_fn()"
                + head + "$v5body$" + body + "$v5body$;")
-        h.sh(sql, self.db)
-        h.sh("DELETE FROM public.django_migrations WHERE app = 'catalog' AND name = '0050_product_category_assignment_lock_order'", self.db)
+        h.sh(sql, db)
+        h.sh("DELETE FROM public.django_migrations WHERE app = 'catalog' AND name = '0050_product_category_assignment_lock_order'", db)
+
+    def setUp(self):
+        super().setUp()
+        self.restore_pre_0050(self.db)
 
     def install(self, **kw):
         kw.setdefault("manifest_path", V5)
@@ -275,6 +277,7 @@ class UpgradeV4ToV5Tests(V5Case):
         self.assertEqual(self.q(f"SELECT has_function_privilege('pinmarket_verifier', '{FN}', 'EXECUTE')"), "t")
         other = h.fresh_db()
         self.addCleanup(h.drop_db, other)
+        self.restore_pre_0050(other)
         installer.install("objects", dsn=h.as_dsn(other), psql=h.PSQL, manifest_path=V5)        # fresh v5
         self.assertEqual(self.states(other), "5")
         self.assertEqual(self.snap_nostate(other), self.snap_nostate())
