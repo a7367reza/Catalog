@@ -141,3 +141,15 @@ Run [47775733191](https://github.com/a7367reza/Catalog/actions/runs/47775733191)
 2. Django System Check: five Commerce index names exceed Django's 30-character cross-database `Index` limit. Add a forward Commerce migration to rename them and align model state; do not edit `commerce/migrations/0001_initial.py`.
 
 No code changes or target DB inspection occurred in this pass. See [F1 acceptance failure analysis](reports/CATALOG_C8_1_F1_ACCEPTANCE_FAILURE_ANALYSIS_2026-12-07.md). Required: owner decision on v5 installation/versioning, then reviewed implementation of both blockers and full acceptance rerun. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved.
+
+## 6. F1 Stage 7 acceptance remediation — v5 immutable / v6 forward path
+
+**BLOCKED — predecessor compatibility design required before v6 implementation.**
+
+The owner does not know whether Installer v5 has been installed in any target environment. Preserve v5 as immutable and use a forward v6 direction. Do not regenerate `manifest.json` in place or change the v5 checksum.
+
+A v6 predecessor check cannot simply run the frozen v5 verifier unchanged: Catalog migration 0050 changes the body hash of `catalog_product_category_assignment_insert_guard_fn` from the v5-pinned `58145e0b...` to the current migration-defined `d0ca0f38...`. An estate with a previously healthy v5 installation that later applied migration 0050 would fail strict v5 verification. V6 must first verify the persisted version-5 state and exact v5 manifest checksum, then allow only this exact migration-0050 body as a one-time compatibility exception; every other v5 object must remain strictly verified. Migration 0050 must be present, and final verification must use the v6 manifest with no exception. The entire transition must remain atomic and fail closed.
+
+Separate blocker: rename the five overlength Commerce indexes in a new reversible forward migration and update model state. Never edit `commerce/migrations/0001_initial.py`.
+
+Detailed mandatory contract and test matrix: [F1 Installer v6 versioning design review](reports/CATALOG_F1_INSTALLER_V6_VERSIONING_DESIGN_REVIEW_2026-12-07.md). No v6 implementation, manifest update, migration, DB action, or tests are authorized by this design checkpoint. C8.1 remains NO-GO; C8.2 blocked; DQ-10 unresolved.
