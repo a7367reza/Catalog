@@ -161,3 +161,12 @@ The v5 predecessor compatibility design is now specified in [F1 Installer v6 Pre
 A key implementation hazard is now explicit: `install(phase="all")` runs roles and objects in separate transactions. To avoid role mutations surviving a failed object upgrade, v6 must have no role/membership delta unless the runner transaction model is separately redesigned and approved. Also correct `900_verify.sql` to use the selected manifest variable for restore-equivalent constraint allow-list evaluation.
 
 **Decision status:** design analysis complete; security-sensitive SQL/Installer implementation has not yet been authorized. No code or tests were changed/run. Obtain explicit owner approval before modifying Installer SQL, Python runner, manifest or security behavior. The five Commerce index renames remain a separate reversible schema-migration change and must not be bundled into the Installer PR.
+
+
+## 8. F1 Installer v6 implementation — acceptance pending
+
+The owner-approved implementation is underway on isolated branch `f1/installer-v6-implementation`. The v5 package is retained as the immutable predecessor; v6 adds the exact migration-0050 one-function compatibility preflight, strict verification of the remaining v5 state, selected-manifest allow-list handling, v6 append/final verification, and no roles/membership delta. Disposable PostgreSQL tests and workflow coverage have been added.
+
+Run [47793461385](https://github.com/a7367reza/Catalog/actions/runs/47793461385) failed on the first implementation attempt; its artifacts were inspected and fixture/harness corrections committed. Follow-up run [47798720189](https://github.com/a7367reza/Catalog/actions/runs/47798720189) was pending at the time of this update. This is not accepted until exact-SHA synthetic, real migrated-schema, Django, signed-command and Runtime adapter evidence passes and logs are reviewed.
+
+The separate Commerce migration remains independently required. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved; feature flag OFF. No target DB or deployment action is authorized. See [implementation checkpoint](reports/CATALOG_F1_INSTALLER_V6_IMPLEMENTATION_CHECKPOINT_2026-12-07.md).
