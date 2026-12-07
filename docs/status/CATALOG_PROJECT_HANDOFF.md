@@ -240,3 +240,19 @@ Commerce implementation is in Draft [PR #19](https://github.com/a7367reza/Catalo
 Installer v6 remains authorized but unimplemented; v5 files are unchanged. No target DB or security state was changed. C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved; feature flag OFF.
 
 **Next:** owner manually dispatches the focused Catalog/PostgreSQL workflow on the PR #19 branch, then review logs. Continue Installer v6 in a separate branch after preserving all v5 artifacts byte-for-byte.
+
+
+## 2026-12-07 — Commerce remediation PostgreSQL acceptance complete
+
+Owner-authorized Commerce index remediation is implemented in Draft [PR #19](https://github.com/a7367reza/Catalog/pull/19), branch `catalog-test-run/commerce-index-names`. The five model index names are shortened; Commerce migration `0004_rename_overlength_indexes` performs five reversible `RenameIndex` operations; `commerce/migrations/0001_initial.py` remains unchanged.
+
+Exact current-repository CI evidence:
+- [Run 47786600086](https://github.com/a7367reza/Catalog/actions/runs/47786600086), tested SHA `24c914042411667e3eb37a9f22d1cef5e344ba41`: Django system checks, `makemigrations --check --dry-run`, fresh PostgreSQL 18 / PostGIS 3.6 migration application, and CommerceModelContractTests (2/2) passed.
+- [Run 47786977943](https://github.com/a7367reza/Catalog/actions/runs/47786977943), tested SHA `4d3e56bcb5c69e37bb0aff1594f80925ddf6d1f7`: same checks and tests passed; explicit reverse-to-Commerce-0003 and forward-to-Commerce-0004 validation confirmed all five original names on reverse and all five shortened names on forward.
+- Full Catalog/Measurement regression was skipped. GDAL 3.8.4 emitted non-fatal warning `gis.W001`.
+
+**Commerce disposition:** scoped CI acceptance PASS; PR #19 remains Draft pending review/merge. Disposable CI only; no target database or deployment was touched.
+
+**Installer disposition:** v6 is authorized but implementation remains pending. Preserve v5 manifest/SQL byte-for-byte and implement v6 separately under the exact compatibility contract. Do not infer F1 signed-command acceptance from the Commerce workflow.
+
+**Unchanged gates:** C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved; `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`. No target DB, roles/grants, keys, feature flags or deployment were changed.
