@@ -266,7 +266,7 @@ def build():
     manifest = {
         "installer_version": 6,
         "previous_manifest_sha256": previous_sha(),
-        "description": "F1 catalog_security Installer v6: immutable v5 predecessor with exact migration-0050 compatibility preflight and selected-manifest verification; no role or membership delta; Feature Flag stays OFF, D4 not executed. Retains v5 (F-A) the pgsodium hardening as part of the contract: PUBLIC has no USAGE on schema pgsodium and no EXECUTE on any pgsodium function, the verifier alone holds USAGE on the schema and EXECUTE on crypto_sign_verify_detached(bytea,bytea,bytea), the Runtime has no pgsodium access, and any other ACL (including one re-issued by ALTER EXTENSION pgsodium UPDATE) is drift; and (F-B) an exact, versioned allow-list of the only five CHECK definitions that pg_restore re-parenthesises (associativity of AND), every other constraint difference stays drift.",
+        "description": "F1 catalog_security Installer v6: immutable v5 predecessor with exact migration-0050 compatibility preflight and selected-manifest verification; no role or membership delta. Retains the v5 F-A pgsodium hardening and F-B exact restore-equivalent CHECK allow-list. Feature Flag stays OFF; D4 not executed.",
         "names": {"owner": OWNER, "migrator": MIGRATOR, "runtime": RUNTIME, "verifier": VERIFIER,
                   "writer": WRITER, "key_admin": KEY_ADMIN, "key_registry": KEY_REGISTRY, "command_ledger": LEDGER},
         "roles": [
