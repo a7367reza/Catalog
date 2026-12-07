@@ -1299,3 +1299,15 @@ This validates the two cross-Scope Grant/Revoke schedules but does not close C8.
 - No tests/workflows run; no code, registry, SQL, migration, grants, roles, keys, flags, database or deployment changed.
 - C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10-B remains approved; signed Product Create flag remains OFF.
 - Next: locate/obtain explicit audit-boundary policy; inspect Product Create SQL audit-equivalent ledger; then finalize event contracts only for operations confirmed in scope.
+
+
+## 2026-12-07 — Signed Product Create SQL Audit / Outcome Reconciliation
+
+- Added [C8.1 Signed Product Create SQL Audit / Outcome Reconciliation](reports/CATALOG_C8_1_SIGNED_PRODUCT_CREATE_SQL_AUDIT_OUTCOME_RECONCILIATION_2026-12-07.md).
+- Reconciled Installer v6 SQL, manifest, Django adapter and tests: successful Product Create writes append-only `command_ledger`, `nonce_ledger` and `command_outcomes` rows in the same caller transaction; a deferred completeness trigger prevents partial command commits.
+- Confirmed Runtime has only the exact `consume_signed_command` entry point and no direct ledger table/API privileges. The verifier and command-ledger roles remain separate; Product initial Category history uses its separately constrained writer trigger.
+- Classified these records as a security-command audit trail for successful execution, not a Catalog domain Audit/Outbox event. The fixed Product-create payload is only a correlation UUID; no Product-created event exists in the reviewed registry. Failed/aborted attempts do not leave committed ledger rows.
+- Verified Actions run [47832412144](https://github.com/a7367reza/Catalog/actions/runs/47832412144): all three PostgreSQL 18 jobs passed on tested SHA `3775c29f9b233e8d871c54f8b9b8688e1e4491e6`. Compare to current HEAD `38b0aa816ff82ef8f9b59891d2ed4f87e6b1d979` is 32 ahead / 0 behind and contains documentation-only paths.
+- No tests were run in this documentation pass; no code, SQL, migration, manifest, role/grant/ACL, key, flag, database or deployment changed. `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`.
+- Signed Product Create audit/outcome classification is DONE. Draft/value audit-boundary policy remains OPEN for owner decision. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked.
+- Next: retain the distinction between security command ledger and domain Outbox; resume the global C8.1 Runtime capability, routine/sequence ACL, trigger-write and cross-transaction wait-graph acceptance work.
