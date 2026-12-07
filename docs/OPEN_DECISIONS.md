@@ -160,7 +160,7 @@ The v5 predecessor compatibility design is now specified in [F1 Installer v6 Pre
 
 A key implementation hazard is now explicit: `install(phase="all")` runs roles and objects in separate transactions. To avoid role mutations surviving a failed object upgrade, v6 must have no role/membership delta unless the runner transaction model is separately redesigned and approved. Also correct `900_verify.sql` to use the selected manifest variable for restore-equivalent constraint allow-list evaluation.
 
-**Decision status:** design analysis complete; security-sensitive SQL/Installer implementation has not yet been authorized. No code or tests were changed/run. Obtain explicit owner approval before modifying Installer SQL, Python runner, manifest or security behavior. The five Commerce index renames remain a separate reversible schema-migration change and must not be bundled into the Installer PR.
+**Historical decision status at the time of this section:** design analysis complete; implementation authorization had not yet been recorded. This was superseded by the explicit owner authorization in §8 below. Installer v6 work is now authorized only under the exact immutable-v5 contract; the Commerce migration remains a separate change and must not be bundled into the Installer PR.
 
 
 ## 8. Owner authorization — remediation implementation
@@ -169,6 +169,13 @@ The owner has now explicitly authorized:
 - Installer v6 implementation under the exact immutable-v5 predecessor contract in `docs/design/F1_INSTALLER_V6_PREUPGRADE_COMPATIBILITY_CONTRACT.md`.
 - A separate reversible Commerce migration for the five overlength indexes, with no edits to `commerce/migrations/0001_initial.py`.
 
-Commerce is submitted in Draft [PR #19](https://github.com/a7367reza/Catalog/pull/19). CI and migration forward/reverse evidence are still pending; no tests are claimed as passed. Installer v6 implementation is authorized but not yet committed. The v5 package remains unchanged.
+Commerce is submitted in Draft [PR #19](https://github.com/a7367reza/Catalog/pull/19). Focused PostgreSQL acceptance passed: run [47786600086](https://github.com/a7367reza/Catalog/actions/runs/47786600086) on SHA `24c914042411667e3eb37a9f22d1cef5e344ba41` passed Django checks, migration-state checks, fresh-schema migration application and both Commerce contract tests; run [47786977943](https://github.com/a7367reza/Catalog/actions/runs/47786977943) on SHA `4d3e56bcb5c69e37bb0aff1594f80925ddf6d1f7` additionally passed explicit reverse-to-0003 / forward-to-0004 checks and both focused tests. The full Catalog/Measurement regression was skipped. PR #19 remains Draft pending review/merge. Installer v6 implementation is authorized but not yet committed; v5 package remains unchanged.
 
 This authorization does not include installation against target environments, production deployment, role/grant/key changes outside the approved v6 contract, or feature-flag enablement. C8.1 remains NO-GO; C8.2 blocked; DQ-10 unresolved.
+
+
+### 8.1 Commerce index remediation — acceptance evidence update
+
+The five overlength index names have been shortened in model state and a reversible Commerce 0004 migration. The original `commerce/migrations/0001_initial.py` is unchanged. The focused PostgreSQL workflow verifies Django checks, `makemigrations --check --dry-run`, fresh-schema migration application, reverse migration back to Commerce 0003 (all five original names present), reapplication of Commerce 0004 (all five shortened names present), and `CommerceModelContractTests` (2/2). Exact evidence is recorded in runs 47786600086 and 47786977943 and in `reports/CATALOG_F1_REMEDIATION_IMPLEMENTATION_CHECKPOINT_2026-12-07.md`.
+
+**Disposition:** scoped Commerce CI acceptance PASS; Draft PR #19 awaits review/merge. This does not constitute a target-database migration or close C8.1. Installer v6 remains separately authorized and unimplemented; immutable v5 is preserved. C8.1 remains NO-GO, C8.2 blocked, DQ-10 unresolved, and the signed Product Create flag remains OFF.
