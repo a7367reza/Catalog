@@ -431,6 +431,7 @@ class KeyRegistryDriftTests(RegistryCase):
 
 @needs_db
 class UpgradeV1ToV2Tests(DbCase):
+    PRE_0050_SCHEMA = True
     """A genuine v1 installation (frozen copy of the v1 package) is upgraded in place; drift in the installed v1 state
     blocks the upgrade BEFORE any DDL; the upgrade never re-applies v1 objects."""
     FIX = Path(__file__).resolve().parent / "fixtures"
