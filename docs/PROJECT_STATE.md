@@ -343,3 +343,13 @@ This is a coverage inventory, not a claim that 12 SQL functions should be create
 ### Audit / Outbox evidence refinement — 2026-12-07
 
 Follow-up source inspection verified that `record_catalog_event` is `transaction.atomic` and creates/reuses both immutable Audit and idempotent Outbox rows. Scope create, Role grant/revoke and Publication Group create/publish call it. The remaining gap is missing/non-uniform explicit event calls in Revision creation and proof that the DB write path is compatible with the verifier-owned boundary. The typed-contract report was corrected; no tests or code changes were made.
+
+
+## 2026-12-07 — AUTH / Scope lock-graph evidence refinement
+
+- Added [C8.1 AUTH / Scope Lock-Graph Reconciliation and SQL Capture](reports/CATALOG_C8_1_AUTH_SCOPE_LOCK_GRAPH_RECONCILIATION_2026-12-07.md).
+- Corrected the prior characterization of Grant-vs-Revoke ordering: both paths lock target Scope first; differing Assignment lock sets alone do not prove a deadlock. Grant target is grantee-owned; authority row is grantor-owned. Cross-scope authority revocation revalidation remains unproven for Grant.
+- Existing PostgreSQL two-connection tests cover Scope identity prefix, authority revoke vs Scope lookup, concurrent same-target Scope creation, unique-index waits, batch permission ordering, and the Revoke historical deadlock schedule. Most are not in the current F1 workflow's explicit Django test command.
+- Added test-only `CatalogAuthorizationGeneratedSqlTests` for actual joined-query SQL capture and Assignment-only `FOR UPDATE OF` assertions. Tests are not executed and not yet wired into current CI selection.
+- Grantee `is_active` is checked before lock acquisition in Grant and is not explicitly locked; Actor/grantee active-state linearization needs a decision/test.
+- No tests or live SQL capture ran. No application behavior, migration, Installer SQL, role, grant, ACL, key, feature flag, target DB or deployment changed. `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`. C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked.
