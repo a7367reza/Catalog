@@ -343,3 +343,18 @@ Open acceptance items:
 Evidence: [C8.1 Audit / Outbox Typed Coordinator Contract Reconciliation](reports/CATALOG_C8_1_AUDIT_OUTBOX_TYPED_COORDINATOR_CONTRACT_2026-12-07.md).
 
 **Status:** OPEN; does not change the overall C8.1 OPEN / BLOCKING — NO-GO gate. DQ-10-B remains approved. No SQL, migration, grant, role, ACL, key, flag or deployment is authorized by this entry.
+
+ 
+## C8.1 Audit boundary for draft mutations and remaining domains — OPEN
+
+The source-level mapping in [C8.1 Domain Mutation Audit / Outbox Coverage Matrix](reports/CATALOG_C8_1_DOMAIN_MUTATION_AUDIT_OUTBOX_COVERAGE_2026-12-07.md) found event coverage gaps and registry-only contracts. The approved DQ-10-B decision specifies the protected write/coordinator architecture, but the reviewed decision register does not define whether every draft construction/value mutation must produce an Audit/Outbox event.
+
+Owner/product policy is required before implementation:
+1. Define whether audit history begins at draft identity/revision/value creation or at submission/review/publication; enumerate explicit exclusions if not every draft write is audited.
+2. Decide whether MediaAsset ingestion and media-rights review/approval/rejection are separate auditable governance events.
+3. Decide whether Attribute Value upsert and choice-set replacement are auditable; payload must not expose raw values without explicit approval.
+4. Classify the signed Product Create SQL ledger/outcome as audit-equivalent or require a distinct Audit/Outbox append; do not infer from the Python adapter.
+5. Keep Category Transfer's five registry entries classified as registry-only until a real submit/decision/commit operation exists.
+6. Keep Outbox delivery worker design separate from domain event append and require a separate exact privilege contract.
+
+No event types or callsites are authorized by this open entry. DQ-10-B remains approved. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked.
