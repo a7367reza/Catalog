@@ -273,3 +273,8 @@ See [C8.1 Typed Operation Contract Freeze — AUTH, Scope, Revision and Publicat
 Priority gaps: reconcile Role grant's lock order with revoke's combined ascending-PK Assignment lock; prove missing-Scope and authority-change races; normalize Revision lock/discovery order including BrandRevision and MeasurementUnit; define per-operation Audit/Outbox semantics; and prove verifier-owned Publication pointer/trigger writes. Capture generated SQL for joined/default FOR UPDATE querysets and run only missing two-connection schedules on the real migrated schema. Do not add broad UPDATE grants or expose generic lock APIs.
 
 No tests or generated SQL capture ran in this documentation-only stage. No code, SQL, roles, grants, ACLs, keys, flags, database or deployment changed. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked. PR #21 remains OPEN / DRAFT pending exact-head CI and review.
+
+
+### Audit / Outbox clarification — 2026-12-07
+
+Source review of `catalog/services/audit.py` confirms `record_catalog_event` is atomic and creates/reuses both `CatalogAuditEvent` and `CatalogOutboxEvent`. Scope create, Role grant/revoke and Publication Group create/publish invoke it. The open question is operation coverage and database ownership: reviewed Revision creation functions do not uniformly emit events, and the paired write path must be reconciled with verifier-owned trigger/privilege boundaries. The typed-contract report records this distinction. No tests ran; no code or security behavior changed.
