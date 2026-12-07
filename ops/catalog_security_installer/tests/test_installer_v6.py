@@ -211,6 +211,7 @@ class V6UpgradeTests(V5Case):
 
     def test_missing_migration_0050_fails_closed(self):
         self.prepare_v5("5")
+        self.sql(f"DELETE FROM public.django_migrations WHERE app = 'catalog' AND name = '{MIGRATION_0050}'")
         self.apply_0050(record_migration=False)
         before = self.snap()
         with self.assertRaises(installer.InstallerError) as cm:
