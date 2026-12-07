@@ -360,3 +360,12 @@ No tests/workflows ran; no application code, SQL, roles, grants, ACLs, keys, fla
 ### Commerce writer-path clarification
 
 A follow-up source check found Django admin registrations for all Commerce models and no dedicated `commerce/services.py`; existing Commerce tests do not prove FK concurrency or CommercialPackage same-variant race safety. Storefront `add_product/product_edit` use the separate legacy `stores.models.Product` table, not `commerce.StoreProduct` or `catalog.Product`. Therefore, the Commerce → Catalog FK path must be investigated through admin/model writes and any verified external callsites; legacy storefront Product views are not evidence for that path. See section 8 of the linked dynamic registry / Commerce FK report.
+
+
+## 2026-12-07 — DQ-10-B authority correction and current handoff
+
+The consolidated decision register explicitly records **DQ-10-B — APPROVED (2026-11-22)**: typed operation/table-specific SECURITY DEFINER lock coordinators and signed write operations, fixed safe search_path, non-login verifier ownership, locks held in the caller's transaction, post-lock revalidation, exact Runtime EXECUTE grants, and verifier-owned trigger-maintained writes. Broad table UPDATE grants must not be used merely to support ORM select_for_update().
+
+This supersedes stale handoff statements that DQ-10 was unresolved or that no canonical DQ-10 record existed. F-01 and DQ-10-B remain distinct identifiers; where older F-01 candidate alternatives conflict, approved DQ-10-B governs. Remaining work is implementation/contract reconciliation, not a request for an owner choice between those alternatives.
+
+**Still blocking:** map every ORM/trigger/FK lock operation to a typed fixed coordinator and signed mutation; prove trigger-maintained writes execute through verifier-owned paths; capture the global cross-app/deferred-FK/unique wait graph; close sequence/routine ACLs; demonstrate positive workflows and denied direct DML under exact non-owner roles. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked. PR #21 stays Draft pending exact-head CI and review. No tests ran in this documentation-only update; no application/security/database behavior changed.
