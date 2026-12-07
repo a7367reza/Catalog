@@ -102,3 +102,5 @@ The roadmap controls sequencing, not product authority. The state file is a snap
 - [F1 Installer v6 implementation and CI repair checkpoint — 2026-12-07](reports/CATALOG_F1_INSTALLER_V6_IMPLEMENTATION_CHECKPOINT_2026-12-07.md) — implementation scope, CI repair history, passing synthetic/real-schema suites, and the remaining Commerce/Django integration blocker.
 
 - [F1 Installer v6 implementation checkpoint](reports/CATALOG_F1_INSTALLER_V6_IMPLEMENTATION_CHECKPOINT_2026-12-07.md) — live status of Installer v6, including Commerce PR #19 merge and integration, exact-SHA acceptance requirements, and remaining release gates.
+
+- [F1 remediation implementation checkpoint — 2026-12-07](reports/CATALOG_F1_REMEDIATION_IMPLEMENTATION_CHECKPOINT_2026-12-07.md) — Commerce reversible index migration, scoped PostgreSQL acceptance evidence, and implementation boundaries.
