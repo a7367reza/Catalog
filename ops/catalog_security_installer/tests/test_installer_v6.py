@@ -93,7 +93,7 @@ class V6StaticTests(unittest.TestCase):
         self.assertNotIn("current_setting('pm.manifest')::jsonb -> 'restore_equivalent_constraints'", sql)
 
     def test_f1_workflow_propagates_failures_from_tee_pipelines(self):
-        workflow = (PKG.parents[2] / ".github" / "workflows" / "f1-provisioning-installer.yml").read_text(encoding="utf-8")
+        workflow = (PKG.parents[1] / ".github" / "workflows" / "f1-provisioning-installer.yml").read_text(encoding="utf-8")
         self.assertRegex(workflow, r"set -o pipefail\\s+python -m unittest .*\\| tee installer-synthetic\\.log")
         self.assertRegex(workflow, r"set -o pipefail\\s+python manage\\.py test .*\\| tee django-tests\\.log")
         self.assertRegex(workflow, r"set -o pipefail\\s+python -m unittest .*test_real_schema_django_adapter .*\\| tee django-adapter-e2e\\.log")
