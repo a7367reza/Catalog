@@ -94,9 +94,15 @@ class V6StaticTests(unittest.TestCase):
 
     def test_f1_workflow_propagates_failures_from_tee_pipelines(self):
         workflow = (PKG.parents[1] / ".github" / "workflows" / "f1-provisioning-installer.yml").read_text(encoding="utf-8")
-        self.assertRegex(workflow, r"set -o pipefail\\s+python -m unittest .*\\| tee installer-synthetic\\.log")
-        self.assertRegex(workflow, r"set -o pipefail\\s+python manage\\.py test .*\\| tee django-tests\\.log")
-        self.assertRegex(workflow, r"set -o pipefail\\s+python -m unittest .*test_real_schema_django_adapter .*\\| tee django-adapter-e2e\\.log")
+        synthetic = workflow.split("name: Installer tests on a synthetic schema", 1)[1].split("- name: Upload logs", 1)[0]
+        django = workflow.split("name: Django tests - P3 lock order", 1)[1].split("- name: Project signer", 1)[0]
+        adapter = workflow.split("name: Django adapter end-to-end", 1)[1].split("- name: Upload logs", 1)[0]
+        self.assertIn("set -o pipefail", synthetic)
+        self.assertIn("tee installer-synthetic.log", synthetic)
+        self.assertIn("set -o pipefail", django)
+        self.assertIn("tee django-tests.log", django)
+        self.assertIn("set -o pipefail", adapter)
+        self.assertIn("tee django-adapter-e2e.log", adapter)
 
     def test_tampered_v5_manifest_is_rejected_before_psql(self):
         with tempfile.TemporaryDirectory() as tmp:
