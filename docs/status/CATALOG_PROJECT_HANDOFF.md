@@ -167,3 +167,17 @@ This closes only durable FK extraction. No test/workflow/DB schedule was run in 
 ## 2026-12-07 — Partial unique index writer/test reconciliation
 
 Added a 45-row source map and report. Five indexes have exact concurrent wait/reject test references; other rows explicitly show functional-only evidence, no direct concurrency test, or writer gaps. No test/workflow was run. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved. Next: resolve ProductCategoryAssignment/Transfer writer and trigger paths and complete repo-wide source scan.
+
+## 2026-12-07 — Product Category Assignment / Transfer writer trace
+
+Current `main` source at base `c3102673f25843a7588b0551c50240c0d6da5ae7` was reviewed through GitHub API. Migration 0038 installs `catalog_product_category_initial_assignment` AFTER INSERT on Product; `catalog_product_category_initial_assignment_fn()` inserts the INITIAL assignment row. The ordinary `catalog/services/revisions.py::create_product()` path creates Product and relies on the SECURITY INVOKER trigger's dependent INSERT. The signed Product-create adapter is separate; its verifier SQL body was not re-audited.
+
+Migrations 0039/0041 install transfer request/decision guards and an AFTER INSERT decision trigger. Two valid distinct side approvals set status APPROVED; rejection sets REJECTED. No trigger in that path applies Product.category. Migration 0050's TRANSFER assignment guard acquires Category endpoints in ascending PK order, then Product, then Transfer, and validates the approved transfer/source; it does not create the assignment, change Product.category, or mark COMMITTED. No complete application submit/decide/reject/stale/apply service was found in the reviewed Catalog service/model/admin/management-command paths.
+
+`catalog/test_category_transfer.py` directly creates transfer aggregates, decisions and a TRANSFER assignment in tests. The lock-order test proves trigger ordering under its test transaction, not a production writer path. `catalog/admin.py` registers only SaleUnit; Catalog management commands are bootstrap/inventory only. Product model save and migration 0036 also prohibit ordinary Category mutation.
+
+Detailed report: [Product Category Assignment / Transfer writer trace](../reports/CATALOG_C8_1_PRODUCT_CATEGORY_ASSIGNMENT_TRANSFER_WRITER_TRACE_2026-12-07.md).
+
+**Tests/workflows:** none. **Database/runtime:** not accessed. **Local Working Tree:** not inspected. No code, SQL, migration, trigger, role/grant, verifier, key or deployment changed. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved.
+
+**Next action:** integrate Product-trigger dependent write into the per-object Runtime capability/implicit-wait matrix and review the signed Product-create verifier SQL contract. Transfer lifecycle/application implementation remains blocked.
