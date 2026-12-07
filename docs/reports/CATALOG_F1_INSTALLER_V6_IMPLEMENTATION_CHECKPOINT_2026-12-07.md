@@ -146,3 +146,10 @@ Installer PR [#21](https://github.com/a7367reza/Catalog/pull/21) remains OPEN / 
 - Push-triggered F1 workflow run [47805710557](https://github.com/a7367reza/Catalog/actions/runs/47805710557) targets this exact SHA. At the latest poll recorded here, run status was **PENDING** and no job results were yet returned. Do not claim any tests passed on this combined SHA until the run completes and logs/artifacts are inspected.
 - `commerce/migrations/0001_initial.py` is byte-identical between `main` and the Installer branch. The immutable v5 manifest on the Installer branch retains blob SHA `6e791977c88cf5a90f6d30850ec95bf2321c8521`.
 - PR #19 is CLOSED / MERGED; PR #21 remains OPEN / DRAFT / NOT MERGED.
+
+
+## Final integrated F1 acceptance result — 2026-12-07
+
+Full F1 workflow [47805569218](https://github.com/a7367reza/Catalog/actions/runs/47805569218) completed **SUCCESS** on tested code SHA `31435d741c205c68a2c12af369c26033e4314220`. All three jobs passed: synthetic Installer suite (`146582525921`), Django/Signer/Runtime adapter E2E (`146582526398`), and Installer against the real Django-migrated schema (`146582526479`). The Django job explicitly passed two-connection P3 lock-order tests, signed Product-create adapter, independent Ed25519 signer comparison, and real-schema Runtime adapter E2E. The real-schema job passed migrations, CLI install/verify/reinstall/verify and Phase 4 drift/fail-closed tests.
+
+The latest branch head after docs is recorded in the PR. Compare from tested SHA `31435d7` to the current branch head showed only workflow-trigger/comment and documentation changes; application source, migrations, Installer SQL, manifests and test source were unchanged. This supports integrated code acceptance at the tested source scope. It does not close C8.1, C8.2, C8.3 or C9, and does not authorize target-environment provisioning/deployment. PR #21 remains Draft; `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`.
