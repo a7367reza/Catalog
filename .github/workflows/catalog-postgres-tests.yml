@@ -104,15 +104,9 @@ jobs:
           from django.conf import settings
           from django.core.checks.registry import registry
 
-          # Only the five explicitly reviewed legacy Commerce index-name checks
-          # may be silenced. Any changed or additional E034 remains a hard failure.
-          expected = {
-              ("commerce.InventoryMovement", "The index name 'commerce_inventory_movement_inventory_time_idx' cannot be longer than 30 characters."),
-              ("commerce.InventoryMovement", "The index name 'commerce_inventory_movement_source_idx' cannot be longer than 30 characters."),
-              ("commerce.StoreOffer", "The index name 'commerce_offer_product_avail_idx' cannot be longer than 30 characters."),
-              ("commerce.StoreProduct", "The index name 'commerce_store_product_active_idx' cannot be longer than 30 characters."),
-              ("commerce.StoreProduct", "The index name 'commerce_store_product_variant_idx' cannot be longer than 30 characters."),
-          }
+          # No Commerce index-name exceptions are permitted after the forward rename migration.
+          # Any models.E034 is a hard failure.
+          expected = set()
           messages = registry.run_checks()
           actual = {
               (message.obj._meta.label, message.msg)

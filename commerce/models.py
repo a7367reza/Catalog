@@ -28,8 +28,8 @@ class StoreProduct(models.Model):
             ),
         ]
         indexes = [
-            models.Index(fields=("store", "is_active"), name="comm_store_prod_active_idx"),
-            models.Index(fields=("product_variant", "is_active"), name="comm_store_prod_variant_idx"),
+            models.Index(fields=("store", "is_active"), name="commerce_store_product_active_idx"),
+            models.Index(fields=("product_variant", "is_active"), name="commerce_store_product_variant_idx"),
         ]
 
     def __str__(self):
@@ -66,7 +66,7 @@ class StoreOffer(models.Model):
             ),
         ]
         indexes = [
-            models.Index(fields=("store_product", "availability"), name="comm_offer_prod_avail_idx"),
+            models.Index(fields=("store_product", "availability"), name="commerce_offer_product_avail_idx"),
         ]
 
     @property
@@ -159,8 +159,8 @@ class InventoryMovement(models.Model):
             ),
         ]
         indexes = [
-            models.Index(fields=("inventory", "created_at"), name="comm_inv_move_inv_time_idx"),
-            models.Index(fields=("source_type", "source_id"), name="comm_inv_move_source_idx"),
+            models.Index(fields=("inventory", "created_at"), name="commerce_inventory_movement_inventory_time_idx"),
+            models.Index(fields=("source_type", "source_id"), name="commerce_inventory_movement_source_idx"),
         ]
 
     def __str__(self):

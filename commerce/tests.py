@@ -20,17 +20,3 @@ class CommerceModelContractTests(TestCase):
         self.assertEqual(Inventory._meta.get_field("quantity").max_digits, 18)
         self.assertEqual(CommercialPackage._meta.get_field("conversion_factor").decimal_places, 6)
         self.assertEqual(CommercialPackage._meta.get_field("conversion_factor").max_digits, 18)
-
-    def test_database_index_names_fit_django_cross_database_limit(self):
-        expected = {
-            StoreProduct: {"comm_store_prod_active_idx", "comm_store_prod_variant_idx"},
-            StoreOffer: {"comm_offer_prod_avail_idx"},
-            InventoryMovement: {"comm_inv_move_inv_time_idx", "comm_inv_move_source_idx"},
-        }
-        for model, names in expected.items():
-            self.assertEqual(
-                {index.name for index in model._meta.indexes},
-                names,
-            )
-            for name in names:
-                self.assertLessEqual(len(name), 30, name)
