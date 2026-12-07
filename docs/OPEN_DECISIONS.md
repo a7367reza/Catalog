@@ -287,3 +287,13 @@ See [C8.1 AUTH / Scope Lock-Graph Reconciliation and SQL Capture](reports/CATALO
 Existing PostgreSQL source tests already cover Scope identity-before-authority, Scope lookup vs authority revoke, same-target Scope creation/idempotency, unique-index waits, multi-permission sorted locks, and the historical Revoke deadlock schedule. Most are not in the current F1 workflow's explicit Django test selection. Two generated-SQL capture tests were added for authority and multi-permission joined querysets; they assert Assignment-only `FOR UPDATE OF` targets, but remain unexecuted and are not yet in CI selection.
 
 Remaining: cross-scope Grant/revoke linearization; Actor/grantee active-state semantics (Grant currently reads grantee `is_active` before locks); add these tests; wire existing Scope/Batch/Attribute and generated-SQL tests into PostgreSQL CI; run exact-head acceptance. No tests or live SQL capture ran in this stage. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked. No runtime/security/database behavior changed.
+## C8.1 Authorization / Scope PostgreSQL CI selection — 2026-12-07
+
+The active F1 PostgreSQL Django job now selects the generated-SQL capture tests and the existing Batch Permission, Scope Assignment, Attribute Scope, and Revoke lock-order suites, alongside the signed Product-create tests. Exact run [47826406190](https://github.com/a7367reza/Catalog/actions/runs/47826406190) is tied to commit `aa895b0b4c8800d2e71a280606e8250cc8cdd46c); at checkpoint authoring it was still running, so acceptance remains PENDING. Details: [CI coverage checkpoint](reports/CATALOG_C8_1_AUTH_SCOPE_POSTGRES_CI_COVERAGE_2026-12-07.md).
+
+Still open:
+- Add a two-connection cross-Scope Grant-versus-authority-Revoke test that asserts both lock-linearization orders and Audit/Outbox/database state.
+- Define whether Grant's pre-lock grantee `is_active` check is an intentional precondition boundary or requires a lifecycle-coordinated revalidation. No User row lock or behavior change is authorized by this test-selection update.
+- Inspect exact-run job conclusions and test logs before recording acceptance.
+
+C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked. No runtime/security/database behavior changed.
