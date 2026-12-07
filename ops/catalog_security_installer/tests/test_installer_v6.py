@@ -170,7 +170,7 @@ class V6UpgradeTests(V5Case):
             UNION ALL
             SELECT 'setting:' || setrole::regrole || ':' || setdatabase::text || ':' || setconfig::text
               FROM pg_db_role_setting WHERE setrole::regrole::text LIKE 'pinmarket%'
-        ) s""", self.db)
+        ) AS s(x)""", self.db)
 
     def data_snapshot(self):
         return h.q("""SELECT md5(
