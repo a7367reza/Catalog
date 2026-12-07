@@ -1202,3 +1202,12 @@ The only currently evidenced fixed Runtime signed domain operation remains Produ
 **Next bounded action:** freeze typed operation contracts (inputs, Actor binding, scope, lock order, post-lock revalidation, mutation, Audit/Outbox atomicity, verifier owner and exact EXECUTE) before implementation. Capture generated SQL for default joined querysets and add only missing deferred-FK/unique schedules. Preserve passing schedules; do not start C8.2 until C8.1 formally closes.
 
 PR #21 remains OPEN / DRAFT / NOT MERGED pending exact-head CI and review. This batch was read-only source analysis plus documentation; no tests ran and no application/security/database behavior changed. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked.
+
+
+## 2026-12-07 — C8.1 typed operation contracts: AUTH, Scope, Revision and Publication
+
+Added [C8.1 Typed Operation Contract Freeze — AUTH, Scope, Revision and Publication](reports/CATALOG_C8_1_TYPED_OPERATION_CONTRACTS_AUTH_REVISION_PUBLICATION_2026-12-07.md). The read-only source review decomposes Scope create, Role grant, Role revoke, the internal authorization barrier, 12 distinct Revision mutations, and Publication Group create/publish into typed operation contracts. It records Actor/scope binding, observed lock sequences, post-lock checks, mutations, Audit calls, and unresolved concurrency/privilege/Outbox proof.
+
+Key gaps surfaced: Role grant's selected-authority-then-target Assignment locking is not yet reconciled with revoke's combined ascending-PK lock; Scope missing-row creation and authority races need two-connection proof; several Revision services have different discovery/lock sequences (including BrandRevision and MeasurementUnit dependencies); revision creation does not uniformly show explicit Audit/Outbox calls; Publication pointer writes and trigger ownership remain unproven. The report proposes distinct semantic operations, not generic caller-selected lock APIs or immediate SQL routine names.
+
+Live GitHub baseline at review: main `5a6ccd019de8115b7799a325c15b81fc1606a818`; PR #21 head `26f73a2ab4814ed6b9212c5cd9390256b252fbd7`, OPEN / DRAFT / NOT MERGED. The PR body was stale (it named an earlier head). Exact-head pull_request runs, status contexts and review records were absent at the inspected head. No generated SQL capture or test execution was performed. This stage changes documentation only; no application code, migrations, Installer SQL, roles, grants, ACLs, keys, feature flags, target DB or deployment changed. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked.
