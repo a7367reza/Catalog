@@ -377,3 +377,12 @@ Follow-up source inspection verified that `record_catalog_event` is `transaction
 - Exact-SHA workflow [47832042085](https://github.com/a7367reza/Catalog/actions/runs/47832042085) was PENDING at last poll. No execution PASS is claimed. Run 47826406190 attempt 2 failed at the remaining CATEGORY fixture enum reference; both Installer jobs passed and 44 selected Django tests passed. Run 47830617995 is on an earlier SHA; run 47831884758 was cancelled after a newer push.
 - No runtime code, migration, Installer SQL/manifest, role/grant/ACL, key, target DB, feature flag or deployment changed. CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0.
 - Grantee is_active semantics remain an open decision pending User lifecycle writer/lock-order review. C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked.
+
+
+## 2026-12-07 — User active-state lifecycle source audit
+
+The User model has only a plain is_active BooleanField and no custom lifecycle method. UserAdmin updates it via the inherited Django admin save path; make_superuser explicitly reactivates it without an explicit row lock. UserManager exposes no active-state mutation API. Catalog bootstrap_catalog_admin locks User only for its own bootstrap check. No reviewed profile/authentication view mutates is_active. Thus no coordinated User lifecycle lock protocol or safe lock order is established.
+
+Grant's grantee is_active check remains pre-lock and is not revalidated. This is an OPEN contract question, not an approved request-start guarantee or a proven race-safe lifecycle. No User lock or runtime change was made.
+
+The two cross-Scope Grant/Revoke schedules are implemented but await PostgreSQL CI. Workflow [47832412144](https://github.com/a7367reza/Catalog/actions/runs/47832412144) targets trigger commit 3775c29f9b233e8d871c54f8b9b8688e1e4491e6 and was PENDING at latest poll. No PASS is claimed. C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked.
