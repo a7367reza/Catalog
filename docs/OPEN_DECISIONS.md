@@ -369,3 +369,19 @@ The source reconciliation in [C8.1 Signed Product Create SQL Audit / Outcome Rec
 **Open owner/product policy:** decide whether Product creation additionally requires a business/domain event for Catalog audit consumers or downstream subscribers. Recommendation: do not duplicate command metadata in a generic second Audit row. Add a typed Product-created domain event only if a concrete business-audit or downstream-consumer requirement exists; if required, append it within the same verifier-owned transaction through a narrowly typed writer path, never as a post-return Django append. Failed-attempt telemetry and Outbox delivery-worker design remain separate requirements.
 
 No event type, SQL writer, grant, worker, or rollout is authorized by this classification. DQ-10-B remains approved. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked; `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`.
+
+
+## C8.1 Runtime effective privilege / PUBLIC ACL verifier closure — OPEN
+
+The current Installer v6 verifier compares direct Runtime ACL entries and PinMarket role memberships, but its effective deny checks are object-specific. The `domain_tables` list covers only eight relations; the post-0050 Catalog/Measurement inventory has 49 tables and 49 identity sequences. The verifier has no sequence denied-kind using `has_sequence_privilege`, and no complete effective Runtime EXECUTE allowlist/deny check for all 93 Catalog/Measurement routines or global public-schema default ACL closure.
+
+The disposable post-0050 capture found Runtime 0/49 table privileges and 0/49 sequence privileges, but 93/93 routines EXECUTE through default PUBLIC behavior. This is not proof of a broad table DML grant; it is an acceptance gap in the Installer's drift-verification coverage.
+
+Required owner-reviewed implementation scope:
+1. Add a complete, versioned manifest inventory for the 49 tables, 49 sequences and 93 routines.
+2. Add read-only effective privilege checks for table privileges, sequence USAGE/SELECT/UPDATE and routine EXECUTE, including PUBLIC and role-membership effects.
+3. Define an explicit routine allowlist only after tracing nested trigger helper requirements. Three scalar helpers are called by invoker-security trigger functions; two orphan functions require reverse-migration compatibility review.
+4. Add disposable drift tests that inject PUBLIC table, sequence, function and default-ACL grants and require verify to fail closed without repairing them.
+5. Re-run real-schema signed Product Create and trigger regressions after any later ACL tightening.
+
+Do not blanket-revoke PUBLIC EXECUTE, add broad grants, alter role membership, or change target ACLs under this open item. No SQL/manifest/test change is authorized by the source report alone. DQ-10-B remains approved. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked.
