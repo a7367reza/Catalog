@@ -3,6 +3,7 @@ name: F1 Provisioning Installer (PostgreSQL 18)
 # Validates the catalog_security Installer (ops/catalog_security_installer).
 # It does NOT enable Product Create, change the Django migrations, or touch any real database:
 # every database here is a disposable service container.
+# Installer v6 branch acceptance: immutable-v5 upgrade, exact compatibility overlay, and rollback gates.
 
 on:
   workflow_dispatch:
