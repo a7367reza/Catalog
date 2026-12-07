@@ -229,3 +229,14 @@ Detailed design: [F1 Installer v6 Pre-upgrade Compatibility Contract](../design/
 Critical runner constraint: roles and objects phases are separate transactions. To avoid partial role changes on a failed upgrade, v6 must keep roles/memberships identical to v5 unless a separately approved runner transaction redesign is introduced. The verifier's restore-equivalent allow-list must be read from the selected verification manifest, not the current package manifest.
 
 No implementation or tests were performed. No database or deployment touched. GitHub API-only; local Working Tree not inspected. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved; feature flag OFF. Next: owner approval of security-sensitive implementation plan; Commerce migration remains separately scoped.
+
+
+## 2026-12-07 — Owner authorization supersedes pending-approval checkpoint
+
+The owner explicitly authorized Installer v6 implementation under the immutable-v5 predecessor contract and the independent reversible Commerce index migration. The earlier request for authorization is closed.
+
+Commerce PR #19 remains Draft and unmerged at head `11b51c09e5f89fd16114f4e84a24a29e309d0634`; no workflow run or commit status was returned for that exact SHA. No test pass is claimed. Installer v6 is authorized but not yet implemented; v5 artifacts remain unchanged.
+
+No local Working Tree or PostgreSQL test cluster was available. No target DB, role, grant, trigger, key, deployment, or feature flag was changed. C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved; flag OFF.
+
+**Next:** obtain PostgreSQL CI evidence for PR #19, then implement v6 on an isolated branch with the complete compatibility and rollback test matrix.

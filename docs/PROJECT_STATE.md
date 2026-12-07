@@ -210,3 +210,12 @@ Owner approved preserving v5 and using a forward v6 direction because the existe
 The independent Commerce fix must be a new reversible migration renaming all five indexes and aligning model state; do not edit `commerce/migrations/0001_initial.py`.
 
 See [F1 Installer v6 versioning design review](reports/CATALOG_F1_INSTALLER_V6_VERSIONING_DESIGN_REVIEW_2026-12-07.md). No code/tests/DB operations were performed in this checkpoint. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved; feature flag remains disabled. Next: close and review the v5 predecessor compatibility contract before implementation.
+
+
+## 2026-12-07 — Owner authorization and execution evidence
+
+The owner explicitly authorized Installer v6 implementation under the immutable-v5 compatibility contract and the independent reversible Commerce index migration. This supersedes the earlier pending-authorization wording. No target database operation, deployment, feature-flag enablement, or scope expansion is authorized.
+
+Commerce PR #19 remains Draft and unmerged at head `11b51c09e5f89fd16114f4e84a24a29e309d0634` (base main `50d4cebb5ca1940c7db912ce6f8dea4bac09de5d`). GitHub returned no commit statuses and no workflow runs for this head. No local tests were run; migration and test acceptance remain pending.
+
+Installer v6 is authorized but implementation has not yet been committed. The immutable v5 manifest and SQL remain unchanged. No target DB or security state was touched. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved; feature flag OFF. Details: [F1 remediation execution checkpoint](reports/CATALOG_F1_REMEDIATION_EXECUTION_CHECKPOINT_2026-12-07.md).

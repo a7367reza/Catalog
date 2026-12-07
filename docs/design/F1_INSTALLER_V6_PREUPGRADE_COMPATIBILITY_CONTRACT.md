@@ -1,6 +1,6 @@
 # F1 Installer v6 — v5 Pre-upgrade Compatibility Contract
 
-**Status:** DESIGN REVIEW COMPLETE — IMPLEMENTATION NOT AUTHORIZED BY THIS DOCUMENT  
+**Status:** DESIGN REVIEW COMPLETE — IMPLEMENTATION AUTHORIZED BY OWNER (2026-12-07); ACCEPTANCE PENDING  
 **Date:** 2026-12-07  
 **Applies to:** `ops/catalog_security_installer`, PostgreSQL >= 16  
 **Predecessor:** immutable Catalog Security Installer v5 package  
@@ -161,4 +161,6 @@ This document closes the design analysis for the v5 predecessor compatibility ga
 - No tests or workflows were run.
 - GitHub API-only; local Working Tree and target environments were not inspected.
 
-**Next authorized review point:** owner approval of the concrete implementation plan and its security-sensitive SQL changes. Only after that approval should v6 code changes begin. The Commerce migration is a separate schema-migration change and should be explicitly scoped/approved independently.
+**Implementation authorization:** the owner explicitly authorized the two isolated remediation work packages in the 2026-12-07 project conversation: (1) Installer v6 under this contract and (2) the separate reversible Commerce index migration. This approval supersedes the earlier statement that owner approval was still pending. It does not authorize installation against Development, Staging, or Production; deployment; feature-flag enablement; or any changes outside the contract.
+
+**Implementation status at 2026-12-07:** Installer v6 code, SQL, and manifest have not yet been changed. The immutable v5 package remains untouched. The Commerce implementation is separately submitted as Draft PR #19; no workflow run/status has been returned for its head commit, so its migration and tests remain unverified. GitHub API-only; no local Working Tree or target database was inspected.

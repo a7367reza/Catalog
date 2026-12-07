@@ -1079,3 +1079,12 @@ The detailed v5→v6 pre-upgrade contract is now documented in [F1 Installer v6 
 Important implementation constraint: Python currently runs the roles and objects phases in separate transactions. To preserve atomicity without redesigning the runner, v6 must introduce no role/membership delta; the v5 roles phase must be a no-op on an existing v5 estate. The verifier must also use the selected manifest (`m`) for its restore-equivalent CHECK allow-list, not the current package manifest.
 
 **Status:** DESIGN REVIEW COMPLETE — implementation not yet authorized. No code, Installer SQL, manifest, migration, DB, role/grant, key, feature flag, or deployment changed; no tests run. GitHub API-only; local Working Tree not inspected. C8.1 remains OPEN / BLOCKING — NO-GO. Next: owner review/approval of security-sensitive v6 implementation plan; Commerce index migration remains a separate approval/change.
+
+
+## 1.15 Owner authorization and execution evidence — 2026-12-07
+
+The owner explicitly authorized Installer v6 implementation under the immutable-v5 contract and the separate reversible Commerce index migration. This supersedes earlier entries that said implementation authorization was pending. No target DB operation, deployment, feature-flag enablement, or scope expansion is authorized.
+
+Commerce is submitted in Draft [PR #19](https://github.com/a7367reza/Catalog/pull/19), head `11b51c09e5f89fd16114f4e84a24a29e309d0634`, based on current main `50d4cebb5ca1940c7db912ce6f8dea4bac09de5d`. GitHub status lookup returned no commit statuses and workflow lookup returned no runs for that SHA. Therefore Commerce migration/test acceptance remains pending; no tests are claimed as passed. `commerce/migrations/0001_initial.py` remains unchanged.
+
+Installer v6 is authorized but not yet implemented; the v5 package and manifest remain unchanged. GitHub API-only; no local Working Tree or PostgreSQL test cluster was available, and no target DB was accessed. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved; signed Product Create flag OFF. See [F1 remediation execution checkpoint](reports/CATALOG_F1_REMEDIATION_EXECUTION_CHECKPOINT_2026-12-07.md).
