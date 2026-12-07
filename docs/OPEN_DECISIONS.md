@@ -311,3 +311,12 @@ These tests are not yet executed. Exact source-SHA workflow [47832042085](https:
 **Still open — grantee active-state contract:** grant_catalog_role currently checks grantee is_active before taking Scope and authority Assignment locks and does not lock/revalidate the User row. Do not add a User row lock or change behavior until the User deactivation/reactivation lifecycle writers, their lock order, and any existing security contract are traced. Decide whether is_active is intentionally a request-start precondition or must be linearized with the grant transaction. DQ-10-B remains binding; no broad Runtime grants or ad hoc lock architecture.
 
 C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked. No runtime authorization behavior changed.
+
+
+## C8.1 — Grant grantee User.is_active linearization contract (OPEN) — 2026-12-07
+
+Source review found User.is_active is a plain BooleanField with no custom account lifecycle service. The standard UserAdmin change form can update it through the inherited ModelAdmin save path; accounts.management.commands.make_superuser can reactivate a user and saves the field without an explicit User row lock. UserManager has no active-state mutation API. The Catalog bootstrap command uses select_for_update() for its separate initial-admin validation, not as a general User lifecycle contract. Reviewed profile/authentication views do not mutate the field.
+
+Grant currently checks grantee.is_active before taking Scope and authority Assignment locks and does not re-read or lock the User row. The repository therefore has no single coordinated lifecycle writer/lock protocol from which to derive a safe cross-domain lock order. Keep this decision OPEN: determine whether is_active is a request-start precondition or must be linearized against concurrent deactivation/reactivation; if linearization is required, first define and test the lifecycle write protocol and lock order. Do not introduce a User row lock or runtime behavior change by inference. DQ-10-B remains binding for protected Catalog/Measurement writes.
+
+The cross-Scope Grant/Revoke tests are implemented but not yet executed. Exact workflow [47832412144](https://github.com/a7367reza/Catalog/actions/runs/47832412144) was PENDING at latest poll. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked.
