@@ -1702,7 +1702,8 @@ class CatalogAuthorizationGeneratedSqlTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         if connection.vendor != "postgresql":
-            raise RuntimeError("These SQL lock-target assertions require PostgreSQL.")
+            from unittest import SkipTest
+            raise SkipTest("These SQL lock-target assertions require PostgreSQL.")
         ensure_test_catalog_permissions()
         cls.actor = User.objects.create_user("09120000951", password="test-only")
         cls.category = Category.objects.create()
