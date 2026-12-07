@@ -89,3 +89,5 @@ The roadmap controls sequencing, not product authority. The state file is a snap
 - [C8.1 45 partial unique index → writer/test evidence map — 2026-12-07](reports/data/CATALOG_C8_1_PARTIAL_UNIQUE_INDEX_WRITER_TEST_MAP_2026-12-07.csv) — per-predicate coverage classification; five direct concurrent wait/reject tests found.
 
 - [C8.1 Product Category Assignment / Transfer writer trace — 2026-12-07](reports/CATALOG_C8_1_PRODUCT_CATEGORY_ASSIGNMENT_TRANSFER_WRITER_TRACE_2026-12-07.md) — Product AFTER INSERT dependent history write, transfer trigger/decision path, and application writer gap.
+
+- [C8.1 Signed Product Create verifier / trigger trace — 2026-12-07](reports/CATALOG_C8_1_SIGNED_PRODUCT_CREATE_VERIFIER_TRIGGER_TRACE_2026-12-07.md) — signed adapter, verifier lock/write sequence, Installer-managed history-writer role and real-schema acceptance references.

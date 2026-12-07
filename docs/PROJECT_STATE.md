@@ -172,3 +172,13 @@ Transfer database guards validate request/decision writes and move the aggregate
 See [Product Category Assignment / Transfer writer trace](reports/CATALOG_C8_1_PRODUCT_CATEGORY_ASSIGNMENT_TRANSFER_WRITER_TRACE_2026-12-07.md). The initial-assignment index remains functional-only for concurrency; transfer assignment/open-transfer indexes remain writer gaps. No tests/workflows/DB operations ran; no application/security/schema change. GitHub API-only review; local Working Tree not inspected.
 
 **Current gate:** C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved. **Next action:** add the Product-trigger dependent write to the per-object Runtime capability/wait matrix and review the signed Product-create verifier SQL contract. Transfer implementation remains out of scope.
+
+## 2026-12-07 — Signed Product-create verifier / trigger boundary
+
+Current `main` source at base `d6c770491f1d392146767b58f3458835ddf9f6a0` confirms that the Django signed adapter does not lock rows; it obtains a read-only authority hint, signs a fixed PRODUCT_CREATE envelope and calls only `catalog_security.consume_signed_command` inside the outer transaction. The verifier function is SECURITY DEFINER owned by `pinmarket_verifier`, and owns advisory/key/Category → Actor → RoleAssignment locking, authorization re-check, Product insert and ledger/outcome writes.
+
+Migration 0038 creates the initial-history trigger as INVOKER, but the installed F1 Installer state manages that exact function as SECURITY DEFINER owned by separate NOLOGIN `pinmarket_initial_history_writer`, with pinned `pg_catalog, public, pg_temp` search_path, owner-only EXECUTE, body hash and narrow Product SELECT / assignment INSERT / sequence USAGE privileges. Runtime receives only EXECUTE on the consume API for this path; it does not receive direct Product or history INSERT. The previous §8.1 matrix text claiming the adapter acquired locks and that the trigger should be verifier-owned was corrected.
+
+Detailed source evidence and test references: [Signed Product Create verifier / trigger trace](reports/CATALOG_C8_1_SIGNED_PRODUCT_CREATE_VERIFIER_TRIGGER_TRACE_2026-12-07.md). Real-schema SQL and Django adapter tests exist in source and the manual F1 workflow includes them, but no current PASS was run or retrieved in this pass. Target DB Installer state and feature-flag state were not inspected; feature flag remains disabled by default. No implementation or security object changed.
+
+**Current gate:** C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved. **Next:** obtain and review a current-repository real-schema signed-command + Django adapter run, then continue the remaining per-object Runtime capability/global wait graph.

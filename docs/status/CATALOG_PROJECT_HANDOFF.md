@@ -181,3 +181,15 @@ Detailed report: [Product Category Assignment / Transfer writer trace](../report
 **Tests/workflows:** none. **Database/runtime:** not accessed. **Local Working Tree:** not inspected. No code, SQL, migration, trigger, role/grant, verifier, key or deployment changed. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved.
 
 **Next action:** integrate Product-trigger dependent write into the per-object Runtime capability/implicit-wait matrix and review the signed Product-create verifier SQL contract. Transfer lifecycle/application implementation remains blocked.
+
+## 2026-12-07 — Signed Product-create verifier / trigger boundary reconciliation
+
+Current `main` base `d6c770491f1d392146767b58f3458835ddf9f6a0` was reviewed through GitHub API. The signed Django adapter takes no locks; it builds a fixed PRODUCT_CREATE envelope, asks the isolated signer, and calls only `catalog_security.consume_signed_command` inside the caller's transaction. The SECURITY DEFINER consume function is owned by `pinmarket_verifier`; its SQL performs advisory command/nonce locks, key re-verification, Category → Actor → RoleAssignment authority locks, then ledger/nonce, Product, trigger-created INITIAL history and outcome writes atomically.
+
+The migration 0038 trigger is raw SECURITY INVOKER, but the installed F1 Installer state manages it as SECURITY DEFINER owned by separate NOLOGIN `pinmarket_initial_history_writer`, with fixed `pg_catalog, public, pg_temp` search_path, owner-only EXECUTE ACL, pinned body hash, and only public schema USAGE, history sequence USAGE, Product SELECT and assignment INSERT. Runtime is not granted Product or history INSERT; it receives only the consume API EXECUTE for this path. The INITIAL guard remains INVOKER; TRANSFER remains table-owner-only.
+
+The Runtime Write Matrix §8.1 was corrected. Detailed source SHAs, function roles, tests and evidence boundaries: [Signed Product Create verifier / trigger trace](../reports/CATALOG_C8_1_SIGNED_PRODUCT_CREATE_VERIFIER_TRIGGER_TRACE_2026-12-07.md).
+
+Test source exists for the real-schema signed SQL path and real Django adapter, and the manual F1 workflow includes both. **No tests/workflows were run or current PASS retrieved in this pass.** Target database state was not accessed; local Working Tree not inspected; no code, migration, SQL, Installer manifest, roles/grants, trigger, keys, feature flag or deployment changed.
+
+**Current gate:** C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved. **Next:** obtain current-repository real-schema signed-command and Django adapter acceptance evidence, then continue global per-object Runtime capability/wait analysis. Do not enable the flag or start Category Transfer implementation.
