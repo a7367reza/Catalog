@@ -346,3 +346,12 @@ Added [C8.1 Lock-Target Expansion Checkpoint](../reports/CATALOG_C8_1_LOCK_TARGE
 **Newly concrete:** Category Transfer trigger paths lock Category, Product, Transfer, authority Assignment and Actor rows; GTIN and typed AttributeValue triggers lock additional identity/revision/value rows; Measurement revision triggers update MeasurementUnit counters/pointers. Invoker trigger functions require the effective transaction principal to satisfy their lock/write privileges. Cross-app media relations are not in the 49-table Catalog/Measurement inventory.
 
 **Still blocking:** complete generated-SQL capture for default FOR UPDATE querysets; exact closed-set expansion of all dynamic publication/relationship/owner model registries; Commerce inbound writer and transaction paths; caller-specific relation/column privileges; negative direct-DML proof for any lock-only UPDATE proposal; canonical DQ-10 record reconciliation with F-01. No tests/workflows ran; no code/security behavior changed. C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked; PR #21 OPEN / DRAFT / NOT MERGED; no merge or deployment authorization.
+
+
+## 2026-12-07 — Dynamic registries and Commerce FK handoff
+
+Added [C8.1 Dynamic Registry and Commerce FK Expansion](../reports/CATALOG_C8_1_DYNAMIC_REGISTRY_COMMERCE_FK_EXPANSION_2026-12-07.md). Publication's nine revision target classes, Relationship's three endpoint levels, and Authorization's explicit scope-target allowlist are source-level closed. Commerce inbound FKs are now recorded: StoreProduct → Catalog ProductVariant and CommercialPackage → Catalog VariantPackage (both PROTECT). These are FK/key-share dependency edges, not direct ORM row-lock callsites. CommercialPackage same-variant validation relies on `full_clean()`; race safety is not proven. Inventory remains deferred.
+
+PR #21 is not merged yet. Current Draft head has no CI check runs/status contexts and no review records; the integrated pass is tied to the earlier tested code SHA. Since the owner delegated merge timing, proceed to merge only after exact-head relevant CI and review evidence. No new user approval is needed at that point.
+
+No tests/workflows ran; no application code, SQL, roles, grants, ACLs, keys, flags, database or deployment changed. C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked.
