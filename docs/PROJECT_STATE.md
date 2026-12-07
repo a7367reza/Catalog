@@ -353,3 +353,10 @@ Follow-up source inspection verified that `record_catalog_event` is `transaction
 - Added test-only `CatalogAuthorizationGeneratedSqlTests` for actual joined-query SQL capture and Assignment-only `FOR UPDATE OF` assertions. Tests are not executed and not yet wired into current CI selection.
 - Grantee `is_active` is checked before lock acquisition in Grant and is not explicitly locked; Actor/grantee active-state linearization needs a decision/test.
 - No tests or live SQL capture ran. No application behavior, migration, Installer SQL, role, grant, ACL, key, feature flag, target DB or deployment changed. `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`. C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked.
+## 2026-12-07 — Authorization / Scope PostgreSQL CI coverage
+
+- Expanded `.github/workflows/f1-provisioning-installer.yml` Django test selection to run generated-SQL lock-target assertions plus Batch Permission, Scope Assignment, Attribute Scope, and Revoke lock-order suites.
+- Exact run [47826406190](https://github.com/a7367reza/Catalog/actions/runs/47826406190) targets commit `aa895b0b4c8800d2e71a280606e8250cc8cdd46c`; status was still in progress at report time. Do not treat this as a test PASS until all jobs and the Django log are inspected.
+- Added [C8.1 Authorization / Scope PostgreSQL CI coverage checkpoint](reports/CATALOG_C8_1_AUTH_SCOPE_POSTGRES_CI_COVERAGE_2026-12-07.md).
+- Next: test Grant-vs-cross-Scope-authority-Revoke in both linearization orders; define grantee active-state semantics without assuming a User row-lock contract.
+- No runtime source, migrations, Installer SQL, role/grant/ACL, key, target DB, feature flag or deployment changed. `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`. C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked.
