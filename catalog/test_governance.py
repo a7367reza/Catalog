@@ -1693,3 +1693,69 @@ class RevokeCatalogRoleLockOrderTests(TransactionTestCase):
             revoke_catalog_role(actor=outsider, assignment=self.target)
         self.target.refresh_from_db()
         self.assertTrue(self.target.is_active)
+
+
+
+class CatalogAuthorizationGeneratedSqlTests(TestCase):
+    """Capture PostgreSQL SQL for joined authorization row-lock querysets."""
+
+    @classmethod
+    def setUpTestData(cls):
+        if connection.vendor != "postgresql":
+            raise RuntimeError("These SQL lock-target assertions require PostgreSQL.")
+        ensure_test_catalog_permissions()
+        cls.actor = User.objects.create_user("09120000951", password="test-only")
+        cls.category = Category.objects.create()
+        with catalog_scope_write():
+            cls.global_scope = CatalogScope.objects.create(
+                scope_type=CatalogScopeType.GLOBAL
+            )
+            cls.category_scope = CatalogScope.objects.create(
+                scope_type=CatalogScopeType.CATEGORY,
+                category=cls.category,
+            )
+        with catalog_assignment_write():
+            CatalogRoleAssignment.objects.create(
+                user=cls.actor,
+                role=CatalogRole.ADMIN,
+                scope=cls.global_scope,
+            )
+
+    def _assert_assignment_only_lock(self, captured):
+        statements = [
+            item["sql"]
+            for item in captured.captured_queries
+            if "FOR UPDATE" in item["sql"].upper()
+        ]
+        self.assertEqual(len(statements), 1, statements)
+        sql = statements[0]
+        self.assertIn('"catalog_catalogroleassignment"', sql)
+        self.assertIn('"catalog_catalogscope"', sql)
+        self.assertIn("FOR UPDATE OF", sql.upper())
+        lock_clause = sql.upper().split("FOR UPDATE OF", 1)[1]
+        self.assertIn("CATALOG_CATALOGROLEASSIGNMENT", lock_clause)
+        self.assertNotIn("CATALOG_CATALOGSCOPE", lock_clause)
+        return sql
+
+    def test_scope_authority_join_locks_only_assignment_row(self):
+        from django.test.utils import CaptureQueriesContext
+        from catalog.services.authorization import _catalog_scope_authority
+
+        with transaction.atomic():
+            with CaptureQueriesContext(connection) as captured:
+                authority = _catalog_scope_authority(
+                    self.actor, self.category_scope, lock=True
+                )
+        self.assertIsNotNone(authority)
+        self._assert_assignment_only_lock(captured)
+
+    def test_multi_permission_join_locks_only_assignment_rows(self):
+        from django.test.utils import CaptureQueriesContext
+
+        with transaction.atomic():
+            with CaptureQueriesContext(connection) as captured:
+                require_catalog_permissions(
+                    self.actor,
+                    [("catalog.edit_draft", self.category)],
+                )
+        self._assert_assignment_only_lock(captured)
