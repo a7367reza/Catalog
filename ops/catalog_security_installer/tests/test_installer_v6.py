@@ -323,3 +323,8 @@ class FreshV6InstallTests(DbCase):
         self.assertEqual(h.q("SELECT string_agg(installer_version::text, ',' ORDER BY id) FROM catalog_security.installer_state", self.db), "6")
         self.assertEqual(h.q("SELECT manifest_sha256 FROM catalog_security.installer_state WHERE installer_version = 6", self.db),
                          installer.load_package(V6_MANIFEST)[1])
+        before = h.q("SELECT count(*) || ':' || min(manifest_sha256) || ':' || max(manifest_sha256) FROM catalog_security.installer_state", self.db)
+        installer.install("all", dsn=self.dsn, psql=h.PSQL, manifest_path=V6_MANIFEST)
+        installer.verify(dsn=self.dsn, psql=h.PSQL, manifest_path=V6_MANIFEST)
+        after = h.q("SELECT count(*) || ':' || min(manifest_sha256) || ':' || max(manifest_sha256) FROM catalog_security.installer_state", self.db)
+        self.assertEqual(after, before, "fresh v6 same-version rerun must be verify-only")
