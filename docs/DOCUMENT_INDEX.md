@@ -112,3 +112,5 @@ The roadmap controls sequencing, not product authority. The state file is a snap
 - [C8.1 ORM SELECT FOR UPDATE callsite map — 2026-12-07](reports/data/CATALOG_C8_1_ORM_SELECT_FOR_UPDATE_CALLSITE_MAP_2026-12-07.csv) — machine-readable source path, line, function, queryset expression, model family and lock mode for all 73 callsites.
 
 - [C8.1 Lock-Target Expansion Checkpoint — 2026-12-07](reports/CATALOG_C8_1_LOCK_TARGET_EXPANSION_CHECKPOINT_2026-12-07.md) — concrete ORM dynamic families, cross-app media locks, Catalog/Measurement trigger locks and Installer verifier lock routines; remaining caller-specific and SQL-capture gaps.
+
+- [C8.1 Dynamic Registry and Commerce FK Expansion — 2026-12-07](reports/CATALOG_C8_1_DYNAMIC_REGISTRY_COMMERCE_FK_EXPANSION_2026-12-07.md) — exact Publication/Relationship/Authorization dynamic registries and Commerce-to-Catalog FK wait dependencies; PR #21 merge gate.
