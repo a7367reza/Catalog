@@ -88,7 +88,7 @@ class RuntimeProvisioningTests(SignedCase):
     def test_adds_only_the_documented_select_and_is_idempotent(self):
         before = self.privs()
         proc = self.apply()
-        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(proc.returncode, 0, f"stdout={proc.stdout}\\nstderr={proc.stderr}")
         first = self.privs()
         proc = self.apply()
         self.assertEqual(proc.returncode, 0, proc.stderr)
