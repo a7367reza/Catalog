@@ -1286,3 +1286,16 @@ This validates the two cross-Scope Grant/Revoke schedules but does not close C8.
 - Existing Django Audit/Outbox tests were inspected but not run. No SQL, migration, application code, role/grant/ACL, key, feature flag, target DB or deployment changed.
 - Current status: C8.1 **OPEN / BLOCKING — NO-GO**; C8.2 blocked; DQ-10-B remains approved; `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`.
 - Next authorized action: complete per-operation event coverage across Revision, Review, Media, Measurement, Attribute Value, Relationship and Variant Package mutations; separately seek an owner decision only if an Outbox delivery worker is to be introduced.
+
+ 
+## 2026-12-07 — Domain mutation Audit / Outbox coverage matrix
+
+- Added [C8.1 Domain Mutation Audit / Outbox Coverage Matrix](reports/CATALOG_C8_1_DOMAIN_MUTATION_AUDIT_OUTBOX_COVERAGE_2026-12-07.md).
+- Mapped current service mutation callsites against the closed `EVENT_SPECS` registry for Revision, Review, Media, Attribute Value, Relationship, Variant Package, Publication, Lifecycle and Category Transfer.
+- Confirmed current helper callsites for Review transitions, lifecycle submission/application, publication group/revision publication, and Media Usage add/remove.
+- Confirmed Category Transfer has five registry entries but no corresponding submit/decide/apply service; Attribute Value, Relationship, Variant Package and most draft construction mutations have no Audit/Outbox callsite or event spec in reviewed service code.
+- Media asset ingestion and rights review have no explicit Audit/Outbox callsite. Signed Product Create adapter calls only the fixed SQL consume API; its SQL ledger/audit-equivalent behavior was not classified in this pass.
+- No approved policy was found in the decision register defining whether all draft construction/value mutations must be audited. These are policy questions, not permission to generate events mechanically.
+- No tests/workflows run; no code, registry, SQL, migration, grants, roles, keys, flags, database or deployment changed.
+- C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10-B remains approved; signed Product Create flag remains OFF.
+- Next: locate/obtain explicit audit-boundary policy; inspect Product Create SQL audit-equivalent ledger; then finalize event contracts only for operations confirmed in scope.
