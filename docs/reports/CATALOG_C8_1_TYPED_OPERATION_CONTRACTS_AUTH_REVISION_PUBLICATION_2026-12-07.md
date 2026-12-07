@@ -46,7 +46,7 @@ Coverage IDs below are descriptive labels, not proposed PostgreSQL function name
 - **Actor:** authenticated active actor; authority is `catalog.permission_manage` in the target scope's applicable hierarchy.
 - **Current lock sequence:** target identity first; for Product-family targets, Category → Product → Model/Variant/Package identity chain with stale-parent/category revalidation; then existing Scope row if present; then authority Assignment lookup/lock. A missing Scope is serialized by the unique scope constraint and `get_or_create`.
 - **Mutation:** create the exact typed Scope only if absent; return existing Scope idempotently otherwise.
-- **Audit:** `CATALOG_SCOPE_CREATED` is recorded only on creation, inside the Django atomic block.
+- **Audit/Outbox:** `CATALOG_SCOPE_CREATED` calls `record_catalog_event`; the helper validates the event and atomically creates/reuses both immutable `CatalogAuditEvent` and idempotent `CatalogOutboxEvent` rows inside the caller's transaction. This occurs only on creation.
 - **Open contract issues:** the authority helper uses an ordered `first()` lock rather than a demonstrated lock of the complete candidate set. The missing-row path authorizes before the unique insert; its race behavior against authority changes and concurrent scope creation needs a two-connection proof. The target/Scope/Assignment lock prefix must be reconciled with every grant/revoke/transfer path.
 
 ### AUTH-ROLE-GRANT — grant a role to another active user
@@ -57,7 +57,7 @@ Coverage IDs below are descriptive labels, not proposed PostgreSQL function name
 - **Actor:** active grantor; self-grant is denied. The requested role's permission set must be a subset of the grantor's effective authority role.
 - **Current lock sequence:** Scope row → selected authority Assignment → existing active target Assignment lookup. The grantee active flag and role-permission sets are read but not explicitly row-locked in this function.
 - **Mutation:** insert the exact assignment if no active matching assignment exists; otherwise return the existing active assignment.
-- **Audit:** `CATALOG_ROLE_GRANTED` is recorded in the same atomic service transaction on creation.
+- **Audit/Outbox:** `CATALOG_ROLE_GRANTED` calls `record_catalog_event`, which atomically creates/reuses the Audit and Outbox rows with the assignment in the same transaction.
 - **Open contract issues:** unlike revoke, grant does not currently lock the union of authority candidates and target Assignment IDs in one ascending-PK statement. Its selected-authority-then-target sequence may conflict with revoke's combined ordered Assignment lock. Grantee active-state changes and mutable role-permission registry changes need an explicit serialization or immutability contract. Prove idempotent races and uniqueness behavior.
 
 ### AUTH-ROLE-REVOKE — revoke a specific assignment
@@ -68,7 +68,7 @@ Coverage IDs below are descriptive labels, not proposed PostgreSQL function name
 - **Actor:** active actor with current `catalog.permission_manage` authority over the Scope.
 - **Current lock sequence:** discover Scope ID; lock Scope; discover authority candidates; lock the union of candidate and target Assignment IDs in one ascending-PK statement; re-select authority; then re-read target Assignment. Retry is bounded to five candidate-set stabilization attempts.
 - **Mutation:** inactive assignment returns false; active assignment is revoked. The last active GLOBAL ADMIN assignment cannot be revoked.
-- **Audit:** `CATALOG_ROLE_REVOKED` includes before/after state and authority evidence in the same atomic block.
+- **Audit/Outbox:** `CATALOG_ROLE_REVOKED` includes before/after state and authority evidence; `record_catalog_event` atomically pairs the Audit and Outbox rows with the revoke.
 - **Open contract issues:** establish that the candidate set cannot change after the final re-selection while the Scope lock is held, including assignments on other applicable scopes. Confirm Actor and target-user active-state semantics and trigger write ownership. Preserve the last-admin invariant in the database, not only in the service.
 
 ### AUTH-CHECK — internal authorization barrier, not a public mutation
@@ -107,7 +107,7 @@ The current `revisions.py` exposes distinct domain mutations. They must not be c
 - **Lock-order variance:** ProductRevision locks optional BrandRevision before Product; ProductModelRevision and ProductVariantRevision use lifecycle locks, authorization, and later owner locks; VariantRevision additionally locks MeasurementUnit. These paths need one cross-operation lock graph, not an assumed uniform Product → Model → Variant sequence.
 - **Revision numbering:** `Max(revision_number)+1` is safe only if the owning identity lock is the serialization boundary for every writer, including direct SQL and alternate services.
 - **Immutable pins:** exact Category/Brand/Product/Model/Variant/Measurement revisions must be checked for owner identity and state after relevant locks.
-- **Audit/Outbox:** these creation functions do not all show an explicit `record_catalog_event` call in the reviewed function body. Do not infer that every revision creation already emits an atomic Audit/Outbox event; define the required event contract per operation.
+- **Audit/Outbox gap:** the reviewed revision-creation functions do not show explicit `record_catalog_event` calls. The helper itself is verified to atomically create/reuse both `CatalogAuditEvent` and `CatalogOutboxEvent`; decide which revision-create operations require events and add/verify those calls before acceptance. Do not infer uniform event coverage from the helper's existence.
 - **Trigger effects:** Category hierarchy, MeasurementUnit, CategoryAttribute and typed-choice writes may activate trigger-side locks or writes. These must be included in the verifier-owned mutation design.
 - **Input shape:** preserve fixed per-operation field lists and enum constraints. Arrays such as allowed choice revision IDs require bounded cardinality, duplicate rejection, deterministic sorting and exact membership validation.
 
@@ -120,7 +120,7 @@ The current `revisions.py` exposes distinct domain mutations. They must not be c
 - **Input:** Actor plus a non-empty, duplicate-collapsed set of review-request IDs. Future signed contract must define maximum cardinality and canonical order.
 - **Current lock sequence:** lock ReviewRequest rows by PK; validate PUBLISH/APPROVED and DRAFT target revisions; reject already-member requests; lock Category child/parent identities by PK; run dependency validation (typed endpoint revision and identity/owner locks); lock/resolve all `catalog.publish` Assignment candidates; insert Group and ordered Members.
 - **Mutation and Audit:** Group, Members and `PUBLICATION_GROUP_CREATED` event are written in the same atomic service transaction.
-- **Open issues:** the dependency validator's exact lock set and generated SQL need capture; uniqueness races on group membership must be proved at database level; Audit/Outbox pairing is not established by the service call alone.
+- **Open issues:** the dependency validator's exact lock set and generated SQL need capture; uniqueness races on group membership must be proved at database level; verify the paired Audit/Outbox writes roll back with the group if any step fails and are compatible with the verifier-owned database write boundary.
 
 ### PUB-GROUP-PUBLISH — publish every member atomically
 
@@ -129,8 +129,8 @@ The current `revisions.py` exposes distinct domain mutations. They must not be c
 - **Input:** Actor plus one Group ID. Membership is read from the locked group, not supplied by caller.
 - **Current lock sequence:** Group → Members by PK → ReviewRequests by PK → all member Revision rows in closed model-priority/PK order → affected Category identities by PK → dependency endpoint revisions and Product/Model/Variant plus non-product owner identities → publish-permission Assignments. Then validate dependency order and revision state.
 - **Mutation:** set transaction-local publication group context; mark exact revisions PUBLISHED; update each owner's current-published pointer; mark matching ReviewRequests PUBLISHED; finally mark Group PUBLISHED.
-- **Audit:** one revision-published event per member plus publication-group-published event are recorded in the same atomic block.
-- **Open issues:** owner pointer writes and trigger guards must be verifier-owned; exact trigger lock targets and deferred FK/unique waits need proof. The publication context GUC is transaction-local but is not by itself an authorization boundary. Verify the full transaction rolls back if any member, pointer, event or trigger fails.
+- **Audit/Outbox:** one revision-published event per member plus publication-group-published event call `record_catalog_event`, which pairs each Audit row with its Outbox row within the same outer transaction.
+- **Open issues:** owner pointer writes and trigger guards must be verifier-owned; exact trigger lock targets and deferred FK/unique waits need proof. The publication context GUC is transaction-local but is not by itself an authorization boundary. Verify paired Audit/Outbox rows and the full transaction roll back if any member, pointer, event or trigger fails.
 
 These are separate fixed operations. Group creation and publication have different lock graphs, allowed state transitions, mutation surfaces and audit semantics; they must not share a generic “publish arbitrary revisions” entrypoint.
 
