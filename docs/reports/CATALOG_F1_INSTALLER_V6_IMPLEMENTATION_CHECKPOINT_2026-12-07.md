@@ -100,3 +100,10 @@ The Django log confirms the five names already enumerated in the Commerce remedi
 PR #19 remains Draft/open and unmerged at head `f41beee81f7666b53964dde7dc64a18e481c179a`. Its scoped checks passed, including reversible PostgreSQL index rename verification, Django checks, migration-state check, and Commerce model tests (2/2). This evidence does not authorize merging it or substitute for the integrated F1 run.
 
 **Acceptance conclusion:** Installer v6 has passed its synthetic and real migrated-schema suites, but overall F1 acceptance is **BLOCKED / NOT ACCEPTED**. No production or target database action occurred; `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`; C8.1 remains OPEN / BLOCKING — NO-GO.
+
+
+## Commerce prerequisite review status update
+
+Following verification of the exact PR file list and both completed PostgreSQL workflow runs, Commerce PR #19 was marked **Ready for review** (not merged). Its changed-file set contains the reversible migration `commerce/migrations/0004_rename_overlength_indexes.py`, model metadata, focused tests, CI workflow/trigger and documentation; `commerce/migrations/0001_initial.py` is not changed. Runs 47786600086 and 47786977943 each completed successfully (`django-postgres-tests` job conclusion `success`). The second run explicitly verified reverse to Commerce 0003 and forward to 0004 with all five old/new index names.
+
+PR #19 remains open, ready for owner review, and unmerged. This status change is not an approval or merge. PR #21 remains Draft. Do not integrate #19 into the F1 branch until it is merged through normal review; then rerun the full F1 workflow on the combined exact SHA. Overall F1 acceptance remains BLOCKED / NOT ACCEPTED.
