@@ -14,7 +14,7 @@ from unittest import mock
 from pathlib import Path
 
 from ops.catalog_security_installer import build_manifest, installer
-from ops.catalog_security_installer.migration_bodies import body_sha256
+from ops.catalog_security_installer.migration_bodies import body_sha256, last_definition_before
 from ops.catalog_security_installer.tests import harness as h
 
 PKG = Path(installer.__file__).resolve().parent
@@ -97,6 +97,15 @@ class DbCase(unittest.TestCase):
         self.db = h.fresh_db()
         self.addCleanup(h.drop_db, self.db)
         self.dsn = h.as_dsn(self.db)
+        if getattr(self, "PRE_0050_SCHEMA", False):
+            found = last_definition_before("catalog_product_category_assignment_insert_guard_fn", "0050_")
+            if found is None:
+                raise AssertionError("pre-0050 trigger definition not found")
+            _, head, body = found
+            sql = ("CREATE OR REPLACE FUNCTION public.catalog_product_category_assignment_insert_guard_fn()"
+                   + head + "$pre0050$" + body + "$pre0050$;")
+            h.sh(sql, self.db)
+            h.sh("DELETE FROM public.django_migrations WHERE app = 'catalog' AND name = '0050_product_category_assignment_lock_order'", self.db)
 
     def install(self, **kw):
         return installer.install("objects", dsn=self.dsn, psql=h.PSQL, **kw)
