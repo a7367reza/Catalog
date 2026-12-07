@@ -1056,3 +1056,12 @@ Re-read official `main` at `2cb1810e69cd12f45db3b1b0c7f876e6e2c404c7` and confir
 No tests/workflows or DB operations ran; no application/security/schema/role/grant/key/flag/deployment changes; GitHub API-only; local Working Tree not inspected. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved.
 
 **Next action:** owner manually dispatches the workflow on `main`, verifies the tested SHA against current `main`, and preserves/inspects the real-schema and Django adapter logs. After that evidence is reviewed, continue the per-object Runtime capability/global wait graph. Do not enable the feature flag or start Category Transfer.
+
+
+## 2026-12-07 — F1 signed Product-create acceptance run failure analysis
+
+Owner-dispatched run [47775733191](https://github.com/a7367reza/Catalog/actions/runs/47775733191) ran on exact current-main SHA `1178f1268056ecb0d3a86c235e7fc185f3711c91` and failed in all three jobs. Synthetic Installer static tests: 8 run, 6 pass, 2 fail because the v5 manifest's pinned hash for `catalog_product_category_assignment_insert_guard_fn` (58145...) is stale against migration 0050's current source hash (d0ca...). The real migrated-schema Installer job applied Django migrations through Catalog 0050, then failed final Installer verification on the same mismatch; signed-command suite skipped. Django job failed at `manage.py check` with five Commerce `models.E034` errors for Index names longer than 30 chars; targeted signed Product-create tests did not run and real-schema adapter E2E skipped. No artifacts were uploaded.
+
+See [C8.1 F1 acceptance failure analysis](reports/CATALOG_C8_1_F1_ACCEPTANCE_FAILURE_ANALYSIS_2026-12-07.md). Remediation requires (A) an explicit Installer manifest versioning decision before updating a manifest checksum already persisted in installer_state; preserve v5 if it may have been installed and consider a forward v6 path, and (B) a forward Commerce migration renaming the five indexes without editing 0001. Neither code nor security contract was changed in this documentation pass. After reviewed remediation, rerun the workflow on current main and require signed SQL + Django Runtime adapter E2E to complete.
+
+C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved. Feature flag remains disabled; no target DB state is established. GitHub API-only; local Working Tree not inspected.

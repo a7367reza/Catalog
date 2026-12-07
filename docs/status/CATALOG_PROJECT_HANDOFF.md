@@ -202,3 +202,12 @@ Verified live official `main` at `2cb1810e69cd12f45db3b1b0c7f876e6e2c404c7`. The
 **Required next action:** owner manually dispatches [the workflow](https://github.com/a7367reza/Catalog/actions/workflows/f1-provisioning-installer.yml) on `main`; confirm exact tested SHA against current main; inspect all relevant jobs and preserve logs/artifacts. Then continue the C8.1 per-object Runtime capability/global wait graph. Do not enable the feature flag or start Category Transfer.
 
 No DB access, local Working Tree inspection, code/SQL/migration/Installer/role/grant/trigger/key/flag/deployment changes. C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved.
+
+
+## 2026-12-07 — F1 acceptance run failed; remediation gates identified
+
+Owner dispatched [F1 run 47775733191](https://github.com/a7367reza/Catalog/actions/runs/47775733191) on exact main SHA `1178f1268056ecb0d3a86c235e7fc185f3711c91`. All three jobs failed: (1) synthetic Installer static suite 6/8 passed, with manifest stale for migration-0050's `catalog_product_category_assignment_insert_guard_fn` body (manifest 58145..., source d0ca...); (2) Django `manage.py check` rejected five Commerce Index names over Django's 30-character limit, so signed tests did not run and real-schema adapter E2E was skipped; (3) real migrated-schema migrations completed through Catalog 0050 but Installer Verify failed on the same hash mismatch, so real signed-command suite skipped. No run artifacts were uploaded.
+
+Next: establish whether any v5 Installer estate exists before altering its manifest checksum. If v5 may exist, preserve its package and design a pinned forward upgrade (likely v6); do not silently replace v5 in place. Add a new Commerce migration to rename the five indexes; never edit 0001. Then rerun and inspect complete signed SQL + Django Runtime adapter E2E evidence. Detailed report: [F1 acceptance failure analysis](../reports/CATALOG_C8_1_F1_ACCEPTANCE_FAILURE_ANALYSIS_2026-12-07.md).
+
+No implementation/DB/security changes or tests in this review pass; C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved. Feature flag remains disabled.
