@@ -11,8 +11,6 @@ on:
     branches:
       - f1/installer-v6-implementation
     paths:
-      - "ops/catalog_security_installer/**"
-      - "catalog/migrations/**"
       - ".github/workflows/f1-provisioning-installer.yml"
 
 permissions:
