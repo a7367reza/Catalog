@@ -14,12 +14,15 @@ from pathlib import Path
 
 from ops.catalog_security_installer import build_manifest, installer
 from ops.catalog_security_installer.tests import harness as h
+from ops.catalog_security_installer.migration_bodies import last_definition_before
 from ops.catalog_security_installer.tests.test_installer import DbCase, PKG, needs_db
 from ops.catalog_security_installer.tests.test_key_registry import OPERATOR, run
 from ops.catalog_security_installer.tests.test_signed_command import KEY_ADMIN, SEED, hx, make_signer
 from ops.catalog_security_installer.tests.test_stage6_drills import PG_DUMP, PG_RESTORE
 
 V4 = PKG / "tests" / "fixtures" / "installer_v4" / "manifest.json"
+V5_PACKAGE = PKG / "tests" / "fixtures" / "installer_v5"
+V5 = V5_PACKAGE / "manifest.json"
 FN = "pgsodium.crypto_sign_verify_detached(bytea,bytea,bytea)"
 EXT_ROLES = ("pgsodium_keyholder", "pgsodium_keyiduser", "pgsodium_keymaker")
 # sha256 of the immutable previous manifests (raw bytes).  If one of these changes, an approved baseline was rewritten.
@@ -99,7 +102,7 @@ class MiniParserSanity(unittest.TestCase):
 # ---------------------------------------------------------------------------------------------------------------------------
 class V5StaticTests(unittest.TestCase):
     def setUp(self):
-        self.m = json.loads((PKG / "manifest.json").read_text())
+        self.m = json.loads(V5.read_text())
 
     def test_version_and_pinned_previous_manifest(self):
         self.assertEqual(self.m["installer_version"], 5)
@@ -107,7 +110,7 @@ class V5StaticTests(unittest.TestCase):
         self.assertEqual(prev["installer_version"], 4)
         self.assertEqual(self.m["previous_manifest_sha256"], installer.canonical_sha256(prev))
         # v5 package loads and every packaged SQL file matches its recorded hash
-        manifest, sha, _ = installer.load_package()
+        manifest, sha, _ = installer.load_package(V5)
         self.assertEqual(manifest["installer_version"], 5)
 
     def test_previous_manifests_are_immutable(self):
@@ -123,8 +126,11 @@ class V5StaticTests(unittest.TestCase):
             self.assertTrue((PKG / "tests" / "fixtures" / fixture / name).exists())
         self.assertEqual((PKG / "manifest_v3.json").read_bytes(), (PKG / "tests" / "fixtures" / "installer_v4" / "manifest_v3.json").read_bytes())
 
-    def test_committed_manifest_is_the_builder_output(self):
-        self.assertEqual((PKG / "manifest.json").read_text(), build_manifest.dump(build_manifest.build()))
+    def test_frozen_v5_manifest_and_sql_match_the_predecessor_package(self):
+        self.assertEqual((PKG / "manifest_v5.json").read_bytes(), V5.read_bytes())
+        for rel, digest in self.m["files"].items():
+            data = (V5_PACKAGE / rel).read_bytes()
+            self.assertEqual(hashlib.sha256(data).hexdigest(), digest, rel)
 
     def test_extension_acl_contract(self):
         ea = self.m["extension_acl"]
@@ -183,6 +189,25 @@ SELECT coalesce(string_agg(x, E'\\n' ORDER BY x), '') FROM (
 
 
 class V5Case(DbCase):
+    def setUp(self):
+        super().setUp()
+        # The v5 fixture represents the pre-0050 package state. Reconstruct its exact
+        # trigger body in this disposable per-test database, then remove the 0050 ledger row.
+        found = last_definition_before("catalog_product_category_assignment_insert_guard_fn", "0050_")
+        if found is None:
+            raise AssertionError("pre-0050 trigger definition not found")
+        _, head, body = found
+        sql = ("CREATE OR REPLACE FUNCTION public.catalog_product_category_assignment_insert_guard_fn()"
+               + head + "$v5body$" + body + "$v5body$;")
+        h.sh(sql, self.db)
+        h.sh("DELETE FROM public.django_migrations WHERE app = 'catalog' AND name = '0050_product_category_assignment_lock_order'", self.db)
+
+    def install(self, **kw):
+        kw.setdefault("manifest_path", V5)
+        return installer.install("objects", dsn=self.dsn, psql=h.PSQL, **kw)
+
+    def verify(self, db=None):
+        return installer.verify(dsn=h.as_dsn(db or self.db), psql=h.PSQL, manifest_path=V5)
     def install_v4(self):
         return installer.install("objects", dsn=self.dsn, psql=h.PSQL, manifest_path=V4)
 
@@ -250,7 +275,7 @@ class UpgradeV4ToV5Tests(V5Case):
         self.assertEqual(self.q(f"SELECT has_function_privilege('pinmarket_verifier', '{FN}', 'EXECUTE')"), "t")
         other = h.fresh_db()
         self.addCleanup(h.drop_db, other)
-        installer.install("objects", dsn=h.as_dsn(other), psql=h.PSQL)        # fresh v5
+        installer.install("objects", dsn=h.as_dsn(other), psql=h.PSQL, manifest_path=V5)        # fresh v5
         self.assertEqual(self.states(other), "5")
         self.assertEqual(self.snap_nostate(other), self.snap_nostate())
         self.assertEqual(self.pgsodium_acl(other), self.pgsodium_acl())
@@ -319,9 +344,9 @@ class UpgradeV4ToV5Tests(V5Case):
         with tempfile.TemporaryDirectory() as tmp:
             pkg = Path(tmp)
             (pkg / "sql").mkdir()
-            for f in (PKG / "sql").glob("*.sql"):
+            for f in (V5_PACKAGE / "sql").glob("*.sql"):
                 (pkg / "sql" / f.name).write_bytes(f.read_bytes())
-            (pkg / "manifest.json").write_bytes((PKG / "manifest.json").read_bytes())
+            (pkg / "manifest.json").write_bytes(V5.read_bytes())
             prev = json.loads((PKG / "manifest_v4.json").read_text())
             prev["description"] = "tampered"
             (pkg / "manifest_v4.json").write_text(json.dumps(prev))
@@ -346,7 +371,7 @@ class UpgradeV4ToV5Tests(V5Case):
     def test_upgrade_is_audited_in_the_append_only_state_table(self):
         self.install_v4()
         self.install()
-        self.assertEqual(self.q("SELECT count(*) FROM catalog_security.installer_state WHERE installer_version = 5 AND manifest_sha256 = '%s'" % installer.load_package()[1]), "1")
+        self.assertEqual(self.q("SELECT count(*) FROM catalog_security.installer_state WHERE installer_version = 5 AND manifest_sha256 = '%s'" % installer.load_package(V5)[1]), "1")
         for stmt in ("UPDATE catalog_security.installer_state SET installer_version = 4", "DELETE FROM catalog_security.installer_state"):
             self.assertNotEqual(subprocess.run([h.PSQL, "-X", "-q", "-d", self.db, "-c", stmt], capture_output=True, text=True).returncode, 0)
         self.assertEqual(self.states(), "4,5")
@@ -663,7 +688,7 @@ class RestoreV5Tests(V5Case):
         self.install()
         self.add_operator_and_key()
         restored = self.restore(self.db)
-        sha, proc = installer.verify(dsn=h.as_dsn(restored), psql=h.PSQL)
+        sha, proc = installer.verify(dsn=h.as_dsn(restored), psql=h.PSQL, manifest_path=V5)
         self.assertIn("VERIFY NOTE: 5 CHECK constraint(s) accepted in their approved restore-normalised form", proc.stderr)
         for _, name in self.ALLOWED:
             self.assertIn(name, proc.stderr)
@@ -671,7 +696,7 @@ class RestoreV5Tests(V5Case):
         self.assertEqual(self.public_usage(restored), "f")            # the hardened pgsodium ACL survives dump/restore
         self.assertEqual(self.public_exec_count(restored), 0)
         # a non-restored (pristine) estate prints no note: the allowance is not used when not needed
-        _, pristine = installer.verify(dsn=self.dsn, psql=h.PSQL)
+        _, pristine = installer.verify(dsn=self.dsn, psql=h.PSQL, manifest_path=V5)
         self.assertNotIn("VERIFY NOTE", pristine.stderr)
 
     def test_frozen_v4_verify_still_rejects_the_restored_form(self):
@@ -689,7 +714,7 @@ class RestoreV5Tests(V5Case):
         restored = self.restore(self.db)
         rdsn = h.as_dsn(restored)
         counts = self.counts(restored)
-        installer.install("objects", dsn=rdsn, psql=h.PSQL)          # pre-upgrade verification of the restored v4 copy tolerates ONLY the allow-list
+        installer.install("objects", dsn=rdsn, psql=h.PSQL, manifest_path=V5)          # pre-upgrade verification of the restored v4 copy tolerates ONLY the allow-list
         installer.verify(dsn=rdsn, psql=h.PSQL)
         self.assertEqual(self.states(restored), "4,5")
         self.assertEqual(self.counts(restored), counts)
@@ -699,7 +724,7 @@ class RestoreV5Tests(V5Case):
         self.sql_on(db, f"ALTER TABLE catalog_security.{table} DROP CONSTRAINT {name}; ALTER TABLE catalog_security.{table} ADD CONSTRAINT {name} {mutated_def}")
         before = self.snap(db)
         with self.assertRaises(installer.InstallerError) as cm:
-            installer.verify(dsn=h.as_dsn(db), psql=h.PSQL)
+            installer.verify(dsn=h.as_dsn(db), psql=h.PSQL, manifest_path=V5)
         self.assertEqual(cm.exception.code, installer.EXIT_DRIFT)
         self.assertIn(f"table catalog_security.{table}: constraint definitions drift", str(cm.exception), mutated_def)
         self.assertEqual(self.snap(db), before)
