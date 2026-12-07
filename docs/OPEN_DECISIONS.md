@@ -161,3 +161,14 @@ The v5 predecessor compatibility design is now specified in [F1 Installer v6 Pre
 A key implementation hazard is now explicit: `install(phase="all")` runs roles and objects in separate transactions. To avoid role mutations surviving a failed object upgrade, v6 must have no role/membership delta unless the runner transaction model is separately redesigned and approved. Also correct `900_verify.sql` to use the selected manifest variable for restore-equivalent constraint allow-list evaluation.
 
 **Decision status:** design analysis complete; security-sensitive SQL/Installer implementation has not yet been authorized. No code or tests were changed/run. Obtain explicit owner approval before modifying Installer SQL, Python runner, manifest or security behavior. The five Commerce index renames remain a separate reversible schema-migration change and must not be bundled into the Installer PR.
+
+
+## 8. Owner authorization — remediation implementation
+
+The owner has now explicitly authorized:
+- Installer v6 implementation under the exact immutable-v5 predecessor contract in `docs/design/F1_INSTALLER_V6_PREUPGRADE_COMPATIBILITY_CONTRACT.md`.
+- A separate reversible Commerce migration for the five overlength indexes, with no edits to `commerce/migrations/0001_initial.py`.
+
+Commerce is submitted in Draft [PR #19](https://github.com/a7367reza/Catalog/pull/19). CI and migration forward/reverse evidence are still pending; no tests are claimed as passed. Installer v6 implementation is authorized but not yet committed. The v5 package remains unchanged.
+
+This authorization does not include installation against target environments, production deployment, role/grant/key changes outside the approved v6 contract, or feature-flag enablement. C8.1 remains NO-GO; C8.2 blocked; DQ-10 unresolved.

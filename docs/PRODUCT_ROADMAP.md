@@ -1079,3 +1079,12 @@ The detailed v5→v6 pre-upgrade contract is now documented in [F1 Installer v6 
 Important implementation constraint: Python currently runs the roles and objects phases in separate transactions. To preserve atomicity without redesigning the runner, v6 must introduce no role/membership delta; the v5 roles phase must be a no-op on an existing v5 estate. The verifier must also use the selected manifest (`m`) for its restore-equivalent CHECK allow-list, not the current package manifest.
 
 **Status:** DESIGN REVIEW COMPLETE — implementation not yet authorized. No code, Installer SQL, manifest, migration, DB, role/grant, key, feature flag, or deployment changed; no tests run. GitHub API-only; local Working Tree not inspected. C8.1 remains OPEN / BLOCKING — NO-GO. Next: owner review/approval of security-sensitive v6 implementation plan; Commerce index migration remains a separate approval/change.
+
+
+## 1.14 Owner authorization and remediation implementation checkpoint — 2026-12-07
+
+The owner has explicitly authorized the two isolated remediation work packages: (1) forward Installer v6 implementation under the immutable-v5 compatibility contract and (2) the separate reversible Commerce index rename migration. This authorization does not authorize target DB operations, deployment, or feature-flag enablement.
+
+Commerce implementation is submitted as Draft [PR #19](https://github.com/a7367reza/Catalog/pull/19), head `ab23380af2ce857e366838d0c663d295153ab9b6`. It changes five model index names, adds `0004_rename_overlength_indexes.py`, adds a focused metadata test, and removes the temporary CI `models.E034` exception. `commerce/migrations/0001_initial.py` is unchanged. No workflow run/status was available from this session; tests and migration forward/reverse behavior remain UNVERIFIED. No local Working Tree was inspected and no target DB was accessed.
+
+Installer v6 is authorized but implementation remains pending; v5 artifacts are still unchanged. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved; signed Product Create feature flag OFF. Next: owner manually dispatches the focused PostgreSQL workflow on PR #19's branch and reviews exact-SHA evidence; then continue v6 on a separate branch under the approved contract.

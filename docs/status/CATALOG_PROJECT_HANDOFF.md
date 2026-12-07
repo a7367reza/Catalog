@@ -229,3 +229,14 @@ Detailed design: [F1 Installer v6 Pre-upgrade Compatibility Contract](../design/
 Critical runner constraint: roles and objects phases are separate transactions. To avoid partial role changes on a failed upgrade, v6 must keep roles/memberships identical to v5 unless a separately approved runner transaction redesign is introduced. The verifier's restore-equivalent allow-list must be read from the selected verification manifest, not the current package manifest.
 
 No implementation or tests were performed. No database or deployment touched. GitHub API-only; local Working Tree not inspected. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved; feature flag OFF. Next: owner approval of security-sensitive implementation plan; Commerce migration remains separately scoped.
+
+
+## 2026-12-07 — Owner authorized remediation implementation
+
+The owner explicitly authorized two separate work packages: Installer v6 under the immutable-v5 predecessor contract, and a reversible Commerce index rename migration. No target database, deployment, or feature-flag operation is included.
+
+Commerce implementation is in Draft [PR #19](https://github.com/a7367reza/Catalog), head `ab23380af2ce857e366838d0c663d295153ab9b6`. It updates the five model names, adds five reversible `RenameIndex` operations in Commerce migration 0004, adds a focused test, removes the temporary `models.E034` CI exception, and configures a focused PostgreSQL test trigger. `0001_initial.py` is unchanged. The connected session has not returned a workflow run/status and no local tests were run. Do not mark this migration accepted until forward/reverse PostgreSQL evidence and the exact tested SHA are reviewed.
+
+Installer v6 remains authorized but unimplemented; v5 files are unchanged. No target DB or security state was changed. C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved; feature flag OFF.
+
+**Next:** owner manually dispatches the focused Catalog/PostgreSQL workflow on the PR #19 branch, then review logs. Continue Installer v6 in a separate branch after preserving all v5 artifacts byte-for-byte.
