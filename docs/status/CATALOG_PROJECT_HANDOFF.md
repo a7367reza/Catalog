@@ -211,3 +211,13 @@ Owner dispatched [F1 run 47775733191](https://github.com/a7367reza/Catalog/actio
 Next: establish whether any v5 Installer estate exists before altering its manifest checksum. If v5 may exist, preserve its package and design a pinned forward upgrade (likely v6); do not silently replace v5 in place. Add a new Commerce migration to rename the five indexes; never edit 0001. Then rerun and inspect complete signed SQL + Django Runtime adapter E2E evidence. Detailed report: [F1 acceptance failure analysis](../reports/CATALOG_C8_1_F1_ACCEPTANCE_FAILURE_ANALYSIS_2026-12-07.md).
 
 No implementation/DB/security changes or tests in this review pass; C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved. Feature flag remains disabled.
+
+## 2026-12-07 — F1 Installer v6 versioning checkpoint
+
+The latest current-main F1 acceptance run `47775733191` failed: v5 manifest/source drift for the migration-0050 trigger body and five Commerce Django Index names exceeding 30 characters. The signed-command SQL tests and Django Runtime adapter E2E were skipped/not reached.
+
+Owner approved the conservative v6 direction because installed-v5 estate status is unknown. Preserve the entire v5 package as immutable. Critical source finding: a naïve v6 predecessor verification against frozen v5 will fail on a legitimate v5 estate after migration 0050 has replaced `catalog_product_category_assignment_insert_guard_fn`. V6 needs a one-time exact compatibility preflight for that single known body replacement, strict checks for every other v5 object, and final v6 verification without a legacy exception. See [v6 versioning design review](../reports/CATALOG_F1_INSTALLER_V6_VERSIONING_DESIGN_REVIEW_2026-12-07.md).
+
+The Commerce names must be fixed through a new reversible migration and model-state update; do not edit `commerce/migrations/0001_initial.py`. No implementation/tests/DB access occurred in this checkpoint. GitHub API-only; local Working Tree not inspected. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved; feature flag OFF.
+
+**Next action:** close the exact v5 predecessor compatibility contract and its acceptance matrix before changing Installer SQL or manifest. Then implement/test the Commerce migration separately.

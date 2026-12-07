@@ -200,3 +200,13 @@ Run [47775733191](https://github.com/a7367reza/Catalog/actions/runs/47775733191)
 Detailed logs, source reconciliation and safe remediation order: [F1 acceptance failure analysis](reports/CATALOG_C8_1_F1_ACCEPTANCE_FAILURE_ANALYSIS_2026-12-07.md). Do not regenerate v5 manifest in place without establishing whether a v5 installation exists; checksum is persisted in `installer_state`, so a changed same-version package would reject an installed v5 estate. If v5 may exist, preserve it and design a pinned forward upgrade. Rename the five Commerce indexes using a new migration; do not edit 0001.
 
 No remediation code or tests were run in this documentation checkpoint; no target DB, role, grant, trigger, key, flag or deployment was touched. C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved. Feature flag remains disabled.
+
+## 9. F1 acceptance failure and v6 remediation checkpoint — 2026-12-07
+
+Current-main F1 run `47775733191` failed in all three jobs. The Installer static tests and real migrated-schema verification failed because v5 pins the pre-migration-0050 body hash for `catalog_product_category_assignment_insert_guard_fn`; Django `manage.py check` failed on five Commerce index names longer than Django's 30-character limit. Signed-command SQL tests and Runtime adapter E2E were not reached.
+
+Owner approved preserving v5 and using a forward v6 direction because the existence of an installed v5 estate is unknown. Source review identified a mandatory additional design issue: after migration 0050 changes the trigger body, strict verification against the immutable v5 manifest fails, so a naïve v5→v6 predecessor check would reject a legitimate estate. V6 needs an exact, one-time compatibility preflight for this single migration-0050 body change, with strict verification of all other v5 state and final verification against v6. The v5 package must remain byte-identical and immutable.
+
+The independent Commerce fix must be a new reversible migration renaming all five indexes and aligning model state; do not edit `commerce/migrations/0001_initial.py`.
+
+See [F1 Installer v6 versioning design review](reports/CATALOG_F1_INSTALLER_V6_VERSIONING_DESIGN_REVIEW_2026-12-07.md). No code/tests/DB operations were performed in this checkpoint. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved; feature flag remains disabled. Next: close and review the v5 predecessor compatibility contract before implementation.
