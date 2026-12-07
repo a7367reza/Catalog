@@ -239,3 +239,12 @@ The source expansion checkpoint [C8.1 Lock-Target Expansion Checkpoint](reports/
 **Still open:** caller identity and exact UPDATE/SELECT requirements per relation; query-level joined-row capture for default FOR UPDATE paths; all trigger entrypoint/effective invoker combinations; Commerce inbound transaction paths; and proof that any proposed lock-only UPDATE column cannot be changed directly. The F1 signed verifier lock privileges are operation-specific and must not be generalized to normal ORM workflows.
 
 No code, SQL, roles, grants, revokes, ACLs or database changed; no tests ran. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked. DQ-10 remains unresolved and must not be conflated with F-01. No Runtime privilege architecture is selected by this evidence.
+
+
+## 1.13 C8.1 dynamic registry and Commerce FK expansion — 2026-12-07
+
+The source-level dynamic registries are now enumerated: Publication's nine revision targets, Relationship's three typed endpoint levels, and Authorization's explicit target allowlist. Commerce adds FK integrity edges from StoreProduct to ProductVariant and CommercialPackage to VariantPackage (PROTECT). These may introduce key-share waits but are not themselves explicit ORM `select_for_update()` calls. CommercialPackage's same-variant check is implemented through `full_clean()`; concurrency safety remains unproven. See [the evidence checkpoint](reports/CATALOG_C8_1_DYNAMIC_REGISTRY_COMMERCE_FK_EXPANSION_2026-12-07.md).
+
+**Open:** generated SQL for joined/default row locks; Commerce writer transaction boundaries and concurrent FK tests; same-variant race proof; full cross-app lock/wait graph; caller-specific privileges and negative direct-DML tests. Inventory remains deferred. No grants or architecture are approved.
+
+**PR #21:** do not merge until exact current HEAD has relevant CI and review evidence. The successful integrated workflow is tied to the earlier tested source SHA, while the current Draft head has no check runs and no review records. Owner has delegated timing; no further authorization is required when these objective gates are satisfied.
