@@ -488,6 +488,7 @@ class UpgradeV1ToV2Tests(DbCase):
         self.install()
         other = h.fresh_db()
         self.addCleanup(h.drop_db, other)
+        self.restore_pre_0050(other)
         h.sh("DROP EXTENSION IF EXISTS pgsodium", other)
         installer.install("objects", dsn=h.as_dsn(other), psql=h.PSQL, manifest_path=self.V2)
         # the upgraded database legitimately carries one more (append-only) state row, so compare without state
