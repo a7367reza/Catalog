@@ -279,3 +279,4 @@ jobs:
 # CI trigger: rerun full F1 acceptance after Commerce PR #19 integration on this branch.
 
 # CI trigger revision: 2 — run exact-SHA F1 acceptance after Commerce PR #19 integration.
+# C8.1 Django selection also exercises both cross-Scope Grant/authority-Revoke linearization orders in catalog.test_governance.
