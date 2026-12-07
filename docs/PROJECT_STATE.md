@@ -322,3 +322,10 @@ The current consolidated decision register explicitly records **DQ-10-B — APPR
 This corrects earlier state entries describing DQ-10 as unresolved or claiming no canonical record exists. DQ-10-B is distinct from F-01; where older F-01 candidate alternatives conflict, the approved DQ-10-B decision governs. Remaining F-01 work is implementation reconciliation only.
 
 C8.1 remains OPEN / BLOCKING — NO-GO: the architecture is approved, but complete per-operation coordinator coverage, trigger migration, exact role/ACL proof, positive Runtime workflows, negative direct-DML tests, global wait graph and verifier acceptance remain outstanding. C8.2 remains blocked. No security grants, database, feature flag, key or deployment changed. See [DQ-10-B authority reconciliation](reports/CATALOG_C8_1_DQ10_B_AUTHORITY_RECONCILIATION_2026-12-07.md).
+
+
+## 2026-12-07 — C8.1 operation coverage reconciliation
+
+The 73 ORM lock callsites have been reconciled into 12 logical operation families in [the Operation-to-Coordinator Coverage Matrix](reports/CATALOG_C8_1_OPERATION_COORDINATOR_COVERAGE_MATRIX_2026-12-07.md). Only the fixed signed Product Create entrypoint is currently evidenced as a Runtime operation. The other Catalog/Measurement service families have no evidenced fixed signed coordinator coverage in the reviewed Installer source. Trigger side effects, cross-app Media locks, Commerce deferred FK writers and commit-time waits remain part of C8.1.
+
+This is a coverage inventory, not a claim that 12 SQL functions should be created one-for-one. Each operation needs typed inputs, fixed lock order, Actor/scope revalidation, exact mutation, Audit/Outbox atomicity, verifier ownership and exact EXECUTE grants under approved DQ-10-B. No broad UPDATE grants or target DB changes were made. No tests ran for this documentation-only pass. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked.
