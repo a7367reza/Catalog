@@ -1,0 +1,2 @@
+# CI_TRIGGER_REVISION=3 — force the push-triggered targeted Commerce contract run
+commerce.tests.CommerceModelContractTests

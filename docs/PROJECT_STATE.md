@@ -210,3 +210,28 @@ Owner approved preserving v5 and using a forward v6 direction because the existe
 The independent Commerce fix must be a new reversible migration renaming all five indexes and aligning model state; do not edit `commerce/migrations/0001_initial.py`.
 
 See [F1 Installer v6 versioning design review](reports/CATALOG_F1_INSTALLER_V6_VERSIONING_DESIGN_REVIEW_2026-12-07.md). No code/tests/DB operations were performed in this checkpoint. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved; feature flag remains disabled. Next: close and review the v5 predecessor compatibility contract before implementation.
+
+
+## 2026-12-07 — Owner authorized F1 remediation implementation
+
+The owner explicitly approved the two isolated work packages: forward Installer v6 under the immutable-v5 compatibility contract, and a separate reversible Commerce index rename migration. This does not authorize target database operations, deployment, or feature-flag enablement.
+
+Commerce changes are in Draft [PR #19](https://github.com/a7367reza/Catalog/pull/19), head `ab23380af2ce857e366838d0c663d295153ab9b6`. The PR updates the five index names in `commerce/models.py`, adds `commerce/migrations/0004_rename_overlength_indexes.py`, adds a focused model metadata test, removes the temporary CI exception for `models.E034`, and selects the focused PostgreSQL test. `0001_initial.py` is unchanged. No workflow run/status was available and no local tests were executed; migration and test acceptance remain pending.
+
+Installer v6 is authorized but has not yet been implemented. Current v5 package artifacts remain unchanged. No target DB, roles, grants, triggers, keys, feature flags, or deployments were touched. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved.
+
+
+## 11. F1 remediation execution checkpoint — 2026-12-07
+
+Owner-authorized Commerce remediation is implemented in Draft [PR #19](https://github.com/a7367reza/Catalog/pull/19), branch `catalog-test-run/commerce-index-names`. It renames the five overlength indexes through Commerce migration `0004_rename_overlength_indexes`, aligns `commerce/models.py`, adds focused metadata tests, and keeps `commerce/migrations/0001_initial.py` unchanged.
+
+**Exact CI evidence:**
+- [Run 47786600086](https://github.com/a7367reza/Catalog/actions/runs/47786600086), SHA `24c914042411667e3eb37a9f22d1cef5e344ba41`: Django checks, migration-state check, fresh PostgreSQL 18 / PostGIS 3.6 migration application, and `CommerceModelContractTests` passed (2 tests).
+- [Run 47786977943](https://github.com/a7367reza/Catalog/actions/runs/47786977943), SHA `4d3e56bcb5c69e37bb0aff1594f80925ddf6d1f7`: all of the above passed again; an explicit CI step also reversed Commerce 0004 to 0003, verified all five original index names, reapplied 0004, and verified all five shortened names. Two focused Commerce tests passed.
+- The full Catalog/Measurement regression was skipped in both focused runs. A non-fatal GDAL 3.8.4 `gis.W001` warning remains in the CI environment.
+
+**Commerce disposition:** scoped PostgreSQL CI acceptance PASS; PR #19 remains Draft pending review/merge. The evidence is from disposable CI only, not a target database or deployment.
+
+**Installer disposition:** Installer v6 is authorized under the immutable-v5 contract but implementation has not yet been committed. The v5 manifest/SQL package remains unchanged. Continue v6 separately; preserve v5 byte-for-byte and run the full required synthetic, real-schema, rollback, signed-command and Runtime adapter acceptance before claiming F1 completion.
+
+**Unchanged project gates:** C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved; `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`. No target DB, role/grant, key, feature flag or deployment operation occurred.

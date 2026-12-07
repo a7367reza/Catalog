@@ -1,6 +1,6 @@
 # F1 Installer v6 — v5 Pre-upgrade Compatibility Contract
 
-**Status:** DESIGN REVIEW COMPLETE — IMPLEMENTATION NOT AUTHORIZED BY THIS DOCUMENT  
+**Status:** DESIGN REVIEW COMPLETE — IMPLEMENTATION AUTHORIZED BY OWNER (2026-12-07); V6 IMPLEMENTATION PENDING  
 **Date:** 2026-12-07  
 **Applies to:** `ops/catalog_security_installer`, PostgreSQL >= 16  
 **Predecessor:** immutable Catalog Security Installer v5 package  
@@ -137,17 +137,14 @@ All database tests must run only on disposable PostgreSQL databases. No target e
 ### End-to-end acceptance
 Rerun the F1 workflow on the exact current-main SHA after implementation. Require success of static checks, synthetic PostgreSQL Installer tests, Django checks and targeted lock-order/Signed Product Create tests, real Django-migrated-schema Installer install/verify, signed-command SQL tests, and Runtime adapter E2E. Capture exact SHA, job logs, artifacts, PostgreSQL version, and skipped/not-reached tests. A workflow pass is not permission to deploy to target environments or enable the feature flag.
 
-## 8. Independent Commerce blocker
+## 8. Independent Commerce blocker — CI remediation verified
 
-The five overlength Commerce index names remain a separate acceptance blocker:
+The five overlength Commerce index names were remediated separately in Draft [PR #19](https://github.com/a7367reza/Catalog/pull/19):
+- `commerce/migrations/0004_rename_overlength_indexes.py` adds five reversible `RenameIndex` operations.
+- `commerce/models.py` uses the corresponding names no longer than 30 characters.
+- `commerce/migrations/0001_initial.py` remains unchanged.
 
-- `commerce_inventory_movement_inventory_time_idx`
-- `commerce_inventory_movement_source_idx`
-- `commerce_offer_product_avail_idx`
-- `commerce_store_product_active_idx`
-- `commerce_store_product_variant_idx`
-
-They must be renamed by a new reversible forward Commerce migration and reflected in Django model state. Do not edit `commerce/migrations/0001_initial.py`. Confirm PostgreSQL name collisions and keep this migration in a separate change from Installer v6. Test both forward/reverse migration state and actual PostgreSQL index names, then rerun `python manage.py check`.
+Focused PostgreSQL evidence: [run 47786600086](https://github.com/a7367reza/Catalog/actions/runs/47786600086) passed Django checks, migration-state checks, fresh-schema migration application, and CommerceModelContractTests (2/2). [Run 47786977943](https://github.com/a7367reza/Catalog/actions/runs/47786977943) additionally reversed migration 0004 to 0003, verified all five original PostgreSQL index names, reapplied 0004, verified all five shortened names, and passed both focused tests again. The full Catalog/Measurement regression was skipped. PR #19 remains Draft pending review/merge; no target database was touched.
 
 ## 9. Acceptance and authorization status
 
@@ -161,4 +158,6 @@ This document closes the design analysis for the v5 predecessor compatibility ga
 - No tests or workflows were run.
 - GitHub API-only; local Working Tree and target environments were not inspected.
 
-**Next authorized review point:** owner approval of the concrete implementation plan and its security-sensitive SQL changes. Only after that approval should v6 code changes begin. The Commerce migration is a separate schema-migration change and should be explicitly scoped/approved independently.
+**Implementation authorization:** the owner explicitly authorized the two isolated remediation work packages in the 2026-12-07 project conversation: (1) Installer v6 under this contract and (2) the separate reversible Commerce index migration. This approval supersedes the earlier statement that owner approval was still pending. It does not authorize installation against Development, Staging, or Production; deployment; feature-flag enablement; or any changes outside the contract.
+
+**Implementation status at 2026-12-07:** Installer v6 code, SQL, and manifest have not yet been changed. The immutable v5 package remains untouched. Commerce is CI-verified in Draft PR #19 as described in §8; this evidence is limited to the focused disposable PostgreSQL workflow and does not imply target-database migration or Installer acceptance. GitHub API-only; no local Working Tree or target database was inspected.
