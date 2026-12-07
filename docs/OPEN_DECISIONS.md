@@ -98,3 +98,13 @@ The 171 exact Catalog/Measurement-source FK rows from artifact 16009387090 are n
 ## 1.7 C8.1 partial unique index writer/test map — 2026-12-07
 
 A first-pass source-level reconciliation now represents all 45 partial unique indexes individually in [the 45-row evidence map](reports/data/CATALOG_C8_1_PARTIAL_UNIQUE_INDEX_WRITER_TEST_MAP_2026-12-07.csv), with method and coverage limitations in [the report](reports/CATALOG_C8_1_PARTIAL_UNIQUE_INDEX_WRITER_TEST_MAP_2026-12-07.md). Five exact concurrent wait/reject tests were identified (GTIN pending identifier, active role assignment, category scope, review category target, Measurement base unit). This is not 45-index acceptance. Media/Review sibling predicates and GTIN pending-prior/target remain without exact concurrent tests; category-transfer writers remain incomplete/unproven. No tests ran. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved.
+
+## 1.8 C8.1 Product Category Assignment / Transfer writer trace — 2026-12-07
+
+Confirmed from current source: migration 0038's `catalog_product_category_initial_assignment` AFTER INSERT trigger writes an INITIAL assignment row through a SECURITY INVOKER function. The ordinary `create_product()` service relies on this dependent write; the signed adapter is a separate verifier-backed path whose SQL body was not re-audited.
+
+Transfer submission/decision triggers exist, but the two-sided approval trigger only moves the aggregate to APPROVED (or REJECTED). Migration 0050's TRANSFER assignment guard orders locks as Category endpoints → Product → Transfer and validates the approved transfer; it does not itself insert assignment history, update Product.category, or mark the aggregate COMMITTED. No complete application submit/decide/apply service was found in the reviewed Catalog app paths. Direct model writes in `catalog/test_category_transfer.py` are test fixtures and not production writer evidence.
+
+Detailed evidence: [Product Category Assignment / Transfer writer trace](reports/CATALOG_C8_1_PRODUCT_CATEGORY_ASSIGNMENT_TRANSFER_WRITER_TRACE_2026-12-07.md). The initial assignment partial index has functional-only concurrency evidence; transfer assignment and open-transfer partial indexes remain WRITER_GAP. No tests/workflows/DB operations ran. No architecture decision or implementation authorization is inferred.
+
+**Next:** incorporate the trigger-dependent Product→Assignment write into the Runtime per-object capability/implicit-wait matrix; separately review the signed Product-create verifier SQL contract. Keep C8.2 blocked; DQ-10 unresolved.

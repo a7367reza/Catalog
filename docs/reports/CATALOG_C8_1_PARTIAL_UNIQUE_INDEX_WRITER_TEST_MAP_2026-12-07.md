@@ -51,3 +51,13 @@ The CSV intentionally uses `—` where there is no direct concurrency test. Test
 C8.1 remains **OPEN / BLOCKING — NO-GO**; C8.2 remains blocked; DQ-10 unresolved. This map is a first-pass, predicate-specific evidence register, not acceptance closure.
 
 Next: close the writer/trigger trace for the two ProductCategoryAssignment indexes and ProductCategoryTransfer open index; inspect all remaining source paths (including admin, bulk/raw SQL, management commands and external callers); then decide whether missing predicate-specific concurrency tests are necessary based on actual reachable writer paths. Do not begin C8.2 or select DQ-10.
+
+## 2026-12-07 source-trace refinement — Product Category writers
+
+The follow-up source trace is recorded in [Product Category Assignment / Transfer writer trace](CATALOG_C8_1_PRODUCT_CATEGORY_ASSIGNMENT_TRANSFER_WRITER_TRACE_2026-12-07.md).
+
+- `catalog_product_category_initial_uniq`: writer is the Product AFTER INSERT trigger `catalog_product_category_initial_assignment` / `catalog_product_category_initial_assignment_fn()`, normally reached through `catalog/services/revisions.py::create_product()`. It remains FUNCTIONAL_ONLY for concurrency; the current functional test proves exactly one INITIAL history row, not a concurrent conflict wait/reject.
+- `catalog_product_cat_assignment_xfer_uniq`: the transfer-assignment guard is not an application writer. TRANSFER assignment creation is visible in tests, including a trigger lock-order TransactionTestCase; no production apply service was found. Keep WRITER_GAP.
+- `catalog_product_category_transfer_open_uniq`: guarded transfer/decision triggers exist, but no application lifecycle service was found; direct model creation is present in tests only. Keep WRITER_GAP.
+
+This refinement does not upgrade any index to direct concurrency coverage and does not close C8.1.

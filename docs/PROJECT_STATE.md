@@ -162,3 +162,13 @@ This is frozen disposable PostgreSQL 18.6 / PostGIS 3.6.4 evidence, not a live t
 ## 2026-12-07 — 45 partial unique index evidence reconciliation
 
 The 45 index declarations now each have a row in [the predicate-to-writer/test map](reports/data/CATALOG_C8_1_PARTIAL_UNIQUE_INDEX_WRITER_TEST_MAP_2026-12-07.csv), with source paths, existing test references, and explicit coverage status. Five direct predicate-specific concurrent wait/reject tests were found; all other rows remain bounded as functional-only/no-direct-concurrency or writer-gap. In particular, the 12 Media indexes are not covered by related media lock-order tests; 11 Review indexes are not covered by the category-target concurrency fixture; and two pending GTIN predicates lack direct concurrent proof. ProductCategoryTransfer has no complete production application service. No tests/workflows ran. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved.
+
+## 2026-12-07 — Product Category Assignment / Transfer writer trace
+
+Read-only source review against `c3102673f25843a7588b0551c50240c0d6da5ae7` confirmed that migration 0038's AFTER INSERT Product trigger creates the INITIAL ProductCategoryAssignment through a SECURITY INVOKER function. The ordinary `create_product()` service relies on that dependent write. The signed Product-create adapter is a separate path whose verifier SQL body was not re-audited here.
+
+Transfer database guards validate request/decision writes and move the aggregate to APPROVED/REJECTED after two-sided decisions, but do not apply the category change. Migration 0050's transfer-assignment guard validates and locks Category endpoints → Product → Transfer; it does not perform the apply operation. No complete application submit/decide/apply service was found in the reviewed Catalog service/model/admin/management-command paths. Direct model inserts in `catalog/test_category_transfer.py` are test fixtures, not production writer evidence.
+
+See [Product Category Assignment / Transfer writer trace](reports/CATALOG_C8_1_PRODUCT_CATEGORY_ASSIGNMENT_TRANSFER_WRITER_TRACE_2026-12-07.md). The initial-assignment index remains functional-only for concurrency; transfer assignment/open-transfer indexes remain writer gaps. No tests/workflows/DB operations ran; no application/security/schema change. GitHub API-only review; local Working Tree not inspected.
+
+**Current gate:** C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved. **Next action:** add the Product-trigger dependent write to the per-object Runtime capability/wait matrix and review the signed Product-create verifier SQL contract. Transfer implementation remains out of scope.
