@@ -111,3 +111,14 @@ No table/column UPDATE grant matrix is emitted here. The approved approach is fi
 - No application code, migrations, Installer SQL, role, grant, revoke, ACL, key, feature flag, target database or deployment changed.
 - `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`.
 - C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked.
+
+
+## 9. Subsequent PostgreSQL execution evidence — 2026-12-07
+
+The dedicated cross-Scope Grant/Revoke correctness schedules identified as a remaining operation-contract test in this matrix have now been implemented and passed:
+- Revoke-first: a Category-scope Grant waits on the grantor's Global Admin authority Assignment and is denied after the second Global Admin commits the revoke.
+- Grant-first: the Revoke waits on the authority Assignment; the Grant commits first, then the Revoke commits.
+
+Both tests assert actual PostgreSQL lock waiting, resulting Assignment state, and transactional Audit/Outbox effects. They passed in full F1 workflow [47832412144](https://github.com/a7367reza/Catalog/actions/runs/47832412144), tested SHA 3775c29f9b233e8d871c54f8b9b8688e1e4491e6, containing test source commit 63e4c123bb6dfbe8db6ed58d81aaa2cffef36f10. The selected Django/PostgreSQL suite reports 48 tests OK; the real-schema adapter E2E reports 2 tests OK. The real-schema Installer job passed with 318 tests and the synthetic-schema Installer job passed with 368 tests. All three workflow jobs concluded SUCCESS.
+
+This closes the dedicated cross-Scope Grant/Revoke execution gap in the AUTH family. It does not create any signed operation/coordinator for AUTH, nor does it close the other 11 operation families, trigger-owned writes, global deferred-FK/unique/sequence wait graph, per-object privilege matrix, or actual non-owner Runtime positive/negative acceptance. The current Installer's Product Create operation remains the only integrated fixed Runtime signed domain operation evidenced by the source matrix. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked. No runtime/Installer SQL/role/grant/ACL/key/feature-flag/target DB/deployment change was made.
