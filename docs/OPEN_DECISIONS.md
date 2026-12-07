@@ -320,3 +320,10 @@ Source review found User.is_active is a plain BooleanField with no custom accoun
 Grant currently checks grantee.is_active before taking Scope and authority Assignment locks and does not re-read or lock the User row. The repository therefore has no single coordinated lifecycle writer/lock protocol from which to derive a safe cross-domain lock order. Keep this decision OPEN: determine whether is_active is a request-start precondition or must be linearized against concurrent deactivation/reactivation; if linearization is required, first define and test the lifecycle write protocol and lock order. Do not introduce a User row lock or runtime behavior change by inference. DQ-10-B remains binding for protected Catalog/Measurement writes.
 
 The cross-Scope Grant/Revoke tests are implemented but not yet executed. Exact workflow [47832412144](https://github.com/a7367reza/Catalog/actions/runs/47832412144) was PENDING at latest poll. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked.
+
+
+## C8.1 cross-Scope Grant / authority-Revoke tests — execution result (2026-12-07)
+
+The two PostgreSQL two-connection linearization tests now pass in full workflow [47832412144](https://github.com/a7367reza/Catalog/actions/runs/47832412144), tested SHA 3775c29f9b233e8d871c54f8b9b8688e1e4491e6 (containing source/test commit 63e4c123bb6dfbe8db6ed58d81aaa2cffef36f10). The Django selected suite reports 48 tests OK; both cross-Scope orders pass. The same successful workflow also reports 2 real-schema adapter E2E tests OK, 318 real-migrated-schema Installer tests with job SUCCESS, and 368 synthetic-schema Installer tests with job SUCCESS.
+
+The execution gap for these tests is closed. The separate Grant grantee User.is_active contract remains OPEN: no coordinated User lifecycle writer/lock order has been found. Do not add a User row lock or change runtime behavior by inference. C8.1 remains OPEN / BLOCKING — NO-GO until all remaining acceptance gates are met; C8.2 remains blocked.
