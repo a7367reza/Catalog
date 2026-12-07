@@ -147,12 +147,12 @@ class V6UpgradeTests(V5Case):
 
     def role_snapshot(self):
         return h.q("""SELECT md5(string_agg(x, E'\\n' ORDER BY x)) FROM (
-            SELECT 'role:' || rolname || ':' || rolcanlogin || ':' || rolsuper || ':' || rolcreatedb || ':' ||
-                   rolcreaterole || ':' || rolreplication || ':' || rolbypassrls || ':' || coalesce(rolconfig::text, '')
+            SELECT 'role:' || rolname || ':' || rolcanlogin::int || ':' || rolsuper::int || ':' || rolcreatedb::int || ':' ||
+                   rolcreaterole::int || ':' || rolreplication::int || ':' || rolbypassrls::int || ':' || coalesce(rolconfig::text, '')
               FROM pg_roles WHERE rolname LIKE 'pinmarket\\_%'
             UNION ALL
             SELECT 'member:' || roleid::regrole || '<-' || member::regrole || ':' ||
-                   admin_option || ':' || inherit_option || ':' || set_option
+                   admin_option::int || ':' || inherit_option::int || ':' || set_option::int
               FROM pg_auth_members
              WHERE roleid::regrole::text LIKE 'pinmarket%' OR member::regrole::text LIKE 'pinmarket%'
             UNION ALL
@@ -279,7 +279,7 @@ class V6UpgradeTests(V5Case):
         with self.assertRaises(installer.InstallerError) as cm:
             self.install_v6("objects")
         self.assertEqual(cm.exception.code, installer.EXIT_PRECONDITION)
-        self.assertIn("v5 predecessor history must be [5] or [4,5]", str(cm.exception))
+        self.assertIn("supports only fresh install or exact v5 predecessor", str(cm.exception))
         self.assertEqual(self.snap(), before)
 
     def test_direct_v4_to_v6_is_rejected(self):
