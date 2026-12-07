@@ -265,3 +265,17 @@ Installer PR [#21](https://github.com/a7367reza/Catalog/pull/21) remains OPEN / 
 - This checkpoint is GitHub API-only. No local Working Tree was inspected and no tests/workflows were run for the documentation update.
 
 Next action: read-only Runtime capability / sequence / routine matrix reconciliation as defined in [the C8.1 checkpoint](reports/CATALOG_C8_1_RUNTIME_CAPABILITY_RECONCILIATION_CHECKPOINT_2026-12-07.md).
+
+## 2026-12-07 — C8.1 sequence / routine reconciliation checkpoint
+
+- Current working branch: f1/installer-v6-implementation.
+- PR #21 remains OPEN / DRAFT / NOT MERGED; latest branch head before this documentation batch: 09453901ba7930326064b384654aee3c471c4b48; base main remains 5a6ccd019de8115b7799a325c15b81fc1606a818.
+- Exact post-0050 inventory includes 49 Catalog/Measurement identity sequences. All 49 owner table/columns and source-observed insert consumers are now recorded in [the sequence CSV](reports/data/CATALOG_C8_1_SEQUENCE_CONSUMER_RECONCILIATION_2026-12-07.csv).
+- The sequence consumer map is not a grant decision. Disposable inventory: Runtime/Migrator/Verifier 0/49 direct sequence privileges; Owner 49/49. The Installer separately grants USAGE to the dedicated initial-history writer on the ProductCategoryAssignment sequence.
+- Five non-trigger-attached functions were reviewed: three trigger helpers and two residual trigger functions after replacement/table removal. All 93 routines were observed with effective PUBLIC EXECUTE through NULL proacl; no ACL was changed.
+- Current F1 Installer v6 + Commerce workflow [47805569218](https://github.com/a7367reza/Catalog/actions/runs/47805569218) passed all three jobs on tested source SHA 31435d741c205c68a2c12af369c26033e4314220. This proves the tested signed Product-create path only, not general Runtime ORM workflows.
+- F-01 remains an unresolved trust-boundary conflict (Runtime-callable signed API vs separate Governance executor). DQ-10 remains unresolved; the reviewed docs/decisions/ directory has no dedicated DQ-10 record, and the two identifiers must not be conflated.
+- C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; C8.3/C9 incomplete. CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0.
+- No tests/workflows were run for this documentation/source reconciliation. No code, SQL, migration, DB, role/grant, ACL, key or deployment changed.
+
+Next: finish operation-to-column / lock-target mapping and present the F-01/DQ-10 decision alternatives for owner review. See [the sequence/routine report](reports/CATALOG_C8_1_RUNTIME_SEQUENCE_ROUTINE_RECONCILIATION_2026-12-07.md).
