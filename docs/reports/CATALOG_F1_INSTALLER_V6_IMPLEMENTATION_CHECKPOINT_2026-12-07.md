@@ -73,3 +73,11 @@ A direct GitHub Contents comparison against `main` confirmed byte-identical v5 p
 - Frozen v5 `010_roles.sql`, `020_objects.sql`, and `900_verify.sql` fixtures each match their corresponding `main` v5 source files byte-for-byte (blob SHAs: `831b2121a7e1128cf1c0aed22d43b2b880a801dd`, `b5afcbf5d91819a1fc0c3074ac6712970d14e362`, and `16f048028c038782159c3b30889f78ab8972ebc5` respectively).
 
 This is repository-content verification, not a replacement for the required CI test that rejects tampered v5 packages before database mutation.
+
+## Follow-up run 47798720189 — partial live status
+
+The workflow is now running on code commit `75b36710c6d0619a706407591e0222e065892f23` (documentation-only commits followed on the PR branch). Static Installer tests passed. The real-schema job completed its PostgreSQL setup, role provisioning, Django migration phase, and Installer CLI install/verify/re-install/verify smoke phase successfully; its Phase 4 integration suite is still running. The synthetic PostgreSQL integration suite is still running.
+
+The Django job completed and failed at `python manage.py check` before the targeted lock-order/signed Product-create tests. It reported exactly five `models.E034` violations for the five overlength Commerce indexes. This is the independent blocker addressed by Draft PR [#19](https://github.com/a7367reza/Catalog/pull/19). PR #19's scoped runs [47786600086](https://github.com/a7367reza/Catalog/actions/runs/47786600086) and [47786977943](https://github.com/a7367reza/Catalog/actions/runs/47786977943) passed Django checks, `makemigrations --check --dry-run`, PostgreSQL migration tests, Commerce model tests (2/2), and the reverse/forward index rename verification. PR #19 is still Draft and unmerged; its changes are not on this Installer branch or main.
+
+No final Installer v6 acceptance conclusion is possible until the synthetic and real-schema Phase 4 suites complete and their artifacts/logs are reviewed. The Django signed-command tests and Runtime adapter E2E remain skipped in this run because `manage.py check` failed first.
