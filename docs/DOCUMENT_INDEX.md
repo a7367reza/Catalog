@@ -136,3 +136,6 @@ The roadmap controls sequencing, not product authority. The state file is a snap
 - The C8.1 PostgreSQL CI failure diagnosis report also records the User.is_active lifecycle writer audit and the unresolved Grant pre-lock active-state contract; do not infer a User row-lock protocol from the Catalog bootstrap command.
 
 - [C8.1 PostgreSQL CI failure diagnosis and cross-Scope authorization concurrency tests — 2026-12-07](reports/CATALOG_C8_1_POSTGRES_CI_FAILURE_DIAGNOSIS_2026-12-07.md) — includes the final successful PostgreSQL CI run, passing two-order Grant/Revoke tests, Installer suite counts, and remaining C8.1 boundaries.
+
+
+- [C8.1 Audit / Outbox Typed Coordinator Contract Reconciliation — 2026-12-07](reports/CATALOG_C8_1_AUDIT_OUTBOX_TYPED_COORDINATOR_CONTRACT_2026-12-07.md) — maps atomic Audit/Outbox append, event registry and persistence guards to DQ-10-B; records Revision event coverage gaps and the absent/undefined delivery worker boundary.
