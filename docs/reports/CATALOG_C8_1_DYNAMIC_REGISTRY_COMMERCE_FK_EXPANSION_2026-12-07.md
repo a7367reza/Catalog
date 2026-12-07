@@ -124,3 +124,16 @@ The tested-to-current comparison shows 39 commits ahead / 0 behind, and the inte
 - `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`.
 - PR #21 remains OPEN / DRAFT / NOT MERGED pending exact-head checks/review.
 - C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked.
+
+
+## 8. Commerce writer entrypoints and legacy Store Product distinction — follow-up source check
+
+A follow-up read of the current branch's Commerce admin, Commerce tests, Stores views and Stores models narrows the inbound-writer evidence:
+
+- `commerce/admin.py` registers StoreProduct, StoreOffer, CommercialPackage, Inventory and InventoryMovement for Django admin. These registrations expose ordinary admin model-form write paths; this branch has no dedicated `commerce/services.py` or Commerce service-layer transaction API.
+- `commerce/tests.py` currently verifies model ownership contracts and index-name limits. It does not exercise FK concurrency, cross-row CommercialPackage same-variant races, or Runtime-principal lock behavior.
+- `CommercialPackage.save()` calls `full_clean()`; its validation follows StoreOffer → StoreProduct → ProductVariant and VariantPackage → ProductVariant. This is a multi-row read validation before save, not a database-level cross-table constraint. Concurrent changes to the referenced StoreProduct or VariantPackage can therefore invalidate the assumption unless writer coordination or a database-enforced design is added and tested. No such concurrency proof is present in this pass.
+- `stores/views.py::add_product` and `product_edit` operate on `stores.models.Product`, a legacy store-owned product table with its own `store`, `category`, name/price/stock fields. It is **not** `commerce.StoreProduct` and is **not** `catalog.Product`. Do not infer that these storefront views exercise the Commerce → Catalog FK edge or the Catalog Product identity service. They are a separate legacy product path.
+- `stores/services.py` and `stores/review_services.py` lock Store/User/StoreMembership/StoreEditRequest records, not Commerce StoreProduct/StoreOffer/CommercialPackage rows in the inspected callsites.
+
+Consequently, the current Commerce write surface evidenced here is Django admin plus model save/full_clean behavior and any future external caller; no production service endpoint or transaction contract has been established. The next concurrency investigation must explicitly test admin/model writes and any actual external callsites discovered later. This remains a bounded source observation, not a claim that all possible callers have been enumerated.
