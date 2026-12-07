@@ -1182,3 +1182,12 @@ PR #21 merge decision: hold for now. The current Draft head has no check runs/st
 ### Commerce writer-path clarification — 2026-12-07
 
 Follow-up inspection confirms Commerce models are exposed through Django admin registrations; no dedicated `commerce/services.py` exists in this branch. Existing Commerce tests cover ownership contracts/index names, not FK concurrency or the CommercialPackage same-variant race. Also, `stores.views.add_product/product_edit` operate on the separate legacy `stores.models.Product`, not `commerce.StoreProduct` or `catalog.Product`. See section 8 of the [Dynamic Registry and Commerce FK Expansion report](reports/CATALOG_C8_1_DYNAMIC_REGISTRY_COMMERCE_FK_EXPANSION_2026-12-07.md). Commerce admin/model write paths and any actual external callsites remain to be tested; no Runtime lock/privilege conclusion follows.
+
+
+## 2026-12-07 — C8.1 DQ-10-B authority reconciliation
+
+The consolidated [Catalog/Commerce Decision Register](decisions/CATALOG_COMMERCE_DECISION_REGISTER.md) records **DQ-10-B — APPROVED (2026-11-22)**. This selects typed, operation/table-specific SECURITY DEFINER lock coordinators and signed write operations; fixed safe search_path; non-login verifier ownership; locks held in the caller's outer transaction; post-lock security-state revalidation; exact Runtime EXECUTE grants; and verifier-owned trigger-maintained writes. Broad table UPDATE grants must not be introduced merely to support ORM select_for_update().
+
+This supersedes prior roadmap notes that DQ-10 remained unresolved or that no canonical DQ-10 record existed. DQ-10-B and F-01 are distinct identifiers. Where F-01's candidate alternatives conflict with DQ-10-B, the later approved DQ-10-B decision governs. Any remaining F-01 work is implementation-contract reconciliation, not an open owner choice between those alternatives. See [DQ-10-B authority reconciliation](reports/CATALOG_C8_1_DQ10_B_AUTHORITY_RECONCILIATION_2026-12-07.md).
+
+**Current disposition:** C8.1 remains OPEN / BLOCKING — NO-GO because implementation and acceptance are incomplete. The 73 ORM lock callsites, trigger invoker writes, cross-app Media/Commerce dependencies, fixed coordinator coverage, exact EXECUTE/sequence ACLs, deferred-FK/unique waits, positive Runtime and negative direct-DML proof still require operation-specific closure. C8.2 remains blocked. No target DB, grants, roles, keys, feature flag or deployment changed. PR #21 remains OPEN / DRAFT / NOT MERGED; hold merge until exact-head CI and review evidence exist.
