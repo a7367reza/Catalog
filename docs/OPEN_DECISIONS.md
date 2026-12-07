@@ -358,3 +358,14 @@ Owner/product policy is required before implementation:
 6. Keep Outbox delivery worker design separate from domain event append and require a separate exact privilege contract.
 
 No event types or callsites are authorized by this open entry. DQ-10-B remains approved. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked.
+
+
+## C8.1 Signed Product Create SQL ledger versus Catalog Audit / Outbox — CLASSIFIED; domain-event policy OPEN
+
+The source reconciliation in [C8.1 Signed Product Create SQL Audit / Outcome Reconciliation](reports/CATALOG_C8_1_SIGNED_PRODUCT_CREATE_SQL_AUDIT_OUTCOME_RECONCILIATION_2026-12-07.md) confirms that the successful signed Product Create operation already records an append-only command, nonce and outcome triplet in one transaction. The records bind actor, operation, target Category, request digest, signer key, envelope digest, signed scope/window, transaction/session metadata, and the resulting Product plus exact INITIAL Category-history ID. A deferred constraint prevents incomplete command commits. Runtime has only the exact signed consume EXECUTE entry point and no direct ledger table/API privileges.
+
+**Classification:** this is the authoritative security-command audit trail for successful Signed Product Create. It is not a Catalog domain Audit/Outbox event: there is no `CatalogAuditEvent`, `CatalogOutboxEvent`, Product-created event type, or delivery worker on this path. The Product-create payload contains only a correlation UUID; the target Category is a separate command field. Failed/aborted commands do not leave committed ledger rows.
+
+**Open owner/product policy:** decide whether Product creation additionally requires a business/domain event for Catalog audit consumers or downstream subscribers. Recommendation: do not duplicate command metadata in a generic second Audit row. Add a typed Product-created domain event only if a concrete business-audit or downstream-consumer requirement exists; if required, append it within the same verifier-owned transaction through a narrowly typed writer path, never as a post-return Django append. Failed-attempt telemetry and Outbox delivery-worker design remain separate requirements.
+
+No event type, SQL writer, grant, worker, or rollout is authorized by this classification. DQ-10-B remains approved. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked; `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`.
