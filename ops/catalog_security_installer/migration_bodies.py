@@ -35,6 +35,19 @@ def last_definition(function_name):
     return found
 
 
+def last_definition_before(function_name, migration_prefix):
+    """Return the last forward definition before the named migration file prefix."""
+    found = None
+    for path in sorted(MIGRATIONS.glob("[0-9][0-9][0-9][0-9]_*.py")):
+        if path.name >= migration_prefix:
+            break
+        text = forward_text(path)
+        for match in _DEF.finditer(text):
+            if match.group("name") == function_name:
+                found = (path.name, match.group("head"), match.group("body"))
+    return found
+
+
 def body_sha256(function_name):
     found = last_definition(function_name)
     if found is None:
