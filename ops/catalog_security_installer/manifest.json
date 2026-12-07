@@ -22,7 +22,7 @@
     "guc": "pgsodium.enable_event_trigger",
     "guc_value": "off"
   },
-  "description": "F1 catalog_security Installer v5: v4 (roles, key registry, ledgers, signed-command verification and execution; Feature Flag stays OFF, D4 not executed) plus (F-A) the pgsodium hardening as part of the contract: PUBLIC has no USAGE on schema pgsodium and no EXECUTE on any pgsodium function, the verifier alone holds USAGE on the schema and EXECUTE on crypto_sign_verify_detached(bytea,bytea,bytea), the Runtime has no pgsodium access, and any other ACL (including one re-issued by ALTER EXTENSION pgsodium UPDATE) is drift; and (F-B) an exact, versioned allow-list of the only five CHECK definitions that pg_restore re-parenthesises (associativity of AND), every other constraint difference stays drift.",
+  "description": "F1 catalog_security Installer v6: immutable v5 predecessor with exact migration-0050 compatibility preflight and selected-manifest verification; no role or membership delta. Retains the v5 F-A pgsodium hardening and F-B exact restore-equivalent CHECK allow-list. Feature Flag stays OFF; D4 not executed.",
   "domain_tables": [
     {
       "columns": [
@@ -122,8 +122,8 @@
   },
   "files": {
     "sql/010_roles.sql": "978ea3e7ef222362cfa5196bb4044885a3a710eeac30041a7248a6e6f84c44c0",
-    "sql/020_objects.sql": "06f36baefefa3e26a9aa15b27e5f276a6f24dc2aed6cb55faf8ac771a0486340",
-    "sql/900_verify.sql": "9d8401041af55b28966af4f527b97a433ce88acf5422ec5af9cb86660dc945a2"
+    "sql/020_objects.sql": "99066c26f752673a119249936b5b923a46b95010a419ca1978fd8cc6e9eca9e3",
+    "sql/900_verify.sql": "5e51a6737cfe8560a1cdfcba64e8b95e27b96ca4f4858c4124049ac34357da68"
   },
   "functions": [
     {
@@ -177,7 +177,7 @@
     {
       "acl": [],
       "args": "",
-      "body_sha256": "58145e0b8e58a106473751573f3fda655ab22b2d877d60d2186f42d76bea539f",
+      "body_sha256": "d0ca0f3863c9ddfb66f896b6491b343278300fcab350188a101ce2983156e514",
       "config": [],
       "language": "plpgsql",
       "name": "catalog_product_category_assignment_insert_guard_fn",
@@ -601,7 +601,7 @@
       "volatility": "v"
     }
   ],
-  "installer_version": 5,
+  "installer_version": 6,
   "managed_trigger_function": {
     "args": "",
     "body_sha256": "0910282b243c72abf82cbdfd73d3997dfc9b01187008daa37d7a5457789c131c",
@@ -636,11 +636,15 @@
     "verifier": "pinmarket_verifier",
     "writer": "pinmarket_initial_history_writer"
   },
-  "previous_manifest_sha256": "cb51382a93fddc8ed15c5ef838f27667015b361753814811d65a5a68b814623b",
+  "previous_manifest_sha256": "4060e6e551e38965a542b3b9ffb04aa739e325aecf56f87b2fa3013431f8ad39",
   "required_migrations": [
     {
       "app": "catalog",
       "name": "0044_legacy_attribute_value_trigger_table_safe_guards"
+    },
+    {
+      "app": "catalog",
+      "name": "0050_product_category_assignment_lock_order"
     }
   ],
   "restore_equivalent_constraints": [

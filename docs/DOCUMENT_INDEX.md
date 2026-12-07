@@ -91,6 +91,7 @@ The roadmap controls sequencing, not product authority. The state file is a snap
 - [C8.1 Product Category Assignment / Transfer writer trace — 2026-12-07](reports/CATALOG_C8_1_PRODUCT_CATEGORY_ASSIGNMENT_TRANSFER_WRITER_TRACE_2026-12-07.md) — Product AFTER INSERT dependent history write, transfer trigger/decision path, and application writer gap.
 
 - [C8.1 Signed Product Create verifier / trigger trace — 2026-12-07](reports/CATALOG_C8_1_SIGNED_PRODUCT_CREATE_VERIFIER_TRIGGER_TRACE_2026-12-07.md) — signed adapter, verifier lock/write sequence, Installer-managed history-writer role and real-schema acceptance references.
+- [C8.1 Runtime capability reconciliation checkpoint — 2026-12-07](reports/CATALOG_C8_1_RUNTIME_CAPABILITY_RECONCILIATION_CHECKPOINT_2026-12-07.md) — reconciles the current F1 integrated PASS with remaining Runtime row-lock, routine, sequence, trigger and deferred-FK evidence gaps.
 
 - [C8.1 Signed Product Create acceptance dispatch blocker — 2026-12-07](reports/CATALOG_C8_1_SIGNED_PRODUCT_CREATE_ACCEPTANCE_DISPATCH_BLOCKER_2026-12-07.md) — manual Actions workflow could not be dispatched through the available session tools; records the required owner action and evidence boundary.
 
@@ -99,5 +100,51 @@ The roadmap controls sequencing, not product authority. The state file is a snap
 - [F1 Installer v6 versioning and migration-0050 compatibility design review — 2026-12-07](reports/CATALOG_F1_INSTALLER_V6_VERSIONING_DESIGN_REVIEW_2026-12-07.md) — immutable v5 predecessor requirements, exact compatibility preflight needed for migration 0050, and separate Commerce index migration gates.
 - [F1 Installer v6 Pre-upgrade Compatibility Contract](design/F1_INSTALLER_V6_PREUPGRADE_COMPATIBILITY_CONTRACT.md) — exact immutable-v5 predecessor checks, migration-0050 one-function compatibility overlay, transaction boundary, supported upgrade paths, and acceptance test matrix.
 
+- [F1 Installer v6 implementation and CI repair checkpoint — 2026-12-07](reports/CATALOG_F1_INSTALLER_V6_IMPLEMENTATION_CHECKPOINT_2026-12-07.md) — implementation scope, CI repair history, passing synthetic/real-schema suites, and the remaining Commerce/Django integration blocker.
 
-- [F1 remediation implementation checkpoint — 2026-12-07](reports/CATALOG_F1_REMEDIATION_IMPLEMENTATION_CHECKPOINT_2026-12-07.md) — owner authorization, Commerce PR #19 scope, focused PostgreSQL acceptance runs 47786600086 / 47786977943 (including reverse/forward migration verification), and Installer v6 implementation status.
+
+- [F1 remediation implementation checkpoint — 2026-12-07](reports/CATALOG_F1_REMEDIATION_IMPLEMENTATION_CHECKPOINT_2026-12-07.md) — Commerce reversible index migration, scoped PostgreSQL acceptance evidence, and implementation boundaries.
+
+- [C8.1 Runtime Sequence and Routine Reconciliation — 2026-12-07](reports/CATALOG_C8_1_RUNTIME_SEQUENCE_ROUTINE_RECONCILIATION_2026-12-07.md) — exact 49-sequence consumer map, five non-trigger routine classifications, current Installer role boundary and unresolved F-01/DQ-10 trust decision.
+- [C8.1 49-sequence consumer map — 2026-12-07](reports/data/CATALOG_C8_1_SEQUENCE_CONSUMER_RECONCILIATION_2026-12-07.csv) — source-observed consumer entrypoints and privilege evidence for every captured identity sequence.
+
+- [C8.1 ORM Row-Lock Callsite Inventory — 2026-12-07](reports/CATALOG_C8_1_ORM_ROW_LOCK_CALLSITE_INVENTORY_2026-12-07.md) — 73 explicit Django row-lock callsites across 12 service modules; records dynamic model families, joined-row and trigger-SQL gaps.
+- [C8.1 ORM SELECT FOR UPDATE callsite map — 2026-12-07](reports/data/CATALOG_C8_1_ORM_SELECT_FOR_UPDATE_CALLSITE_MAP_2026-12-07.csv) — machine-readable source path, line, function, queryset expression, model family and lock mode for all 73 callsites.
+
+- [C8.1 Lock-Target Expansion Checkpoint — 2026-12-07](reports/CATALOG_C8_1_LOCK_TARGET_EXPANSION_CHECKPOINT_2026-12-07.md) — concrete ORM dynamic families, cross-app media locks, Catalog/Measurement trigger locks and Installer verifier lock routines; remaining caller-specific and SQL-capture gaps.
+
+- [C8.1 Dynamic Registry and Commerce FK Expansion — 2026-12-07](reports/CATALOG_C8_1_DYNAMIC_REGISTRY_COMMERCE_FK_EXPANSION_2026-12-07.md) — exact Publication/Relationship/Authorization dynamic registries and Commerce-to-Catalog FK wait dependencies; PR #21 merge gate.
+
+
+- [C8.1 DQ-10-B Authority Reconciliation — 2026-12-07](reports/CATALOG_C8_1_DQ10_B_AUTHORITY_RECONCILIATION_2026-12-07.md) — confirms the canonical approved Runtime lock/write architecture decision and corrects stale DQ-10/F-01 status references; implementation and C8.1 acceptance remain open.
+
+
+- [C8.1 Operation-to-Coordinator Coverage Matrix — 2026-12-07](reports/CATALOG_C8_1_OPERATION_COORDINATOR_COVERAGE_MATRIX_2026-12-07.md) — maps 73 ORM lock callsites into 12 operation families and distinguishes the single evidenced Product Create verifier operation from remaining uncovered service families.
+
+
+## C8.1 operation-contract evidence — 2026-12-07
+
+- [Typed AUTH, Scope, Revision and Publication Operation Contracts](reports/CATALOG_C8_1_TYPED_OPERATION_CONTRACTS_AUTH_REVISION_PUBLICATION_2026-12-07.md) — operation-level typed input, Actor/scope binding, current lock sequence, mutation, Audit and missing acceptance evidence.
+
+
+## C8.1 AUTH / Scope lock evidence — 2026-12-07
+
+- [AUTH / Scope Lock-Graph Reconciliation and SQL Capture](reports/CATALOG_C8_1_AUTH_SCOPE_LOCK_GRAPH_RECONCILIATION_2026-12-07.md) — corrected Grant/Revoke deadlock analysis, existing PostgreSQL concurrency-test inventory, new generated-SQL capture tests, and remaining cross-scope authority/active-user acceptance.
+- [C8.1 Authorization / Scope PostgreSQL CI coverage checkpoint](reports/CATALOG_C8_1_AUTH_SCOPE_POSTGRES_CI_COVERAGE_2026-12-07.md) — test-selection expansion and final successful PostgreSQL execution evidence for generated-SQL, Scope, Batch Permission, Attribute Scope, Revoke and both cross-Scope Grant/Revoke schedules.
+
+
+- The C8.1 PostgreSQL CI failure diagnosis report also records the User.is_active lifecycle writer audit and the unresolved Grant pre-lock active-state contract; do not infer a User row-lock protocol from the Catalog bootstrap command.
+
+- [C8.1 PostgreSQL CI failure diagnosis and cross-Scope authorization concurrency tests — 2026-12-07](reports/CATALOG_C8_1_POSTGRES_CI_FAILURE_DIAGNOSIS_2026-12-07.md) — includes the final successful PostgreSQL CI run, passing two-order Grant/Revoke tests, Installer suite counts, and remaining C8.1 boundaries.
+
+
+- [C8.1 Audit / Outbox Typed Coordinator Contract Reconciliation — 2026-12-07](reports/CATALOG_C8_1_AUDIT_OUTBOX_TYPED_COORDINATOR_CONTRACT_2026-12-07.md) — maps atomic Audit/Outbox append, event registry and persistence guards to DQ-10-B; records Revision event coverage gaps and the absent/undefined delivery worker boundary.
+
+ 
+- [C8.1 Domain Mutation Audit / Outbox Coverage Matrix — 2026-12-07](reports/CATALOG_C8_1_DOMAIN_MUTATION_AUDIT_OUTBOX_COVERAGE_2026-12-07.md) — operation-by-operation callsite/registry coverage, policy gaps and unimplemented Category Transfer / delivery boundaries.
+
+
+- [C8.1 Signed Product Create SQL Audit / Outcome Reconciliation — 2026-12-07](reports/CATALOG_C8_1_SIGNED_PRODUCT_CREATE_SQL_AUDIT_OUTCOME_RECONCILIATION_2026-12-07.md) — classifies the append-only command/nonce/outcome ledger as successful security-command audit evidence, distinguishes it from Catalog domain Audit/Outbox, and records the exact PostgreSQL 18 CI evidence and remaining policy boundary.
+
+
+- [C8.1 Runtime Effective-Privilege Closure — Manifest and Verifier Gap — 2026-12-07](reports/CATALOG_C8_1_RUNTIME_EFFECTIVE_PRIVILEGE_VERIFIER_GAP_2026-12-07.md) — distinguishes explicit Runtime ACL census from effective PUBLIC/membership privileges; records the 49-table, 49-sequence, 93-routine verifier coverage gap and safe implementation sequence.

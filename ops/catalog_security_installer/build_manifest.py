@@ -100,7 +100,7 @@ EXTENSION_ACL = {
 def previous_sha():
     sys.path.insert(0, str(HERE.parents[1]))
     from ops.catalog_security_installer.installer import canonical_sha256
-    return canonical_sha256(json.loads((HERE / "manifest_v4.json").read_text(encoding="utf-8")))
+    return canonical_sha256(json.loads((HERE / "manifest_v5.json").read_text(encoding="utf-8")))
 
 
 # Catalog structure of the managed tables as deparsed by PostgreSQL (columns, constraints, non-constraint indexes).
@@ -264,9 +264,9 @@ def build():
     deny_key_fns = [{"kind": "function", "object": REG_SIG, "privilege": "EXECUTE"},
                     {"kind": "function", "object": TRN_SIG, "privilege": "EXECUTE"}]
     manifest = {
-        "installer_version": 5,
+        "installer_version": 6,
         "previous_manifest_sha256": previous_sha(),
-        "description": "F1 catalog_security Installer v5: v4 (roles, key registry, ledgers, signed-command verification and execution; Feature Flag stays OFF, D4 not executed) plus (F-A) the pgsodium hardening as part of the contract: PUBLIC has no USAGE on schema pgsodium and no EXECUTE on any pgsodium function, the verifier alone holds USAGE on the schema and EXECUTE on crypto_sign_verify_detached(bytea,bytea,bytea), the Runtime has no pgsodium access, and any other ACL (including one re-issued by ALTER EXTENSION pgsodium UPDATE) is drift; and (F-B) an exact, versioned allow-list of the only five CHECK definitions that pg_restore re-parenthesises (associativity of AND), every other constraint difference stays drift.",
+        "description": "F1 catalog_security Installer v6: immutable v5 predecessor with exact migration-0050 compatibility preflight and selected-manifest verification; no role or membership delta. Retains the v5 F-A pgsodium hardening and F-B exact restore-equivalent CHECK allow-list. Feature Flag stays OFF; D4 not executed.",
         "names": {"owner": OWNER, "migrator": MIGRATOR, "runtime": RUNTIME, "verifier": VERIFIER,
                   "writer": WRITER, "key_admin": KEY_ADMIN, "key_registry": KEY_REGISTRY, "command_ledger": LEDGER},
         "roles": [
@@ -284,7 +284,8 @@ def build():
             {"role": OWNER, "member": MIGRATOR, "admin": False, "inherit": False, "set": True, "required": True},
             {"role": KEY_ADMIN, "member": OPERATOR, "admin": False, "inherit": False, "set": True, "required": False},
         ],
-        "required_migrations": [{"app": "catalog", "name": "0044_legacy_attribute_value_trigger_table_safe_guards"}],
+        "required_migrations": [{"app": "catalog", "name": "0044_legacy_attribute_value_trigger_table_safe_guards"},
+                               {"app": "catalog", "name": "0050_product_category_assignment_lock_order"}],
         "domain_tables": [
             {"name": "catalog_product", "columns": ["id", "created_at", "created_by_id", "category_id", "lifecycle_status"]},
             {"name": "catalog_productcategoryassignment", "columns": ["id", "product_id", "assignment_type"]},

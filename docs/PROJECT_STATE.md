@@ -212,26 +212,232 @@ The independent Commerce fix must be a new reversible migration renaming all fiv
 See [F1 Installer v6 versioning design review](reports/CATALOG_F1_INSTALLER_V6_VERSIONING_DESIGN_REVIEW_2026-12-07.md). No code/tests/DB operations were performed in this checkpoint. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved; feature flag remains disabled. Next: close and review the v5 predecessor compatibility contract before implementation.
 
 
-## 2026-12-07 — Owner authorized F1 remediation implementation
+## 10. F1 Installer v6 implementation checkpoint — 2026-12-07
 
-The owner explicitly approved the two isolated work packages: forward Installer v6 under the immutable-v5 compatibility contract, and a separate reversible Commerce index rename migration. This does not authorize target database operations, deployment, or feature-flag enablement.
+Owner authorization has been given for the separate Installer v6 implementation work package. The isolated branch `f1/installer-v6-implementation` preserves the v5 predecessor package and implements the narrowly scoped migration-0050 compatibility preflight, selected-manifest verification, v6 state transition and no-role-delta constraint. It also adds v6 tests to synthetic and real migrated-schema acceptance commands.
 
-Commerce changes are in Draft [PR #19](https://github.com/a7367reza/Catalog/pull/19), head `ab23380af2ce857e366838d0c663d295153ab9b6`. The PR updates the five index names in `commerce/models.py`, adds `commerce/migrations/0004_rename_overlength_indexes.py`, adds a focused model metadata test, removes the temporary CI exception for `models.E034`, and selects the focused PostgreSQL test. `0001_initial.py` is unchanged. No workflow run/status was available and no local tests were executed; migration and test acceptance remain pending.
+The first implementation run [47793461385](https://github.com/a7367reza/Catalog/actions/runs/47793461385) failed (synthetic: 368 tests, 4 failures/6 errors/1 skipped; real schema: 318 tests, 2 failures/13 errors/16 skipped). The downloaded logs exposed fixture/harness defects; follow-up fixes are recorded in [the implementation checkpoint report](reports/CATALOG_F1_INSTALLER_V6_IMPLEMENTATION_CHECKPOINT_2026-12-07.md). At the time of this historical checkpoint, follow-up run [47798720189](https://github.com/a7367reza/Catalog/actions/runs/47798720189) was still in progress. Its completed result is recorded in §11 below; this pending status is superseded.
 
-Installer v6 is authorized but has not yet been implemented. Current v5 package artifacts remain unchanged. No target DB, roles, grants, triggers, keys, feature flags, or deployments were touched. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved.
+The Commerce index rename remains a separate blocker and is not included in the Installer branch. No target DB, role/grant, key, feature flag, deployment or staging/production environment was touched. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved; `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`. **Historical next action (superseded):** review the pending run. See §11 for the completed run result and current integration gate.
 
 
-## 11. F1 remediation execution checkpoint — 2026-12-07
+## 11. F1 Installer v6 follow-up CI result — 2026-12-07
 
-Owner-authorized Commerce remediation is implemented in Draft [PR #19](https://github.com/a7367reza/Catalog/pull/19), branch `catalog-test-run/commerce-index-names`. It renames the five overlength indexes through Commerce migration `0004_rename_overlength_indexes`, aligns `commerce/models.py`, adds focused metadata tests, and keeps `commerce/migrations/0001_initial.py` unchanged.
+Run [47798720189](https://github.com/a7367reza/Catalog/actions/runs/47798720189) completed on code SHA `75b36710c6d0619a706407591e0222e065892f23`. Static Installer tests, the synthetic PostgreSQL suite (job `146560877225`), and the real Django-migrated-schema suite (job `146560876701`) passed. The real-schema path completed role setup, Django migrations, CLI install/verify/re-install/verify and Phase 4 integration tests. Artifacts `16050712730` and `16050243255` were uploaded.
 
-**Exact CI evidence:**
-- [Run 47786600086](https://github.com/a7367reza/Catalog/actions/runs/47786600086), SHA `24c914042411667e3eb37a9f22d1cef5e344ba41`: Django checks, migration-state check, fresh PostgreSQL 18 / PostGIS 3.6 migration application, and `CommerceModelContractTests` passed (2 tests).
-- [Run 47786977943](https://github.com/a7367reza/Catalog/actions/runs/47786977943), SHA `4d3e56bcb5c69e37bb0aff1594f80925ddf6d1f7`: all of the above passed again; an explicit CI step also reversed Commerce 0004 to 0003, verified all five original index names, reapplied 0004, and verified all five shortened names. Two focused Commerce tests passed.
-- The full Catalog/Measurement regression was skipped in both focused runs. A non-fatal GDAL 3.8.4 `gis.W001` warning remains in the CI environment.
+The Django job (job `146560877252`) failed before the targeted tests at `manage.py check` because of exactly five Commerce `models.E034` index-name violations. Independent signer, signed-command and Runtime adapter E2E were not completed. The failure is attributable to the separately scoped Commerce index migration, not a demonstrated failure in the passing Installer synthetic/real-schema suites. PR #19 remains Draft and unmerged; its scoped PostgreSQL forward/reverse migration, Django checks, migration-state check and Commerce model tests (2/2) passed. Integration and full F1 acceptance remain pending.
 
-**Commerce disposition:** scoped PostgreSQL CI acceptance PASS; PR #19 remains Draft pending review/merge. The evidence is from disposable CI only, not a target database or deployment.
+**Current status:** Installer v6 implementation is partially verified; overall F1 is BLOCKED / NOT ACCEPTED. Keep PR #21 Draft. After PR #19 is integrated through normal review, run the complete workflow against the exact resulting SHA and inspect all logs/artifacts. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved; `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`. No target DB or deployment action occurred.
 
-**Installer disposition:** Installer v6 is authorized under the immutable-v5 contract but implementation has not yet been committed. The v5 manifest/SQL package remains unchanged. Continue v6 separately; preserve v5 byte-for-byte and run the full required synthetic, real-schema, rollback, signed-command and Runtime adapter acceptance before claiming F1 completion.
+## 12. Commerce prerequisite review status — 2026-12-07
 
-**Unchanged project gates:** C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved; `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`. No target DB, role/grant, key, feature flag or deployment operation occurred.
+PR #19 is **Ready for review**, open and unmerged. Exact changed-file enumeration confirms `commerce/migrations/0001_initial.py` is untouched. Both targeted PostgreSQL runs 47786600086 and 47786977943 passed; run 47786977943 includes explicit reverse/forward index-name verification. This does not authorize merging or target-database migration. PR #21 remains Draft and overall F1 acceptance remains BLOCKED / NOT ACCEPTED pending reviewed integration and full exact-SHA acceptance.
+
+
+## Commerce PR #19 merged and integrated into Installer branch — 2026-12-07
+
+The repository owner explicitly authorized the merge. Commerce PR [#19](https://github.com/a7367reza/Catalog/pull/19) was successfully squash-merged into `main` as commit `5a6ccd019de8115b7799a325c15b81fc1606a818`. It is CLOSED / MERGED. The five-index reversible migration, model state, focused tests, and PostgreSQL workflow correction have now also been integrated into `f1/installer-v6-implementation` as a separate sequence of commits; no direct changes were made to `main` after the PR merge.
+
+Integrated files:
+- `.github/catalog-test-trigger.txt`
+- `.github/workflows/catalog-postgres-tests.yml`
+- `commerce/models.py`
+- `commerce/migrations/0004_rename_overlength_indexes.py`
+- `commerce/tests.py`
+
+The transfer preserves the PR implementation: five shortened index names, reversible Commerce 0004 RenameIndex operations, model metadata assertions, and CI verification of reverse-to-0003 / forward-to-0004. `commerce/migrations/0001_initial.py` remains unchanged. The workflow no longer suppresses the five `models.E034` errors and verifies old/new index names in disposable PostgreSQL.
+
+The Commerce evidence remains scoped to runs [47786600086](https://github.com/a7367reza/Catalog/actions/runs/47786600086) and [47786977943](https://github.com/a7367reza/Catalog/actions/runs/47786977943), both successful on their recorded PR commits; the full Catalog/Measurement regression was skipped. **No new tests have yet been run on the combined Installer branch.** The next mandatory step is a full F1 workflow on the exact combined branch SHA, including static, synthetic PostgreSQL, real migrated-schema, Django, signer, signed-command and Runtime adapter coverage, with logs/artifacts reviewed.
+
+Installer PR [#21](https://github.com/a7367reza/Catalog/pull/21) remains OPEN / DRAFT / NOT MERGED. Do not merge it until exact-SHA integrated acceptance passes. `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`; no target database, staging/production environment, role/grant, key or deployment was touched. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved.
+
+
+## 2026-12-07 — Current repository state reconciliation
+
+- Official repository/default branch: `a7367reza/Catalog` / `main`.
+- Current working branch: `f1/installer-v6-implementation`.
+- PR #21: OPEN / DRAFT / NOT MERGED; current pre-documentation head `395c3c2036745c6c8a8977394f536ee854774205`; base main `5a6ccd019de8115b7799a325c15b81fc1606a818`.
+- F1 integrated acceptance: workflow [47805569218](https://github.com/a7367reza/Catalog/actions/runs/47805569218) SUCCESS; all three jobs PASS on tested code SHA `31435d741c205c68a2c12af369c26033e4314220`. The compare to the branch head shows only workflow/documentation changes after that tested source snapshot.
+- F1 Installer v6 + Commerce is CI-accepted at that scope only. No staging/production or target DB qualification is implied.
+- Catalog C8.1: OPEN / BLOCKING — NO-GO. C8.2 blocked. C8.3 and C9 remain incomplete. DQ-10 unresolved.
+- Remaining C8.1 work: per-object Runtime table/column capability, ordinary `SELECT FOR UPDATE` privilege compatibility, 49 sequence consumer/privilege classification, 93 routine/PUBLIC EXECUTE disposition, trigger-dependent writes, and actual transaction-path/commit-time wait analysis for deferred FKs and partial unique indexes.
+- `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`; no target DB, role/grant, key, deployment or production state was touched.
+- This checkpoint is GitHub API-only. No local Working Tree was inspected and no tests/workflows were run for the documentation update.
+
+Next action: read-only Runtime capability / sequence / routine matrix reconciliation as defined in [the C8.1 checkpoint](reports/CATALOG_C8_1_RUNTIME_CAPABILITY_RECONCILIATION_CHECKPOINT_2026-12-07.md).
+
+## 2026-12-07 — C8.1 sequence / routine reconciliation checkpoint
+
+- Current working branch: f1/installer-v6-implementation.
+- PR #21 remains OPEN / DRAFT / NOT MERGED; latest branch head before this documentation batch: 09453901ba7930326064b384654aee3c471c4b48; base main remains 5a6ccd019de8115b7799a325c15b81fc1606a818.
+- Exact post-0050 inventory includes 49 Catalog/Measurement identity sequences. All 49 owner table/columns and source-observed insert consumers are now recorded in [the sequence CSV](reports/data/CATALOG_C8_1_SEQUENCE_CONSUMER_RECONCILIATION_2026-12-07.csv).
+- The sequence consumer map is not a grant decision. Disposable inventory: Runtime/Migrator/Verifier 0/49 direct sequence privileges; Owner 49/49. The Installer separately grants USAGE to the dedicated initial-history writer on the ProductCategoryAssignment sequence.
+- Five non-trigger-attached functions were reviewed: three trigger helpers and two residual trigger functions after replacement/table removal. All 93 routines were observed with effective PUBLIC EXECUTE through NULL proacl; no ACL was changed.
+- Current F1 Installer v6 + Commerce workflow [47805569218](https://github.com/a7367reza/Catalog/actions/runs/47805569218) passed all three jobs on tested source SHA 31435d741c205c68a2c12af369c26033e4314220. This proves the tested signed Product-create path only, not general Runtime ORM workflows.
+- F-01 remains an unresolved trust-boundary conflict (Runtime-callable signed API vs separate Governance executor). DQ-10 remains unresolved; the reviewed docs/decisions/ directory has no dedicated DQ-10 record, and the two identifiers must not be conflated.
+- C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; C8.3/C9 incomplete. CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0.
+- No tests/workflows were run for this documentation/source reconciliation. No code, SQL, migration, DB, role/grant, ACL, key or deployment changed.
+
+Next: finish operation-to-column / lock-target mapping and present the F-01/DQ-10 decision alternatives for owner review. See [the sequence/routine report](reports/CATALOG_C8_1_RUNTIME_SEQUENCE_ROUTINE_RECONCILIATION_2026-12-07.md).
+
+
+## 2026-12-07 — ORM row-lock callsite inventory
+
+- Static source scan found 73 Django select_for_update() callsites across 12 Catalog/Measurement service modules; exact rows are in [the CSV](reports/data/CATALOG_C8_1_ORM_SELECT_FOR_UPDATE_CALLSITE_MAP_2026-12-07.csv), analysis in [the report](reports/CATALOG_C8_1_ORM_ROW_LOCK_CALLSITE_INVENTORY_2026-12-07.md).
+- This proves the row-lock dependency is distributed across normal domain services, not isolated to Product Create. It does not complete the lock graph: dynamic model families, joined relations, trigger/raw SQL locks and cross-app MediaAsset/MediaDerivative remain open.
+- Every actual relation targeted by SELECT FOR UPDATE needs UPDATE privilege; the current F1 verifier's narrow column UPDATE grants are isolated to its NOLOGIN operation and do not grant Runtime ORM compatibility.
+- No tests ran; no code, grants, roles, SQL or database changed. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked.
+
+
+## 2026-12-07 — C8.1 lock-target expansion
+
+- Added [C8.1 Lock-Target Expansion Checkpoint](reports/CATALOG_C8_1_LOCK_TARGET_EXPANSION_CHECKPOINT_2026-12-07.md).
+- Expanded the 73-callsite inventory with concrete typed AttributeValue/owner families, dynamic publication/authorization targets, cross-app MediaAsset/MediaDerivative locks, Catalog trigger SQL (0038–0050), Measurement revision trigger locks/writes, and Installer SECURITY DEFINER lock routines.
+- Ordinary media service locks reach MediaAsset and MediaDerivative, outside the 49 Catalog/Measurement table inventory. Category Transfer, GTIN and typed AttributeValue triggers have additional invoker-context lock targets; Measurement revision triggers update MeasurementUnit state.
+- This remains source evidence, not a complete SQL lock graph or grant plan. Caller-specific privileges, default-query joined-row SQL capture, Commerce inbound writers and negative direct-DML proof remain open.
+- No tests/workflows ran. No application code, migrations, Installer SQL, roles, grants, ACLs, keys, feature flags, target databases or deployments changed.
+- C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10/F-01 unresolved; PR #21 OPEN / DRAFT / NOT MERGED; `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`.
+
+
+## 2026-12-07 — Dynamic registries and Commerce inbound FK evidence
+
+- Added [C8.1 Dynamic Registry and Commerce FK Expansion](reports/CATALOG_C8_1_DYNAMIC_REGISTRY_COMMERCE_FK_EXPANSION_2026-12-07.md).
+- Source-level closed registries: Publication has nine concrete revision targets; ProductRelationship has three typed endpoint levels; Authorization scope-target lock helper has an explicit supported target allowlist.
+- Commerce adds inbound FK dependencies into Catalog: StoreProduct → ProductVariant and CommercialPackage → VariantPackage, both PROTECT. Treat as FK integrity/key-share wait edges, not as explicit Commerce ORM `select_for_update()` calls. CommercialPackage same-variant validation is model-level `full_clean()`; concurrency safety remains unproven. Inventory remains deferred.
+- PR #21 is intentionally not merged yet: current Draft head has zero check runs/status contexts and no review records; passing integrated CI is on tested source SHA, not exact current head. Owner delegated merge timing; merge after exact-head CI/review, not before.
+- No tests/workflows ran for this source/documentation checkpoint. No code, SQL, roles, grants, ACLs, keys, flags, target DB or deployment changed. C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked.
+
+
+### Commerce writer-path clarification
+
+- Commerce admin registers StoreProduct, StoreOffer, CommercialPackage, Inventory and InventoryMovement; no dedicated Commerce service module was found. Current Commerce tests do not test FK concurrency or the CommercialPackage same-variant race.
+- Storefront `add_product/product_edit` use a distinct legacy `stores.models.Product`, not Commerce StoreProduct or Catalog Product. Do not conflate these product tables.
+- Commerce admin/model write paths and any external callsites remain to be exercised under the exact intended principal. No new privilege or architecture conclusion.
+
+
+## 2026-12-07 — DQ-10-B decision authority correction
+
+The current consolidated decision register explicitly records **DQ-10-B — APPROVED (2026-11-22)**. The approved direction is typed operation/table-specific SECURITY DEFINER lock coordinators plus signed write operations, fixed safe search_path, non-login verifier ownership, in-transaction locks, post-lock revalidation, exact Runtime EXECUTE grants, and verifier-owned trigger-maintained writes. Broad table UPDATE grants are not an acceptable workaround for ordinary ORM select_for_update().
+
+This corrects earlier state entries describing DQ-10 as unresolved or claiming no canonical record exists. DQ-10-B is distinct from F-01; where older F-01 candidate alternatives conflict, the approved DQ-10-B decision governs. Remaining F-01 work is implementation reconciliation only.
+
+C8.1 remains OPEN / BLOCKING — NO-GO: the architecture is approved, but complete per-operation coordinator coverage, trigger migration, exact role/ACL proof, positive Runtime workflows, negative direct-DML tests, global wait graph and verifier acceptance remain outstanding. C8.2 remains blocked. No security grants, database, feature flag, key or deployment changed. See [DQ-10-B authority reconciliation](reports/CATALOG_C8_1_DQ10_B_AUTHORITY_RECONCILIATION_2026-12-07.md).
+
+
+## 2026-12-07 — C8.1 operation coverage reconciliation
+
+The 73 ORM lock callsites have been reconciled into 12 logical operation families in [the Operation-to-Coordinator Coverage Matrix](reports/CATALOG_C8_1_OPERATION_COORDINATOR_COVERAGE_MATRIX_2026-12-07.md). Only the fixed signed Product Create entrypoint is currently evidenced as a Runtime operation. The other Catalog/Measurement service families have no evidenced fixed signed coordinator coverage in the reviewed Installer source. Trigger side effects, cross-app Media locks, Commerce deferred FK writers and commit-time waits remain part of C8.1.
+
+This is a coverage inventory, not a claim that 12 SQL functions should be created one-for-one. Each operation needs typed inputs, fixed lock order, Actor/scope revalidation, exact mutation, Audit/Outbox atomicity, verifier ownership and exact EXECUTE grants under approved DQ-10-B. No broad UPDATE grants or target DB changes were made. No tests ran for this documentation-only pass. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked.
+
+
+## 2026-12-07 — Typed AUTH / Revision / Publication contract checkpoint
+
+- Added [C8.1 Typed Operation Contract Freeze — AUTH, Scope, Revision and Publication](reports/CATALOG_C8_1_TYPED_OPERATION_CONTRACTS_AUTH_REVISION_PUBLICATION_2026-12-07.md).
+- Source-decomposed Scope create, Role grant/revoke, internal authorization checks, 12 Revision mutations, and Publication Group create/publish. Recorded typed inputs, Actor/scope, observed lock order, post-lock validation, mutation, Audit calls and acceptance gaps.
+- Material findings: grant/revoke Assignment lock-order mismatch needs resolution; Scope authority/missing-row races need concurrent proof; Revision operations have non-uniform identity/revision/MeasurementUnit lock sequences; explicit Audit/Outbox semantics are not uniform; Publication pointer/trigger ownership remains unproven.
+- Live GitHub baseline at review: main `5a6ccd019de8115b7799a325c15b81fc1606a818`; PR #21 head `26f73a2ab4814ed6b9212c5cd9390256b252fbd7`. PR body contained stale earlier HEAD metadata. At the inspected head there were no pull_request workflow runs, combined status contexts or review records. PR remains OPEN / DRAFT / NOT MERGED.
+- No generated SQL capture or tests ran. Documentation-only; no application code, migration, Installer SQL, role, grant, ACL, key, feature flag, target DB or deployment changed. `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`. C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked.
+
+
+### Audit / Outbox evidence refinement — 2026-12-07
+
+Follow-up source inspection verified that `record_catalog_event` is `transaction.atomic` and creates/reuses both immutable Audit and idempotent Outbox rows. Scope create, Role grant/revoke and Publication Group create/publish call it. The remaining gap is missing/non-uniform explicit event calls in Revision creation and proof that the DB write path is compatible with the verifier-owned boundary. The typed-contract report was corrected; no tests or code changes were made.
+
+
+## 2026-12-07 — AUTH / Scope lock-graph evidence refinement
+
+- Added [C8.1 AUTH / Scope Lock-Graph Reconciliation and SQL Capture](reports/CATALOG_C8_1_AUTH_SCOPE_LOCK_GRAPH_RECONCILIATION_2026-12-07.md).
+- Corrected the prior characterization of Grant-vs-Revoke ordering: both paths lock target Scope first; differing Assignment lock sets alone do not prove a deadlock. Grant target is grantee-owned; authority row is grantor-owned. Cross-scope authority revocation revalidation remains unproven for Grant.
+- Existing PostgreSQL two-connection tests cover Scope identity prefix, authority revoke vs Scope lookup, concurrent same-target Scope creation, unique-index waits, batch permission ordering, and the Revoke historical deadlock schedule. Most are not in the current F1 workflow's explicit Django test command.
+- Added test-only `CatalogAuthorizationGeneratedSqlTests` for actual joined-query SQL capture and Assignment-only `FOR UPDATE OF` assertions. Tests are not executed and not yet wired into current CI selection.
+- Grantee `is_active` is checked before lock acquisition in Grant and is not explicitly locked; Actor/grantee active-state linearization needs a decision/test.
+- No tests or live SQL capture ran. No application behavior, migration, Installer SQL, role, grant, ACL, key, feature flag, target DB or deployment changed. `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`. C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked.
+## 2026-12-07 — Authorization / Scope PostgreSQL CI coverage
+
+- Expanded `.github/workflows/f1-provisioning-installer.yml` Django test selection to run generated-SQL lock-target assertions plus Batch Permission, Scope Assignment, Attribute Scope, and Revoke lock-order suites.
+- Exact run [47826406190](https://github.com/a7367reza/Catalog/actions/runs/47826406190) targets commit `aa895b0b4c8800d2e71a280606e8250cc8cdd46c`; status was still in progress at report time. Do not treat this as a test PASS until all jobs and the Django log are inspected.
+- Added [C8.1 Authorization / Scope PostgreSQL CI coverage checkpoint](reports/CATALOG_C8_1_AUTH_SCOPE_POSTGRES_CI_COVERAGE_2026-12-07.md).
+- Next: test Grant-vs-cross-Scope-authority-Revoke in both linearization orders; define grantee active-state semantics without assuming a User row-lock contract.
+- No runtime source, migrations, Installer SQL, role/grant/ACL, key, target DB, feature flag or deployment changed. `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`. C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked.
+## 2026-12-07 — PostgreSQL CI failure and correction
+
+- Diagnosed first expanded run [47826406190](https://github.com/a7367reza/Catalog/actions/runs/47826406190): synthetic and real-migrated Installer jobs PASS; Django job failed only because the new SQL-capture fixture referenced undefined `CatalogScopeType`. 44 other selected Django tests passed. The later signer and adapter E2E steps were skipped after the job failure.
+- Fixed the fixture in `catalog/test_governance.py` to use `"GLOBAL"`; fixed F1 push path filter to include governance tests and authorization service changes.
+- Reran failed Django job (attempt 2, job ID `146667949477`) and queued full run [47830617995](https://github.com/a7367reza/Catalog/actions/runs/47830617995) on HEAD `96ae974643954feb6d53085c72604d16f336fc6d`. Outcomes were pending/running at checkpoint time.
+- Report: [C8.1 PostgreSQL CI failure diagnosis](reports/CATALOG_C8_1_POSTGRES_CI_FAILURE_DIAGNOSIS_2026-12-07.md).
+- C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked. No runtime/security/database/deployment behavior changed.
+
+
+## 2026-12-07 — Cross-Scope authorization concurrency tests
+
+- Corrected the SQL-capture fixture fully: both scope types now use the established "GLOBAL" and "CATEGORY" literals; no CatalogScopeType references remain in catalog/test_governance.py.
+- Added two PostgreSQL two-connection tests for both Grant-vs-Global-Admin-authority-Revoke linearization orders. They assert real row-lock waiting, post-wait authorization behavior, Assignment state, and transactional Audit/Outbox effects.
+- Source commit: 63e4c123bb6dfbe8db6ed58d81aaa2cffef36f10.
+- Exact-SHA workflow [47832042085](https://github.com/a7367reza/Catalog/actions/runs/47832042085) was PENDING at last poll. No execution PASS is claimed. Run 47826406190 attempt 2 failed at the remaining CATEGORY fixture enum reference; both Installer jobs passed and 44 selected Django tests passed. Run 47830617995 is on an earlier SHA; run 47831884758 was cancelled after a newer push.
+- No runtime code, migration, Installer SQL/manifest, role/grant/ACL, key, target DB, feature flag or deployment changed. CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0.
+- Grantee is_active semantics remain an open decision pending User lifecycle writer/lock-order review. C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked.
+
+
+## 2026-12-07 — User active-state lifecycle source audit
+
+The User model has only a plain is_active BooleanField and no custom lifecycle method. UserAdmin updates it via the inherited Django admin save path; make_superuser explicitly reactivates it without an explicit row lock. UserManager exposes no active-state mutation API. Catalog bootstrap_catalog_admin locks User only for its own bootstrap check. No reviewed profile/authentication view mutates is_active. Thus no coordinated User lifecycle lock protocol or safe lock order is established.
+
+Grant's grantee is_active check remains pre-lock and is not revalidated. This is an OPEN contract question, not an approved request-start guarantee or a proven race-safe lifecycle. No User lock or runtime change was made.
+
+The two cross-Scope Grant/Revoke schedules are implemented but await PostgreSQL CI. Workflow [47832412144](https://github.com/a7367reza/Catalog/actions/runs/47832412144) targets trigger commit 3775c29f9b233e8d871c54f8b9b8688e1e4491e6 and was PENDING at latest poll. No PASS is claimed. C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked.
+
+
+## 2026-12-07 — Exact CI validation of cross-Scope Grant/Revoke
+
+Full workflow [47832412144](https://github.com/a7367reza/Catalog/actions/runs/47832412144) completed SUCCESS on SHA 3775c29f9b233e8d871c54f8b9b8688e1e4491e6, including source/test commit 63e4c123bb6dfbe8db6ed58d81aaa2cffef36f10. All three jobs passed:
+- Django/PostgreSQL selected authorization + signed Product Create suite: 48 tests, OK; both cross-Scope Grant/Revoke ordering tests passed.
+- Real-schema Django adapter E2E: 2 tests, OK.
+- Installer on real Django-migrated schema: 318 tests; job SUCCESS.
+- Installer on synthetic schema: 368 tests; job SUCCESS.
+
+Subsequent branch commits through pre-doc-update HEAD 58ab9afc91db601384bf61e88f37ba502e3787ab were documentation/PR metadata only, so the tested source is the current source. The execution gap for the two cross-Scope tests is closed. Grantee is_active semantics remain an OPEN contract decision pending a coordinated User lifecycle/lock-order design. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked. No runtime, migration, Installer SQL/manifest, role/grant/ACL, key, target DB, feature flag or deployment change; CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0.
+
+
+## 2026-12-07 — Audit / Outbox contract checkpoint
+
+The C8.1 Audit/Outbox boundary was reconciled against current branch source and approved DQ-10-B. See [C8.1 Audit / Outbox Typed Coordinator Contract Reconciliation](reports/CATALOG_C8_1_AUDIT_OUTBOX_TYPED_COORDINATOR_CONTRACT_2026-12-07.md).
+
+The existing `record_catalog_event` helper atomically creates/reuses an immutable Audit row and idempotent Outbox row with one event UUID, and validates closed action/event/payload contracts plus persisted-row semantics. It remains a Django service helper, not a verifier-owned Runtime trust boundary. Revision-create event coverage remains non-uniform/missing. No dedicated Outbox dispatcher/worker was found; delivery claim/lease/retry and worker privileges remain undefined and unauthorized.
+
+No tests/workflows were run in this documentation-only checkpoint. No code, SQL, migration, role, grant, ACL, key, feature flag, target database or deployment changed. `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`.
+
+**Current gate:** C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked. **Next:** complete per-operation event coverage across remaining domain mutations, preserving DQ-10-B and existing domain lock prefixes.
+
+ 
+## 2026-12-07 — Domain mutation Audit / Outbox coverage checkpoint
+
+Added [C8.1 Domain Mutation Audit / Outbox Coverage Matrix](reports/CATALOG_C8_1_DOMAIN_MUTATION_AUDIT_OUTBOX_COVERAGE_2026-12-07.md). Source-level review mapped mutation callsites to `EVENT_SPECS`. Existing callsites cover Review transitions, lifecycle submission/application, publication group/revision publication, and Media Usage add/remove. Category Transfer has registry-only event specs but no workflow service. Attribute Value, Relationship, Variant Package and most draft construction operations lack event callsites/specs. Media ingestion/rights review lack explicit events. Signed Product Create's adapter calls the SQL consume API directly; its SQL ledger/audit-equivalent behavior remains unclassified.
+
+No explicit owner-approved policy defining the audit boundary for draft construction and Attribute Value mutations was found in the decision register. No event expansion should be made until this is resolved. No tests/workflows run; no code, SQL, migration, privilege, key, feature flag, target DB or deployment changed.
+
+**Current gate:** C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked. **Next:** resolve audit-boundary policy and classify Product Create's SQL evidence before finalizing additional event contracts.
+
+
+## 2026-12-07 — Signed Product Create SQL audit/outcome classification
+
+The current Installer v6 signed Product Create path writes three linked append-only records — command, nonce and successful outcome — in the same caller transaction. The deferred completeness trigger prevents a command row from committing without both its nonce and outcome. Runtime receives only EXECUTE on `catalog_security.consume_signed_command`; it has no direct ledger table/API privileges. The verifier and command-ledger NOLOGIN principals remain separate, and the Product INITIAL Category history row is written through its separately constrained Installer-managed trigger identity.
+
+This is strong security-command audit evidence for successful execution, but it is not a Catalog domain Audit/Outbox event: there is no Catalog Audit row, Outbox row, Product-created event contract, or delivery worker on this path. The signed payload is only a correlation UUID, with the Category target represented separately. Failed/aborted attempts do not leave committed command-ledger records. See [the reconciliation report](reports/CATALOG_C8_1_SIGNED_PRODUCT_CREATE_SQL_AUDIT_OUTCOME_RECONCILIATION_2026-12-07.md).
+
+The relevant PostgreSQL 18 Actions run [47832412144](https://github.com/a7367reza/Catalog/actions/runs/47832412144) passed all three jobs on tested code SHA `3775c29f9b233e8d871c54f8b9b8688e1e4491e6`; the compare to current HEAD `38b0aa816ff82ef8f9b59891d2ed4f87e6b1d979` contains documentation-only changes. No tests were run in this documentation pass. No code, SQL, migration, role/grant/ACL, key, flag, target DB or deployment changed. `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`.
+
+**Current gate:** Signed Product Create SQL classification DONE; draft/value audit-boundary policy OPEN; C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked. The next technical acceptance work remains the per-object Runtime capability/ACL matrix, trigger-dependent writes, complete lock closure and global wait graph.
+
+
+## 2026-12-07 — Runtime effective ACL verifier coverage gap
+
+A current-source review of Installer v6 found that the manifest compares explicit non-owner ACL grants to `pinmarket_runtime` and checks PinMarket role memberships, but its effective negative checks are object-specific. The manifest's `domain_tables` covers eight relations, not all 49 Catalog/Measurement tables; `900_verify.sql` has no sequence denied-kind using `has_sequence_privilege`; and it does not globally enumerate public Catalog/Measurement routine EXECUTE or default PUBLIC ACL drift.
+
+The disposable post-0050 PostgreSQL capture reports Runtime 0/49 effective table privileges and 0/49 effective sequence privileges, but 93/93 routine EXECUTE via default PUBLIC behavior. This is not evidence of broad table DML in that capture; it is proof that direct ACL census and effective privilege closure are different checks. The real-schema Product Create negative tests cover selected Product/authority/ledger objects, not all 49 tables, 49 sequences and 93 routines.
+
+Three scalar routines are nested helpers called by invoker-security triggers and require careful EXECUTE treatment; two residual routines are orphaned legacy trigger functions with reverse-migration concerns. Do not blanket-revoke PUBLIC EXECUTE until those dependencies are proven. See [the full verifier-gap report](reports/CATALOG_C8_1_RUNTIME_EFFECTIVE_PRIVILEGE_VERIFIER_GAP_2026-12-07.md).
+
+No code, SQL, manifest, test, role, grant, ACL, key, flag, database or deployment changed; no tests were run in this source-only pass. `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`.
+
+**Current gate:** C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked. **Next:** implement manifest-driven effective table/sequence/routine privilege verification and PUBLIC/default-ACL drift tests without applying privilege changes.

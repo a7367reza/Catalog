@@ -781,6 +781,7 @@ V4_PKG = h.PKG / "tests" / "fixtures" / "installer_v4" / "manifest.json"
 
 @needs_db
 class UpgradeV3ToV4Tests(DbCase):
+    PRE_0050_SCHEMA = True
     """A genuine v3 estate (frozen v3 package, no pgsodium) is upgraded in place by the FROZEN v4 package (since Stage 7 the current package is v5)."""
 
     def install(self, **kw):
@@ -824,6 +825,7 @@ class UpgradeV3ToV4Tests(DbCase):
                                        "FROM pg_proc p WHERE p.pronamespace = 'catalog_security'::regnamespace OR p.proname = 'catalog_product_category_initial_assignment_fn') s"))
         other = h.fresh_db()
         self.addCleanup(h.drop_db, other)
+        self.restore_pre_0050(other)
         installer.install("objects", dsn=h.as_dsn(other), psql=h.PSQL, manifest_path=V4_PKG)
         self.assertEqual(h.q(h.SNAPSHOT_NOSTATE, other), h.q(h.SNAPSHOT_NOSTATE, self.db))
         snap = _snap(self.db)

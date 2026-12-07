@@ -3,9 +3,20 @@ name: F1 Provisioning Installer (PostgreSQL 18)
 # Validates the catalog_security Installer (ops/catalog_security_installer).
 # It does NOT enable Product Create, change the Django migrations, or touch any real database:
 # every database here is a disposable service container.
+# Installer v6 branch acceptance: immutable-v5 upgrade, exact compatibility overlay, and rollback gates.
+# Acceptance snapshot includes fresh-v6 idempotence and immutable-v5 history validation.
+# CI rerun after repairing v6 SQL fixtures, frozen predecessor tests, and runtime provisioning diagnostics.
+# Test harness also preserves pre-0050 legacy fixtures and snapshots all non-installer table data.
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - f1/installer-v6-implementation
+    paths:
+      - ".github/workflows/f1-provisioning-installer.yml"
+      - "catalog/test_governance.py"
+      - "catalog/services/authorization.py"
 
 permissions:
   contents: read
@@ -54,7 +65,9 @@ jobs:
       - name: Static tests (no database)
         run: python -m unittest -v ops.catalog_security_installer.tests.test_installer.StaticTests
       - name: Installer tests (fresh, re-install, verify, drift, fail-closed)
-        run: python -m unittest -v ops.catalog_security_installer.tests.test_installer ops.catalog_security_installer.tests.test_key_registry ops.catalog_security_installer.tests.test_command_ledgers ops.catalog_security_installer.tests.test_signed_command ops.catalog_security_installer.tests.test_installer_v5 ops.catalog_security_installer.tests.test_stage6_census ops.catalog_security_installer.tests.test_stage6_hardening ops.catalog_security_installer.tests.test_stage6_drills ops.catalog_security_installer.tests.test_stage6_preflight 2>&1 | tee installer-synthetic.log
+        run: |
+          set -o pipefail
+          python -m unittest -v ops.catalog_security_installer.tests.test_installer ops.catalog_security_installer.tests.test_key_registry ops.catalog_security_installer.tests.test_command_ledgers ops.catalog_security_installer.tests.test_signed_command ops.catalog_security_installer.tests.test_installer_v5 ops.catalog_security_installer.tests.test_installer_v6 ops.catalog_security_installer.tests.test_stage6_census ops.catalog_security_installer.tests.test_stage6_hardening ops.catalog_security_installer.tests.test_stage6_drills ops.catalog_security_installer.tests.test_stage6_preflight 2>&1 | tee installer-synthetic.log
       - name: Upload logs
         if: always()
         uses: actions/upload-artifact@v4
@@ -153,7 +166,7 @@ jobs:
           PINMARKET_INSTALLER_TEMPLATE_DB: pm_real_src
         run: |
           set +e
-          python -m unittest -v ops.catalog_security_installer.tests.test_installer ops.catalog_security_installer.tests.test_real_schema_contract ops.catalog_security_installer.tests.test_key_registry ops.catalog_security_installer.tests.test_command_ledgers ops.catalog_security_installer.tests.test_real_schema_signed_command ops.catalog_security_installer.tests.test_installer_v5 ops.catalog_security_installer.tests.test_stage6_census ops.catalog_security_installer.tests.test_stage6_preflight > installer-real.log 2>&1
+          python -m unittest -v ops.catalog_security_installer.tests.test_installer ops.catalog_security_installer.tests.test_real_schema_contract ops.catalog_security_installer.tests.test_key_registry ops.catalog_security_installer.tests.test_command_ledgers ops.catalog_security_installer.tests.test_real_schema_signed_command ops.catalog_security_installer.tests.test_installer_v5 ops.catalog_security_installer.tests.test_installer_v6 ops.catalog_security_installer.tests.test_stage6_census ops.catalog_security_installer.tests.test_stage6_preflight > installer-real.log 2>&1
           rc=$?
           tail -n 60 installer-real.log
           if [ "$rc" -ne 0 ]; then
@@ -226,7 +239,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 -c "CREATE DATABASE pinmarket_django_ci"
           psql -v ON_ERROR_STOP=1 -d pinmarket_django_ci -c "CREATE EXTENSION IF NOT EXISTS postgis"
           python manage.py check
-          python manage.py test catalog.test_governance.RevokeCatalogRoleLockOrderTests catalog.test_signed_product_create_service catalog.test_signed_product_create_crypto catalog.test_signer_boundary catalog.test_product_create_view --verbosity 2 2>&1 | tee django-tests.log
+          python manage.py test catalog.test_governance.CatalogAuthorizationGeneratedSqlTests catalog.test_governance.CatalogBatchPermissionAssignmentLockOrderTests catalog.test_governance.CatalogScopeAssignmentLockOrderTests catalog.test_governance.CatalogAttributeScopeLockOrderTests catalog.test_governance.RevokeCatalogRoleLockOrderTests catalog.test_signed_product_create_service catalog.test_signed_product_create_crypto catalog.test_signer_boundary catalog.test_product_create_view --verbosity 2 2>&1 | tee django-tests.log
       - name: Project signer vs independent signer (needs Django; no database; must not skip here)
         run: |
           python - <<'PY'
@@ -262,3 +275,8 @@ jobs:
             django-adapter-e2e.log
           if-no-files-found: ignore
           retention-days: 7
+
+# CI trigger: rerun full F1 acceptance after Commerce PR #19 integration on this branch.
+
+# CI trigger revision: 2 — run exact-SHA F1 acceptance after Commerce PR #19 integration.
+# C8.1 Django selection also exercises both cross-Scope Grant/authority-Revoke linearization orders in catalog.test_governance.

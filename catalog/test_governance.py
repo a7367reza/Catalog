@@ -977,6 +977,332 @@ class CatalogScopeAssignmentLockOrderTests(TransactionTestCase):
             outbox_scope_events_before,
         )
 
+
+    def _assert_assignment_wait(self, pid, *, timeout=10):
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    """
+                    SELECT wait_event_type, query
+                      FROM pg_stat_activity
+                     WHERE pid = %s
+                    """,
+                    [pid],
+                )
+                row = cursor.fetchone()
+            if (
+                row
+                and row[0] == "Lock"
+                and "catalog_catalogroleassignment" in row[1].lower()
+            ):
+                return
+            time.sleep(0.05)
+        self.fail("Expected transaction to wait on catalog_catalogroleassignment.")
+
+    def _create_second_global_admin(self):
+        revoker = User.objects.create_user("09120000915", password="test-only")
+        with transaction.atomic(), catalog_assignment_write():
+            revoker_assignment = CatalogRoleAssignment.objects.create(
+                user=revoker,
+                role=CatalogRole.ADMIN,
+                scope=self.global_scope,
+            )
+        grantor_assignment = CatalogRoleAssignment.objects.get(
+            user=self.admin,
+            role=CatalogRole.ADMIN,
+            scope=self.global_scope,
+            is_active=True,
+        )
+        return revoker, revoker_assignment, grantor_assignment
+
+    def test_cross_scope_grant_is_denied_when_authority_revoke_locks_first(self):
+        from catalog.models import CatalogAuditEvent, CatalogOutboxEvent
+        from catalog.services import authorization as authorization_service
+
+        revoker, _, grantor_authority = self._create_second_global_admin()
+        grantor_id = self.admin.pk
+        revoker_id = revoker.pk
+        grantee_id = self.target_user.pk
+        category_scope_id = self.category_scope.pk
+        grantor_authority_id = grantor_authority.pk
+
+        revoke_has_authority_lock = Event()
+        release_revoke = Event()
+        grant_authority_check_started = Event()
+        grant_pid = Queue()
+        outcomes = Queue()
+        original_lock_assignments = authorization_service._lock_authority_and_target_assignments
+        original_scope_authority = authorization_service._catalog_scope_authority
+
+        def pause_revoke_after_assignment_locks(actor, scope, target_pk):
+            authority = original_lock_assignments(actor, scope, target_pk)
+            if target_pk == grantor_authority_id:
+                revoke_has_authority_lock.set()
+                if not release_revoke.wait(timeout=15):
+                    raise TimeoutError("Timed out releasing the authority-revocation locks.")
+            return authority
+
+        def observe_grant_authority(actor, scope, *, lock=False):
+            if (
+                getattr(actor, "pk", None) == grantor_id
+                and scope.pk == category_scope_id
+                and lock
+            ):
+                grant_authority_check_started.set()
+            return original_scope_authority(actor, scope, lock=lock)
+
+        def revoke_worker():
+            close_old_connections()
+            try:
+                actor = User.objects.get(pk=revoker_id)
+                assignment = CatalogRoleAssignment.objects.get(pk=grantor_authority_id)
+                with patch(
+                    "catalog.services.authorization._lock_authority_and_target_assignments",
+                    side_effect=pause_revoke_after_assignment_locks,
+                ):
+                    result = revoke_catalog_role(actor=actor, assignment=assignment)
+                outcomes.put(("revoke", result))
+            except BaseException as exc:
+                outcomes.put(("revoke_error", exc))
+            finally:
+                close_old_connections()
+
+        def grant_worker():
+            close_old_connections()
+            try:
+                actor = User.objects.get(pk=grantor_id)
+                grantee = User.objects.get(pk=grantee_id)
+                scope = CatalogScope.objects.get(pk=category_scope_id)
+                with connections["default"].cursor() as cursor:
+                    cursor.execute("SET lock_timeout = '12s'")
+                    cursor.execute("SELECT pg_backend_pid()")
+                    grant_pid.put(cursor.fetchone()[0])
+                with patch(
+                    "catalog.services.authorization._catalog_scope_authority",
+                    side_effect=observe_grant_authority,
+                ):
+                    grant_catalog_role(
+                        actor=actor, user=grantee, role=CatalogRole.EDITOR, scope=scope
+                    )
+                outcomes.put(("grant", None))
+            except PermissionDenied:
+                outcomes.put(("grant_denied", None))
+            except BaseException as exc:
+                outcomes.put(("grant_error", exc))
+            finally:
+                close_old_connections()
+
+        audit_grants_before = CatalogAuditEvent.objects.filter(
+            action="CATALOG_ROLE_GRANTED"
+        ).count()
+        outbox_grants_before = CatalogOutboxEvent.objects.filter(
+            event_type="catalog.governance.role_granted.v1"
+        ).count()
+        audit_revokes_before = CatalogAuditEvent.objects.filter(
+            action="CATALOG_ROLE_REVOKED"
+        ).count()
+        outbox_revokes_before = CatalogOutboxEvent.objects.filter(
+            event_type="catalog.governance.role_revoked.v1"
+        ).count()
+
+        revoke_thread = Thread(target=revoke_worker, daemon=True)
+        grant_thread = Thread(target=grant_worker, daemon=True)
+        revoke_thread.start()
+        try:
+            self.assertTrue(
+                revoke_has_authority_lock.wait(timeout=10),
+                "Revocation did not lock the grantor's Global Admin assignment.",
+            )
+            grant_thread.start()
+            self.assertTrue(
+                grant_authority_check_started.wait(timeout=10),
+                "Grant did not reach its authority revalidation.",
+            )
+            self._assert_assignment_wait(grant_pid.get(timeout=5))
+        finally:
+            release_revoke.set()
+
+        revoke_thread.join(timeout=20)
+        grant_thread.join(timeout=20)
+        self.assertFalse(revoke_thread.is_alive(), "Revocation worker did not finish.")
+        self.assertFalse(grant_thread.is_alive(), "Grant worker did not finish.")
+        results = [outcomes.get_nowait(), outcomes.get_nowait()]
+        self.assertIn(("revoke", True), results)
+        self.assertIn(("grant_denied", None), results)
+
+        grantor_authority.refresh_from_db()
+        self.assertFalse(grantor_authority.is_active)
+        self.assertFalse(
+            CatalogRoleAssignment.objects.filter(
+                user=self.target_user,
+                role=CatalogRole.EDITOR,
+                scope=self.category_scope,
+                is_active=True,
+            ).exists()
+        )
+        self.assertEqual(
+            CatalogAuditEvent.objects.filter(action="CATALOG_ROLE_GRANTED").count(),
+            audit_grants_before,
+        )
+        self.assertEqual(
+            CatalogOutboxEvent.objects.filter(
+                event_type="catalog.governance.role_granted.v1"
+            ).count(),
+            outbox_grants_before,
+        )
+        self.assertEqual(
+            CatalogAuditEvent.objects.filter(action="CATALOG_ROLE_REVOKED").count(),
+            audit_revokes_before + 1,
+        )
+        self.assertEqual(
+            CatalogOutboxEvent.objects.filter(
+                event_type="catalog.governance.role_revoked.v1"
+            ).count(),
+            outbox_revokes_before + 1,
+        )
+
+    def test_cross_scope_grant_commits_before_waiting_authority_revoke(self):
+        from catalog.models import CatalogAuditEvent, CatalogOutboxEvent
+        from catalog.services import authorization as authorization_service
+
+        revoker, _, grantor_authority = self._create_second_global_admin()
+        grantor_id = self.admin.pk
+        revoker_id = revoker.pk
+        grantee_id = self.target_user.pk
+        category_scope_id = self.category_scope.pk
+        grantor_authority_id = grantor_authority.pk
+
+        grant_has_authority_lock = Event()
+        release_grant = Event()
+        revoke_lock_attempt_started = Event()
+        revoke_pid = Queue()
+        outcomes = Queue()
+        original_permission_codes = authorization_service._catalog_role_permission_codes
+        original_lock_assignments = authorization_service._lock_authority_and_target_assignments
+
+        def pause_grant_after_authority_lock(role):
+            codes = original_permission_codes(role)
+            if not grant_has_authority_lock.is_set():
+                grant_has_authority_lock.set()
+                if not release_grant.wait(timeout=15):
+                    raise TimeoutError("Timed out releasing the grant's authority lock.")
+            return codes
+
+        def observe_revoke_lock_attempt(actor, scope, target_pk):
+            if target_pk == grantor_authority_id:
+                revoke_lock_attempt_started.set()
+            return original_lock_assignments(actor, scope, target_pk)
+
+        def grant_worker():
+            close_old_connections()
+            try:
+                actor = User.objects.get(pk=grantor_id)
+                grantee = User.objects.get(pk=grantee_id)
+                scope = CatalogScope.objects.get(pk=category_scope_id)
+                with patch(
+                    "catalog.services.authorization._catalog_role_permission_codes",
+                    side_effect=pause_grant_after_authority_lock,
+                ):
+                    assignment = grant_catalog_role(
+                        actor=actor, user=grantee, role=CatalogRole.EDITOR, scope=scope
+                    )
+                outcomes.put(("grant", assignment.pk))
+            except BaseException as exc:
+                outcomes.put(("grant_error", exc))
+            finally:
+                close_old_connections()
+
+        def revoke_worker():
+            close_old_connections()
+            try:
+                actor = User.objects.get(pk=revoker_id)
+                assignment = CatalogRoleAssignment.objects.get(pk=grantor_authority_id)
+                with connections["default"].cursor() as cursor:
+                    cursor.execute("SET lock_timeout = '12s'")
+                    cursor.execute("SELECT pg_backend_pid()")
+                    revoke_pid.put(cursor.fetchone()[0])
+                with patch(
+                    "catalog.services.authorization._lock_authority_and_target_assignments",
+                    side_effect=observe_revoke_lock_attempt,
+                ):
+                    result = revoke_catalog_role(actor=actor, assignment=assignment)
+                outcomes.put(("revoke", result))
+            except BaseException as exc:
+                outcomes.put(("revoke_error", exc))
+            finally:
+                close_old_connections()
+
+        audit_grants_before = CatalogAuditEvent.objects.filter(
+            action="CATALOG_ROLE_GRANTED"
+        ).count()
+        outbox_grants_before = CatalogOutboxEvent.objects.filter(
+            event_type="catalog.governance.role_granted.v1"
+        ).count()
+        audit_revokes_before = CatalogAuditEvent.objects.filter(
+            action="CATALOG_ROLE_REVOKED"
+        ).count()
+        outbox_revokes_before = CatalogOutboxEvent.objects.filter(
+            event_type="catalog.governance.role_revoked.v1"
+        ).count()
+
+        grant_thread = Thread(target=grant_worker, daemon=True)
+        revoke_thread = Thread(target=revoke_worker, daemon=True)
+        grant_thread.start()
+        try:
+            self.assertTrue(
+                grant_has_authority_lock.wait(timeout=10),
+                "Grant did not lock the grantor's Global Admin assignment.",
+            )
+            revoke_thread.start()
+            self.assertTrue(
+                revoke_lock_attempt_started.wait(timeout=10),
+                "Revocation did not reach the authority-assignment lock attempt.",
+            )
+            self._assert_assignment_wait(revoke_pid.get(timeout=5))
+        finally:
+            release_grant.set()
+
+        grant_thread.join(timeout=20)
+        revoke_thread.join(timeout=20)
+        self.assertFalse(grant_thread.is_alive(), "Grant worker did not finish.")
+        self.assertFalse(revoke_thread.is_alive(), "Revocation worker did not finish.")
+        results = [outcomes.get_nowait(), outcomes.get_nowait()]
+        grant_result = next((item for item in results if item[0] == "grant"), None)
+        self.assertIsNotNone(grant_result, results)
+        self.assertIn(("revoke", True), results)
+
+        grantor_authority.refresh_from_db()
+        self.assertFalse(grantor_authority.is_active)
+        self.assertTrue(
+            CatalogRoleAssignment.objects.filter(
+                user=self.target_user,
+                role=CatalogRole.EDITOR,
+                scope=self.category_scope,
+                is_active=True,
+            ).exists()
+        )
+        self.assertEqual(
+            CatalogAuditEvent.objects.filter(action="CATALOG_ROLE_GRANTED").count(),
+            audit_grants_before + 1,
+        )
+        self.assertEqual(
+            CatalogOutboxEvent.objects.filter(
+                event_type="catalog.governance.role_granted.v1"
+            ).count(),
+            outbox_grants_before + 1,
+        )
+        self.assertEqual(
+            CatalogAuditEvent.objects.filter(action="CATALOG_ROLE_REVOKED").count(),
+            audit_revokes_before + 1,
+        )
+        self.assertEqual(
+            CatalogOutboxEvent.objects.filter(
+                event_type="catalog.governance.role_revoked.v1"
+            ).count(),
+            outbox_revokes_before + 1,
+        )
+
     def test_scope_creation_waits_for_category_identity_before_authority(self):
         target_category = Category.objects.create()
         target_product = Product.objects.create(
@@ -1693,3 +2019,70 @@ class RevokeCatalogRoleLockOrderTests(TransactionTestCase):
             revoke_catalog_role(actor=outsider, assignment=self.target)
         self.target.refresh_from_db()
         self.assertTrue(self.target.is_active)
+
+
+
+class CatalogAuthorizationGeneratedSqlTests(TestCase):
+    """Capture PostgreSQL SQL for joined authorization row-lock querysets."""
+
+    @classmethod
+    def setUpTestData(cls):
+        if connection.vendor != "postgresql":
+            from unittest import SkipTest
+            raise SkipTest("These SQL lock-target assertions require PostgreSQL.")
+        ensure_test_catalog_permissions()
+        cls.actor = User.objects.create_user("09120000951", password="test-only")
+        cls.category = Category.objects.create()
+        with catalog_scope_write():
+            cls.global_scope = CatalogScope.objects.create(
+                scope_type="GLOBAL"
+            )
+            cls.category_scope = CatalogScope.objects.create(
+                scope_type="CATEGORY",
+                category=cls.category,
+            )
+        with catalog_assignment_write():
+            CatalogRoleAssignment.objects.create(
+                user=cls.actor,
+                role=CatalogRole.ADMIN,
+                scope=cls.global_scope,
+            )
+
+    def _assert_assignment_only_lock(self, captured):
+        statements = [
+            item["sql"]
+            for item in captured.captured_queries
+            if "FOR UPDATE" in item["sql"].upper()
+        ]
+        self.assertEqual(len(statements), 1, statements)
+        sql = statements[0]
+        self.assertIn('"catalog_catalogroleassignment"', sql)
+        self.assertIn('"catalog_catalogscope"', sql)
+        self.assertIn("FOR UPDATE OF", sql.upper())
+        lock_clause = sql.upper().split("FOR UPDATE OF", 1)[1]
+        self.assertIn("CATALOG_CATALOGROLEASSIGNMENT", lock_clause)
+        self.assertNotIn("CATALOG_CATALOGSCOPE", lock_clause)
+        return sql
+
+    def test_scope_authority_join_locks_only_assignment_row(self):
+        from django.test.utils import CaptureQueriesContext
+        from catalog.services.authorization import _catalog_scope_authority
+
+        with transaction.atomic():
+            with CaptureQueriesContext(connection) as captured:
+                authority = _catalog_scope_authority(
+                    self.actor, self.category_scope, lock=True
+                )
+        self.assertIsNotNone(authority)
+        self._assert_assignment_only_lock(captured)
+
+    def test_multi_permission_join_locks_only_assignment_rows(self):
+        from django.test.utils import CaptureQueriesContext
+
+        with transaction.atomic():
+            with CaptureQueriesContext(connection) as captured:
+                require_catalog_permissions(
+                    self.actor,
+                    [("catalog.edit_draft", self.category)],
+                )
+        self._assert_assignment_only_lock(captured)

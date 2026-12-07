@@ -75,7 +75,7 @@ class PgsodiumHardeningTests(V5Case):
 @needs_db
 class RuntimeProvisioningTests(SignedCase):
     TABLES = ["accounts_user", "catalog_category", "catalog_product", "catalog_catalogpermission",
-              "catalog_catalogrolepermission", "catalog_catalogroleassignment", "catalog_catalogscope"]
+              "catalog_catalogrolepermission", "catalog_catalogroleassignment", "catalog_catalogscope", "stores_storemembership", "stores_store"]
 
     def privs(self):
         return self.q("SELECT string_agg(c.relname||':'||a.privilege_type, ',' ORDER BY c.relname, a.privilege_type) FROM pg_class c "
@@ -87,15 +87,20 @@ class RuntimeProvisioningTests(SignedCase):
 
     def test_adds_only_the_documented_select_and_is_idempotent(self):
         before = self.privs()
-        self.assertEqual(self.apply().returncode, 0)
+        proc = self.apply()
+        self.assertEqual(proc.returncode, 0, f"stdout={proc.stdout}\\nstderr={proc.stderr}")
         first = self.privs()
-        self.assertEqual(self.apply().returncode, 0)
+        proc = self.apply()
+        self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertEqual(self.privs(), first)
-        expected = ",".join(f"{t}:SELECT" for t in sorted(self.TABLES))
-        self.assertEqual(first, expected)
-        self.assertNotIn("INSERT", first or "")
-        self.assertNotIn("UPDATE", first or "")
-        self.assertNotIn("DELETE", first or "")
+        expected_items = [f"{t}:SELECT" for t in self.TABLES]
+        expected_items.extend(["django_session:DELETE", "django_session:INSERT",
+                               "django_session:SELECT", "django_session:UPDATE"])
+        self.assertEqual(first, ",".join(sorted(expected_items)))
+        for table in self.TABLES:
+            self.assertNotIn(f"{table}:INSERT", first or "")
+            self.assertNotIn(f"{table}:UPDATE", first or "")
+            self.assertNotIn(f"{table}:DELETE", first or "")
         self.assertEqual(self.q("SELECT has_schema_privilege('pinmarket_runtime','public','CREATE')"), "f")
         self.assertEqual(self.q("SELECT has_schema_privilege('pinmarket_runtime','public','USAGE')"), "t")
         # nothing was granted on catalog_security or pgsodium by this script, and the census still passes
@@ -111,5 +116,6 @@ class RuntimeProvisioningTests(SignedCase):
 
     def test_it_neither_grants_nor_revokes_legacy_privileges(self):
         self.sql("GRANT INSERT ON catalog_product TO pinmarket_runtime")       # the pre-existing legacy path privilege (D4 not done)
-        self.assertEqual(self.apply().returncode, 0)
+        proc = self.apply()
+        self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertIn("catalog_product:INSERT", self.privs())
