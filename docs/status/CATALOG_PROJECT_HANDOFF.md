@@ -448,3 +448,12 @@ The current Django `record_catalog_event` helper validates a closed event regist
 Existing Django Audit/Outbox tests were inspected but not run. No code, SQL, migration, role/grant/ACL, key, flag, target DB or deployment changed. `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked; DQ-10-B remains approved.
 
 **Next:** complete per-operation event coverage for Revision, Review, Media, Measurement, Attribute Value, Relationship and Variant Package operations; treat any delivery worker as a separate decision and acceptance track.
+
+ 
+## 2026-12-07 — Domain mutation Audit / Outbox coverage
+
+Added [C8.1 Domain Mutation Audit / Outbox Coverage Matrix](../reports/CATALOG_C8_1_DOMAIN_MUTATION_AUDIT_OUTBOX_COVERAGE_2026-12-07.md). The service-level matrix confirms current event callsites for Review transitions, lifecycle submission/application, publication group/revision publication, and Media Usage add/remove. Category Transfer's event specs are registry-only because the service module contains lock/leaf helpers, not a workflow. Attribute Value, Relationship, Variant Package and most draft construction writes have no helper callsite/spec. Media ingestion/rights review have no explicit events. The signed Product Create adapter calls the fixed SQL consume API, so its SQL ledger/outcome must be separately classified before deciding whether a second audit append is needed.
+
+No approved audit-boundary policy for all draft/value mutations was found in the reviewed decision register. No automatic event expansion is justified. Tests/workflows were not run; no code, SQL, migration, roles/grants, keys, flags, target DB or deployment changed. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10-B remains approved.
+
+**Next:** resolve audit-boundary policy and classify Product Create SQL audit-equivalent evidence before finalizing any new event contracts.
