@@ -87,9 +87,11 @@ class RuntimeProvisioningTests(SignedCase):
 
     def test_adds_only_the_documented_select_and_is_idempotent(self):
         before = self.privs()
-        self.assertEqual(self.apply().returncode, 0)
+        proc = self.apply()
+        self.assertEqual(proc.returncode, 0, proc.stderr)
         first = self.privs()
-        self.assertEqual(self.apply().returncode, 0)
+        proc = self.apply()
+        self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertEqual(self.privs(), first)
         expected_items = [f"{t}:SELECT" for t in self.TABLES]
         expected_items.extend(["django_session:DELETE", "django_session:INSERT",
@@ -114,5 +116,6 @@ class RuntimeProvisioningTests(SignedCase):
 
     def test_it_neither_grants_nor_revokes_legacy_privileges(self):
         self.sql("GRANT INSERT ON catalog_product TO pinmarket_runtime")       # the pre-existing legacy path privilege (D4 not done)
-        self.assertEqual(self.apply().returncode, 0)
+        proc = self.apply()
+        self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertIn("catalog_product:INSERT", self.privs())
