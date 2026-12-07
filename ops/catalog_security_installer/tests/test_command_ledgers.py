@@ -754,6 +754,7 @@ class UpgradeV2ToV3Tests(DbCase):
         self.install_v3()
         other = h.fresh_db()
         self.addCleanup(h.drop_db, other)
+        self.restore_pre_0050(other)
         h.sh("DROP EXTENSION IF EXISTS pgsodium", other)
         installer.install("objects", dsn=h.as_dsn(other), psql=h.PSQL, manifest_path=self.V3)
         self.assertEqual(h.q(h.SNAPSHOT_NOSTATE, other), h.q(h.SNAPSHOT_NOSTATE, self.db))
