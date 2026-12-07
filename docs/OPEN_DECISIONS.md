@@ -219,3 +219,14 @@ The current F1 v6 manifest implements a narrow Product-create boundary: Runtime 
 Open architecture: F-01 in POSTGRES_RUNTIME_PRIVILEGE_PROOF_REVIEW_v1.md documents the conflict between a Runtime-callable signed API and a separate Governance executor. docs/decisions/ has no dedicated DQ-10 record in the reviewed branch; do not assume DQ-10 and F-01 are the same decision ID. Locate/reconcile the canonical DQ-10 record before final selection.
 
 Next: complete operation-to-column and lock-target mapping, verify identity-sequence behavior under each intended principal, reconcile all trigger helper ACLs and the two orphan functions, then present F-01/DQ-10 options for owner decision. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked. No tests ran for this source/document pass; no code, SQL, role, grant, revoke, key, flag or database changed.
+
+
+## 1.11 C8.1 ORM row-lock callsite inventory — 2026-12-07
+
+A read-only scan of the active branch found 73 explicit Django select_for_update() callsites across 12 service modules. The exact source rows are recorded in [the 73-row CSV](reports/data/CATALOG_C8_1_ORM_SELECT_FOR_UPDATE_CALLSITE_MAP_2026-12-07.csv), with interpretation and limitations in [the ORM Row-Lock Callsite Inventory](reports/CATALOG_C8_1_ORM_ROW_LOCK_CALLSITE_INVENTORY_2026-12-07.md).
+
+This establishes that the SELECT-only Runtime incompatibility spans Revision, Authorization, GTIN, Publication, Review, Media, Relationships, Variant Packages, Attribute Values, Lifecycle, Category Transfer helpers and Measurement. It is a base-queryset inventory only: dynamic revision/owner/value model families, select_related joined-row locks, trigger/raw SQL locks, advisory locks, unique-index waits and deferred FK/key-share work still require expansion. MediaAsset and MediaDerivative add cross-app lock targets outside the 49 Catalog/Measurement table inventory.
+
+Do not convert 73 callsites into a broad UPDATE grant. For each target, identify the actual caller (Runtime vs fixed verifier vs trigger owner vs owner/migrator), exact relation and columns, and whether joined rows are also locked. Any lock-only column grant requires a database-enforced immutability proof and negative direct-DML test. The existing F1 verifier's narrow column UPDATE privileges are not inherited by Runtime.
+
+No tests/workflows were run; no code or privilege changes occurred. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked. Next: expand dynamic/joined/trigger lock targets and attach the required capability to each actual caller identity.
