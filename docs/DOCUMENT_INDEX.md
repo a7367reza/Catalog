@@ -125,3 +125,8 @@ The roadmap controls sequencing, not product authority. The state file is a snap
 ## C8.1 operation-contract evidence — 2026-12-07
 
 - [Typed AUTH, Scope, Revision and Publication Operation Contracts](reports/CATALOG_C8_1_TYPED_OPERATION_CONTRACTS_AUTH_REVISION_PUBLICATION_2026-12-07.md) — operation-level typed input, Actor/scope binding, current lock sequence, mutation, Audit and missing acceptance evidence.
+
+
+## C8.1 AUTH / Scope lock evidence — 2026-12-07
+
+- [AUTH / Scope Lock-Graph Reconciliation and SQL Capture](reports/CATALOG_C8_1_AUTH_SCOPE_LOCK_GRAPH_RECONCILIATION_2026-12-07.md) — corrected Grant/Revoke deadlock analysis, existing PostgreSQL concurrency-test inventory, new generated-SQL capture tests, and remaining cross-scope authority/active-user acceptance.
