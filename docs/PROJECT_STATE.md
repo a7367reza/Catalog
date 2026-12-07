@@ -367,3 +367,13 @@ Follow-up source inspection verified that `record_catalog_event` is `transaction
 - Reran failed Django job (attempt 2, job ID `146667949477`) and queued full run [47830617995](https://github.com/a7367reza/Catalog/actions/runs/47830617995) on HEAD `96ae974643954feb6d53085c72604d16f336fc6d`. Outcomes were pending/running at checkpoint time.
 - Report: [C8.1 PostgreSQL CI failure diagnosis](reports/CATALOG_C8_1_POSTGRES_CI_FAILURE_DIAGNOSIS_2026-12-07.md).
 - C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked. No runtime/security/database/deployment behavior changed.
+
+
+## 2026-12-07 — Cross-Scope authorization concurrency tests
+
+- Corrected the SQL-capture fixture fully: both scope types now use the established "GLOBAL" and "CATEGORY" literals; no CatalogScopeType references remain in catalog/test_governance.py.
+- Added two PostgreSQL two-connection tests for both Grant-vs-Global-Admin-authority-Revoke linearization orders. They assert real row-lock waiting, post-wait authorization behavior, Assignment state, and transactional Audit/Outbox effects.
+- Source commit: 63e4c123bb6dfbe8db6ed58d81aaa2cffef36f10.
+- Exact-SHA workflow [47832042085](https://github.com/a7367reza/Catalog/actions/runs/47832042085) was PENDING at last poll. No execution PASS is claimed. Run 47826406190 attempt 2 failed at the remaining CATEGORY fixture enum reference; both Installer jobs passed and 44 selected Django tests passed. Run 47830617995 is on an earlier SHA; run 47831884758 was cancelled after a newer push.
+- No runtime code, migration, Installer SQL/manifest, role/grant/ACL, key, target DB, feature flag or deployment changed. CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0.
+- Grantee is_active semantics remain an open decision pending User lifecycle writer/lock-order review. C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked.
