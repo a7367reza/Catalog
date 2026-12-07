@@ -42,6 +42,8 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add ops/catalog_security_installer/manifest.json
             git commit -m "installer-v6: generate manifest from pinned builder"
+            git fetch origin "$GITHUB_REF_NAME"
+            git rebase "origin/$GITHUB_REF_NAME"
             git push origin "HEAD:$GITHUB_REF_NAME"
           fi
       - name: Record v5 predecessor and v6 candidate checksums
