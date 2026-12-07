@@ -437,3 +437,14 @@ The test execution gap is closed. User.is_active remains an open contract questi
 
 
 CI skip accounting: the selected Django/PostgreSQL suite had no skips (48 tests), and adapter E2E had 2 tests OK. One real-schema Installer test is expectedly skipped because PostGIS is installed (negative test needs a server without it); one synthetic-schema test is expectedly skipped because it requires the real migrated-schema fixture tested by the separate real-schema job. All three jobs concluded SUCCESS. Detailed evidence is in the CI diagnosis report.
+
+
+## 2026-12-07 — C8.1 Audit / Outbox typed coordinator contract
+
+Added [C8.1 Audit / Outbox Typed Coordinator Contract Reconciliation](../reports/CATALOG_C8_1_AUDIT_OUTBOX_TYPED_COORDINATOR_CONTRACT_2026-12-07.md).
+
+The current Django `record_catalog_event` helper validates a closed event registry and semantic row bindings, then atomically creates/reuses an immutable Audit row and idempotent Outbox row sharing one event UUID. This is not yet a verifier-owned Runtime boundary. Revision-create event calls remain non-uniform/missing. No dedicated Outbox dispatcher/worker was found in the current branch tree; claim/lease/retry/ack and worker privileges remain undefined and are not authorized.
+
+Existing Django Audit/Outbox tests were inspected but not run. No code, SQL, migration, role/grant/ACL, key, flag, target DB or deployment changed. `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked; DQ-10-B remains approved.
+
+**Next:** complete per-operation event coverage for Revision, Review, Media, Measurement, Attribute Value, Relationship and Variant Package operations; treat any delivery worker as a separate decision and acceptance track.
