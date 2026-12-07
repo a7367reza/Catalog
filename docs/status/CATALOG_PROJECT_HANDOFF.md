@@ -427,3 +427,10 @@ Reviewed accounts.User, UserManager, UserAdmin, make_superuser, account profile/
 Grant's grantee is_active check remains before Scope/Assignment locks. Keep semantics OPEN: decide whether it is a request-start precondition or must be linearized with account deactivation/reactivation, after defining the lifecycle write path. Do not add a User lock or change authorization behavior yet.
 
 The two cross-Scope Grant/Revoke schedules are implemented in catalog/test_governance.py but remain unexecuted. Exact workflow [47832412144](https://github.com/a7367reza/Catalog/actions/runs/47832412144) was pending with no jobs at latest poll. It targets trigger commit 3775c29f9b233e8d871c54f8b9b8688e1e4491e6; latest source/test implementation commit is 63e4c123bb6dfbe8db6ed58d81aaa2cffef36f10. No PASS is claimed. C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked; PR #21 OPEN / DRAFT / NOT MERGED.
+
+
+## 2026-12-07 — Cross-Scope Grant/Revoke CI completed successfully
+
+Full workflow [47832412144](https://github.com/a7367reza/Catalog/actions/runs/47832412144) is **SUCCESS** on tested SHA 3775c29f9b233e8d871c54f8b9b8688e1e4491e6, containing source/test commit 63e4c123bb6dfbe8db6ed58d81aaa2cffef36f10. All three jobs passed: selected Django/PostgreSQL suite 48 tests OK (both new cross-Scope Grant/Revoke schedules pass); real-schema Django adapter E2E 2 tests OK; real Django-migrated-schema Installer 318 tests/job SUCCESS; synthetic-schema Installer 368 tests/job SUCCESS.
+
+The test execution gap is closed. User.is_active remains an open contract question because there is no coordinated account lifecycle writer/lock order. Do not introduce User locking or alter runtime behavior without an approved design. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked. PR #21 remains OPEN / DRAFT / NOT MERGED with no submitted reviews. No runtime/security/database/deployment changes; CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0.
