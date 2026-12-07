@@ -11,6 +11,7 @@
 -- Nothing here ever repairs pre-existing drifted objects.
 SELECT set_config('pm.manifest', :'manifest', false) AS pm_ignored \gset
 SELECT set_config('pm.manifest_sha', :'manifest_sha', false) AS pm_ignored \gset
+SELECT set_config('pm.manifest_prev', :'manifest_prev', false) AS pm_ignored \\gset
 SELECT set_config('pm.manifest_prev_sha', :'manifest_prev_sha', false) AS pm_ignored \gset
 SELECT set_config('pm.mode', 'apply', false) AS pm_ignored \gset
 SELECT set_config('pm.from_version', '0', false) AS pm_ignored \gset
@@ -30,6 +31,7 @@ DECLARE
     v_manifest_version int := (m ->> 'installer_version')::int;
     v_state_version int;
     v_state_sha text;
+    v_history text;
     v_oid oid;
     v_owner_now text;
     v_body_sha text;
@@ -49,7 +51,18 @@ BEGIN
     IF to_regclass('catalog_security.installer_state') IS NOT NULL THEN
         EXECUTE 'SELECT installer_version, manifest_sha256 FROM catalog_security.installer_state ORDER BY id DESC LIMIT 1'
            INTO v_state_version, v_state_sha;
-        PERFORM set_config('pm.from_version', coalesce(v_state_version, 0)::text, false);   -- v5: lets later blocks skip what an earlier version already applied
+        PERFORM set_config('pm.from_version', coalesce(v_state_version, 0)::text, false);   -- v5+: lets later blocks skip what an earlier version already applied
+        IF v_manifest_version = 6 AND v_state_version IS NOT NULL THEN
+            SELECT string_agg(installer_version::text, ',' ORDER BY id)
+              INTO v_history FROM catalog_security.installer_state;
+            IF v_state_version = 5 AND v_history NOT IN ('5', '4,5') THEN
+                RAISE EXCEPTION 'PRECONDITION FAILED: v5 predecessor history must be [5] or [4,5], found [%]', v_history;
+            ELSIF v_state_version = 6 AND v_history NOT IN ('5,6', '4,5,6') THEN
+                RAISE EXCEPTION 'PRECONDITION FAILED: v6 installer history must be [5,6] or [4,5,6], found [%]', v_history;
+            ELSIF v_state_version NOT IN (5, 6) THEN
+                RAISE EXCEPTION 'PRECONDITION FAILED: Installer v6 supports only fresh install or exact v5 predecessor, found latest version %', v_state_version;
+            END IF;
+        END IF;
         IF v_state_version IS NOT NULL THEN
             IF v_state_version > v_manifest_version THEN
                 RAISE EXCEPTION 'PRECONDITION FAILED: installed version % is newer than this package (%)', v_state_version, v_manifest_version;
@@ -150,10 +163,100 @@ BEGIN
 END
 $pre$;
 
--- pre-upgrade verification of the INSTALLED v1 state against the pinned v1 manifest (no DDL has run yet)
-SELECT set_config('pm.verify_manifest', CASE WHEN current_setting('pm.mode') = 'upgrade' THEN :'manifest_prev' ELSE '' END, false) AS pm_ignored \gset
-SELECT set_config('pm.verify_manifest_sha', CASE WHEN current_setting('pm.mode') = 'upgrade' THEN :'manifest_prev_sha' ELSE '' END, false) AS pm_ignored \gset
-SELECT set_config('pm.verify_skip', CASE WHEN current_setting('pm.mode') = 'upgrade' THEN '0' ELSE '1' END, false) AS pm_ignored \gset
+-- Pre-upgrade verification runs before any object DDL. Installer v6 may use only the exact one-leaf
+-- migration-0050 compatibility overlay over the immutable v5 manifest; all other predecessor checks stay strict.
+DO $v6_compat$
+DECLARE
+    current_m jsonb := current_setting('pm.manifest')::jsonb;
+    previous_m jsonb := current_setting('pm.manifest_prev')::jsonb;
+    v_count integer;
+    v_index integer;
+    v_func_count integer;
+    v_oid oid;
+    v_owner text;
+    v_security_definer boolean;
+    v_language text;
+    v_result text;
+    v_arg_count integer;
+    v_config text[];
+    v_body_sha text;
+    v_old_sha text;
+    overlay_m jsonb;
+BEGIN
+    IF current_setting('pm.mode') = 'upgrade' AND (current_m ->> 'installer_version')::integer = 6 THEN
+        IF (previous_m ->> 'installer_version')::integer <> 5 THEN
+            RAISE EXCEPTION 'PRECONDITION FAILED: Installer v6 predecessor manifest must be version 5';
+        END IF;
+
+        SELECT count(*), min(ord)::integer - 1
+          INTO v_count, v_index
+          FROM jsonb_array_elements(previous_m -> 'functions') WITH ORDINALITY AS f(entry, ord)
+         WHERE entry ->> 'schema' = 'public'
+           AND entry ->> 'name' = 'catalog_product_category_assignment_insert_guard_fn'
+           AND coalesce(entry ->> 'args', '') = '';
+        IF v_count <> 1 THEN
+            RAISE EXCEPTION 'PRECONDITION FAILED: immutable v5 manifest must contain exactly one migration-0050 guard function entry; found %', v_count;
+        END IF;
+        v_old_sha := previous_m #>> ARRAY['functions', v_index::text, 'body_sha256'];
+        IF v_old_sha <> '58145e0b8e58a106473751573f3fda655ab22b2d877d60d2186f42d76bea539f' THEN
+            RAISE EXCEPTION 'PRECONDITION FAILED: immutable v5 guard-function hash is not the approved predecessor value';
+        END IF;
+
+        IF NOT EXISTS (
+            SELECT 1 FROM public.django_migrations
+             WHERE app = 'catalog' AND name = '0050_product_category_assignment_lock_order'
+        ) THEN
+            RAISE EXCEPTION 'PRECONDITION FAILED: Catalog migration 0050_product_category_assignment_lock_order is not applied';
+        END IF;
+
+        SELECT count(*) INTO v_func_count
+          FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+         WHERE n.nspname = 'public'
+           AND p.proname = 'catalog_product_category_assignment_insert_guard_fn';
+        IF v_func_count <> 1 THEN
+            RAISE EXCEPTION 'PRECONDITION FAILED: expected exactly one public.catalog_product_category_assignment_insert_guard_fn; found %', v_func_count;
+        END IF;
+
+        SELECT p.oid, pg_get_userbyid(p.proowner), p.prosecdef, l.lanname,
+               pg_get_function_result(p.oid), p.pronargs, p.proconfig,
+               encode(sha256(convert_to(p.prosrc, 'UTF8')), 'hex')
+          INTO v_oid, v_owner, v_security_definer, v_language, v_result, v_arg_count, v_config, v_body_sha
+          FROM pg_proc p
+          JOIN pg_namespace n ON n.oid = p.pronamespace
+          JOIN pg_language l ON l.oid = p.prolang
+         WHERE n.nspname = 'public'
+           AND p.proname = 'catalog_product_category_assignment_insert_guard_fn'
+           AND p.pronargs = 0;
+        IF v_oid IS NULL
+           OR v_owner <> 'pinmarket_owner'
+           OR v_security_definer IS DISTINCT FROM false
+           OR v_language <> 'plpgsql'
+           OR v_result <> 'trigger'
+           OR v_arg_count <> 0
+           OR coalesce(array_length(v_config, 1), 0) <> 0
+           OR v_body_sha <> 'd0ca0f3863c9ddfb66f896b6491b343278300fcab350188a101ce2983156e514' THEN
+            RAISE EXCEPTION 'PRECONDITION FAILED: migration-0050 guard function identity/body/metadata differs from the exact approved v6 compatibility contract (owner %, security_definer %, language %, result %, args %, config %, body %)',
+                v_owner, v_security_definer, v_language, v_result, v_arg_count, v_config, v_body_sha;
+        END IF;
+
+        -- The only mutation to the verification copy is this exact body_sha256 leaf.
+        overlay_m := jsonb_set(previous_m,
+            ARRAY['functions', v_index::text, 'body_sha256'],
+            to_jsonb('d0ca0f3863c9ddfb66f896b6491b343278300fcab350188a101ce2983156e514'::text),
+            false);
+        PERFORM set_config('pm.verify_manifest', overlay_m::text, false);
+        PERFORM set_config('pm.verify_manifest_sha', current_setting('pm.manifest_prev_sha'), false);
+        PERFORM set_config('pm.verify_skip', '0', false);
+    ELSE
+        PERFORM set_config('pm.verify_manifest',
+            CASE WHEN current_setting('pm.mode') = 'upgrade' THEN current_setting('pm.manifest_prev') ELSE '' END, false);
+        PERFORM set_config('pm.verify_manifest_sha',
+            CASE WHEN current_setting('pm.mode') = 'upgrade' THEN current_setting('pm.manifest_prev_sha') ELSE '' END, false);
+        PERFORM set_config('pm.verify_skip',
+            CASE WHEN current_setting('pm.mode') = 'upgrade' THEN '0' ELSE '1' END, false);
+    END IF;
+END
+$v6_compat$;
 -- roles that exist only in the NEW manifest (created by the roles phase) must not count as drift of the OLD state;
 -- they are still verified in full by the final verification below.
 -- upgrade only: event triggers that the NEW manifest approves (e.g. pgsodium's, installed as a v4 prerequisite) must not
