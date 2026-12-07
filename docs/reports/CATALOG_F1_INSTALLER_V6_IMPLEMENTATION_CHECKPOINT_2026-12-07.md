@@ -6,8 +6,10 @@
 
 - Official base: `main` at `50d4cebb5ca1940c7db912ce6f8dea4bac09de5d`.
 - Working branch: `f1/installer-v6-implementation`.
-- Latest checkpoint commit: `75b36710c6d0619a706407591e0222e065892f23`.
-- Current F1 acceptance workflow: [run 47798720189](https://github.com/a7367reza/Catalog/actions/runs/47798720189), triggered by push on the checkpoint commit; it was **pending** at the time of this report.
+- CI-tested implementation commit: `75b36710c6d0619a706407591e0222e065892f23`.
+- Latest PR branch head after documentation-only reconciliation: `f15fc3d807ec12bfc681bd91945ffb89358aacb9`.
+- Draft review PR: [#21](https://github.com/a7367reza/Catalog/pull/21).
+- Current F1 acceptance workflow: [run 47798720189](https://github.com/a7367reza/Catalog/actions/runs/47798720189), triggered by push on the checkpoint commit; it is **in progress** at the latest status check.
 - No target database, staging/production environment, feature flag, runtime role, grant, key, or deployment was touched.
 
 ## Implemented scope on the branch
