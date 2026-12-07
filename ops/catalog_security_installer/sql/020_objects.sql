@@ -198,7 +198,7 @@ BEGIN
             RAISE EXCEPTION 'PRECONDITION FAILED: immutable v5 manifest must contain exactly one migration-0050 guard function entry; found %', v_count;
         END IF;
         v_old_sha := previous_m #>> ARRAY['functions', v_index::text, 'body_sha256'];
-        IF v_old_sha IS DISTINCT FROM '58145e0b8e58a106473751573f3fda655ab22d60d2186f42d76bea539fd60d2186f42d76bea539f' THEN
+        IF v_old_sha IS DISTINCT FROM '58145e0b8e58a106473751573f3fda655ab22b2d877d60d2186f42d76bea539f' THEN
             RAISE EXCEPTION 'PRECONDITION FAILED: immutable v5 guard-function hash is not the approved predecessor value';
         END IF;
 
