@@ -1,7 +1,7 @@
 # PinMarket — Catalog & Measurement Runtime Write Matrix v1
 
 **Status:** Source-derived operation/table inventory; privilege disposition is provisional and requires architecture approval.  
-**Branch:** `architecture/reconciliation-v3.2`  
+**Original source branch:** `architecture/reconciliation-v3.2` (historical provenance). **Reconciled against:** `f1/installer-v6-implementation` at `09453901ba7930326064b384654aee3c471c4b48`.  
 **Scope:** Catalog and Measurement synchronous Django writers, database-owned state transitions, and the least-privilege Runtime boundary.  
 **Non-goals:** No changes to Stores, Orders, Cart, Accounts, deployment, production database, or credentials.
 
@@ -23,7 +23,7 @@ A table can participate in more than one operation. Its privilege must therefore
 | Operation family | Django entry point(s) | Tables written | Observed SQL actions | Current lock / validation behavior |
 |---|---|---|---|---|
 | Category identity and revision | `create_category()`, `create_category_revision()` | `catalog_category`, `catalog_categoryrevision` | INSERT | Category identity lock for revision numbering/parent validation; revision guard and hierarchy locks apply. |
-| Product identity creation | `create_product()` / `create_product_signed()` | `catalog_product`, `catalog_productcategoryassignment` (Installer-managed trigger-created INITIAL row), command/nonce/outcome ledgers | INSERT; AFTER INSERT trigger creates exactly one INITIAL history row | **Approved disposition: DENY direct Runtime INSERT**; use signed `PRODUCT_CREATE` operation code 9. `consume_signed_command` (SECURITY DEFINER, owner `pinmarket_verifier`) owns the advisory/key/Category → Actor → Assignment lock protocol and Product/ledger writes. The Installer manages the history trigger as SECURITY DEFINER owned by the separate NOLOGIN `pinmarket_initial_history_writer` role. Repository source includes real-schema SQL and Django adapter acceptance tests; no current run was verified in this source audit. The Django adapter itself takes no locks and remains behind a disabled-by-default feature flag. |
+| Product identity creation | `create_product()` / `create_product_signed()` | `catalog_product`, `catalog_productcategoryassignment` (Installer-managed trigger-created INITIAL row), command/nonce/outcome ledgers | INSERT; AFTER INSERT trigger creates exactly one INITIAL history row | **Approved disposition: DENY direct Runtime INSERT**; use signed `PRODUCT_CREATE` operation code 9. `consume_signed_command` (SECURITY DEFINER, owner `pinmarket_verifier`) owns the advisory/key/Category → Actor → Assignment lock protocol and Product/ledger writes. The Installer manages the history trigger as SECURITY DEFINER owned by the separate NOLOGIN `pinmarket_initial_history_writer` role. Repository source includes real-schema SQL and Django adapter acceptance tests. Integrated workflow [47805569218](https://github.com/a7367reza/Catalog/actions/runs/47805569218) passed all three jobs on tested code SHA `31435d741c205c68a2c12af369c26033e4314220`; this validates only the signed Product-create path at that source scope, not ordinary Runtime workflows. The Django adapter itself takes no locks and remains behind a disabled-by-default feature flag. |
 | Product family revisions and related identities | `create_product_model()`, `create_product_variant()`, `create_product_revision()`, `create_product_model_revision()`, `create_product_variant_revision()` | `catalog_productmodel`, `catalog_productvariant`, `catalog_productrevision`, `catalog_productmodelrevision`, `catalog_productvariantrevision` | INSERT; publication later UPDATEs revision and identity pointer | Product-family operations lock the owning Product chain; Product.category cannot be changed through ordinary model save/QuerySet update. Their signed-operation boundaries remain separate and unresolved. |
 | Attribute identity, revision and category configuration | `create_attribute_definition()`, `create_attribute_definition_revision()`, `create_attribute_choice()`, `create_attribute_choice_revision()`, `create_category_attribute()` | `catalog_attributedefinition`, `catalog_attributedefinitionrevision`, `catalog_attributechoice`, `catalog_attributechoicerevision`, `catalog_categoryattribute`, `catalog_categoryattributechoice` | INSERT; CategoryAttribute may INSERT/UPDATE; choice configuration bulk INSERT | Identity and revision immutability checks; category/revision chain validation; configuration and cardinality guards. |
 | Attribute values | `set_attribute_value()`, `set_attribute_value_choices()` | `catalog_productattributevalue`, `catalog_productmodelattributevalue`, `catalog_productvariantattributevalue`, `catalog_attributevaluechoice` | Value INSERT/UPDATE; choice DELETE then bulk INSERT | Locks owner revision chain and effective configuration; database guards enforce typed values and choice cardinality. |
@@ -83,7 +83,7 @@ The Measurement base-unit, CatalogReviewRequest partial-unique-index, and concur
 - The six protected-table privilege proof is synthetic; it does not prove the final Runtime grants on a deployed database.
 - The pgsodium/Ed25519 compatibility proof establishes PostgreSQL 18 detached-signature and envelope-verifier compatibility in an isolated CI cluster; it does not implement the production signer or authorize verifier DDL.
 - No complete positive Django regression has yet been demonstrated under the final least-privilege Runtime login.
-- The 78-table/74-sequence inventory is not itself an operation-level privilege matrix.
+- The earlier 78-table/74-sequence count is historical and superseded by the post-0050 Catalog/Measurement inventory of 49 tables and 49 identity sequences. Neither count alone is an operation-level privilege matrix.
 - No production grant, database role, credential, key, migration, deployment, or merge is authorized by this document.
 
 ## 7. Next sequence
@@ -248,3 +248,17 @@ A further independent-connection test was added after the current full regressio
 
 The detailed source trace is recorded in [C8.1 Signed Product Create verifier / trigger trace](../reports/CATALOG_C8_1_SIGNED_PRODUCT_CREATE_VERIFIER_TRIGGER_TRACE_2026-12-07.md). This section corrects the former §8.1 wording: the Django adapter does not acquire locks; the verifier SQL does. The migration creates the history trigger as INVOKER, but the Installer-managed installed state changes the function owner/security/search_path/ACL to the dedicated `pinmarket_initial_history_writer` role. No architecture decision or production grant is inferred from this source reconciliation.
 
+
+
+## 8.8 Current-branch sequence / routine reconciliation addendum — 2026-12-07
+
+The current branch source review and post-0050 artifact reconciliation are recorded in [C8.1 Runtime Sequence and Routine Reconciliation](../reports/CATALOG_C8_1_RUNTIME_SEQUENCE_ROUTINE_RECONCILIATION_2026-12-07.md), with the exact 49-row [sequence consumer map](../reports/data/CATALOG_C8_1_SEQUENCE_CONSUMER_RECONCILIATION_2026-12-07.csv).
+
+Corrections to this v1 inventory:
+- The branch label in the original header is historical; current source was reconciled against f1/installer-v6-implementation at 09453901ba7930326064b384654aee3c471c4b48.
+- The older 78-table / 74-sequence reference is superseded. Current post-0050 inventory is 49 Catalog/Measurement tables and 49 identity sequences.
+- All 49 sequence owners and source-observed table writers are mapped, but the per-operation privilege disposition remains OPEN. Runtime/Migrator/Verifier each had zero direct privileges on the 49 sequences in the disposable inventory; Owner had all. The Installer separately grants USAGE on the ProductCategoryAssignment identity sequence to the dedicated initial-history writer. No blanket sequence grant is approved.
+- Five non-trigger-attached routines have been source-reviewed. Three are helper functions invoked by attached triggers; two are orphan trigger functions left after a later replacement or table removal. PUBLIC EXECUTE remains an ACL issue; no revoke/drop is authorized by this addendum.
+- F1 integrated workflow [47805569218](https://github.com/a7367reza/Catalog/actions/runs/47805569218) passed all three jobs on tested code SHA 31435d741c205c68a2c12af369c26033e4314220. This does not prove the general Runtime matrix or close C8.1.
+
+**Disposition unchanged:** provisional source-derived matrix only; no GRANT script, role/ACL decision, target DB action, or deployment authorization. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked; DQ-10 remains unresolved.
