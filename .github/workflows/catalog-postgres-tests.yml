@@ -130,6 +130,22 @@ jobs:
         run: python "$RUNNER_TEMP/pinmarket_ci_django.py" check
       - name: Check migration files without changing the database
         run: python "$RUNNER_TEMP/pinmarket_ci_django.py" makemigrations --check --dry-run
+      - name: Verify Commerce index rename migration reversibility
+        shell: bash
+        run: |
+          set -euo pipefail
+          python "$RUNNER_TEMP/pinmarket_ci_django.py" migrate commerce 0003_remove_saleunit --noinput
+          OLD_COUNT="$(PGPASSWORD="$DB_PASSWORD" psql -h "$DB_HOST" -U "$DB_USER" -d "$DB_NAME" -tAc "SELECT count(*) FROM pg_indexes WHERE schemaname = 'public' AND indexname IN ('commerce_store_product_active_idx', 'commerce_store_product_variant_idx', 'commerce_offer_product_avail_idx', 'commerce_inventory_movement_inventory_time_idx', 'commerce_inventory_movement_source_idx')")"
+          if [[ "$OLD_COUNT" != "5" ]]; then
+            echo "::error::Expected five legacy Commerce index names after reversing migration 0004; found $OLD_COUNT"
+            exit 1
+          fi
+          python "$RUNNER_TEMP/pinmarket_ci_django.py" migrate commerce 0004_rename_overlength_indexes --noinput
+          NEW_COUNT="$(PGPASSWORD="$DB_PASSWORD" psql -h "$DB_HOST" -U "$DB_USER" -d "$DB_NAME" -tAc "SELECT count(*) FROM pg_indexes WHERE schemaname = 'public' AND indexname IN ('comm_store_prod_active_idx', 'comm_store_prod_variant_idx', 'comm_offer_prod_avail_idx', 'comm_inv_move_inv_time_idx', 'comm_inv_move_source_idx')")"
+          if [[ "$NEW_COUNT" != "5" ]]; then
+            echo "::error::Expected five shortened Commerce index names after reapplying migration 0004; found $NEW_COUNT"
+            exit 1
+          fi
       - name: Run targeted tests
         if: (github.event_name == 'workflow_dispatch' && inputs.test_scope == 'targeted') || github.event_name == 'push'
         shell: bash
