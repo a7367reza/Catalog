@@ -122,3 +122,12 @@ The former Runtime Write Matrix §8.1 claims that the adapter acquires locks and
 Detailed report: [Signed Product Create verifier / trigger trace](reports/CATALOG_C8_1_SIGNED_PRODUCT_CREATE_VERIFIER_TRIGGER_TRACE_2026-12-07.md).
 
 **Open acceptance:** obtain current real-schema signed-command and Django adapter test results against the current commit; verify installed role/function/ACL/search_path state; retain the disabled feature flag until acceptance and separate authorization. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved.
+
+
+## 1.10 C8.1 signed Product-create acceptance dispatch blocker — 2026-12-07
+
+The active manual F1 Provisioning Installer workflow contains the required real-schema signed-command and Django adapter E2E tests. The connected GitHub actions available to this session do not include workflow dispatch; rerun actions cannot start a new run. No current-main acceptance run or PASS is established. This is an execution-tool limitation, not a workflow failure.
+
+**Owner action:** manually dispatch [the workflow](https://github.com/a7367reza/Catalog/actions/workflows/f1-provisioning-installer.yml) on `main`, confirm the tested SHA equals current `main`, and inspect/preserve the real-schema and Django adapter job logs. See [dispatch blocker report](reports/CATALOG_C8_1_SIGNED_PRODUCT_CREATE_ACCEPTANCE_DISPATCH_BLOCKER_2026-12-07.md).
+
+C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved. Feature flag stays disabled; no target database or deployment authorization is implied.

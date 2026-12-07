@@ -1047,3 +1047,12 @@ A source-level trace against `d6c770491f1d392146767b58f3458835ddf9f6a0` reconcil
 The Runtime Write Matrix §8.1 has been corrected; detailed evidence, source SHAs, tests and limits are in [C8.1 Signed Product Create verifier / trigger trace](reports/CATALOG_C8_1_SIGNED_PRODUCT_CREATE_VERIFIER_TRIGGER_TRACE_2026-12-07.md). Repository source includes real-schema signed-command and Django adapter tests, and the manual-dispatch F1 workflow includes them; this pass did not run or retrieve a current PASS. The feature flag remains disabled by default. No code, SQL, migration, Installer manifest, role/grant, trigger, key or deployment changed; GitHub API-only review; local Working Tree not inspected.
 
 **Current disposition:** C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved. **Next action:** obtain a current-repository real-schema signed-command and Django adapter acceptance run, inspect its exact tested commit/logs, then continue the global per-object Runtime capability/wait graph. Do not enable the flag or implement Category Transfer.
+
+
+## 2026-12-07 — Signed Product-create acceptance dispatch blocker
+
+Re-read official `main` at `2cb1810e69cd12f45db3b1b0c7f876e6e2c404c7` and confirmed the F1 Provisioning Installer workflow is active (workflow ID `443090495`) and configured for manual `workflow_dispatch`. Its source includes the real migrated-schema signed-command suite and the Django adapter end-to-end test as Runtime. The available connected GitHub actions expose run/job/log/artifact reads and reruns, but no workflow-dispatch operation; rerun cannot create a new run. Consequently no current-main acceptance run was started or claimed, and no test PASS is established. This is a tooling capability blocker, not a workflow failure. See [C8.1 Signed Product Create acceptance dispatch blocker](reports/CATALOG_C8_1_SIGNED_PRODUCT_CREATE_ACCEPTANCE_DISPATCH_BLOCKER_2026-12-07.md) for the exact owner action and evidence requirements.
+
+No tests/workflows or DB operations ran; no application/security/schema/role/grant/key/flag/deployment changes; GitHub API-only; local Working Tree not inspected. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved.
+
+**Next action:** owner manually dispatches the workflow on `main`, verifies the tested SHA against current `main`, and preserves/inspects the real-schema and Django adapter logs. After that evidence is reviewed, continue the per-object Runtime capability/global wait graph. Do not enable the feature flag or start Category Transfer.

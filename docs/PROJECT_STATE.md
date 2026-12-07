@@ -182,3 +182,12 @@ Migration 0038 creates the initial-history trigger as INVOKER, but the installed
 Detailed source evidence and test references: [Signed Product Create verifier / trigger trace](reports/CATALOG_C8_1_SIGNED_PRODUCT_CREATE_VERIFIER_TRIGGER_TRACE_2026-12-07.md). Real-schema SQL and Django adapter tests exist in source and the manual F1 workflow includes them, but no current PASS was run or retrieved in this pass. Target DB Installer state and feature-flag state were not inspected; feature flag remains disabled by default. No implementation or security object changed.
 
 **Current gate:** C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved. **Next:** obtain and review a current-repository real-schema signed-command + Django adapter run, then continue the remaining per-object Runtime capability/global wait graph.
+
+
+## 2026-12-07 — Signed Product-create acceptance dispatch blocker
+
+Current official `main` was verified at `2cb1810e69cd12f45db3b1b0c7f876e6e2c404c7`. The F1 Provisioning Installer workflow is active and manual-dispatch; source includes the real-schema signed-command tests and the Django adapter E2E test as Runtime. The connected GitHub action interface available to this session has no workflow-dispatch operation, and rerun operations cannot create a new run. No current-main acceptance run was dispatched or retrieved, so no PASS is claimed. This is a tooling limitation, not a workflow failure.
+
+Owner action: manually run [the workflow](https://github.com/a7367reza/Catalog/actions/workflows/f1-provisioning-installer.yml) on `main`; verify the checked-out SHA equals current `main`; inspect the real migrated-schema and Django adapter jobs and preserve their logs/artifacts. Details: [acceptance dispatch blocker](reports/CATALOG_C8_1_SIGNED_PRODUCT_CREATE_ACCEPTANCE_DISPATCH_BLOCKER_2026-12-07.md).
+
+No tests/workflows or DB operations ran in this checkpoint; no code, migration, SQL, Installer, role/grant, trigger, key, feature flag, or deployment changed. GitHub API-only; local Working Tree not inspected. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved.

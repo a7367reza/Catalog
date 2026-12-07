@@ -91,3 +91,5 @@ The roadmap controls sequencing, not product authority. The state file is a snap
 - [C8.1 Product Category Assignment / Transfer writer trace — 2026-12-07](reports/CATALOG_C8_1_PRODUCT_CATEGORY_ASSIGNMENT_TRANSFER_WRITER_TRACE_2026-12-07.md) — Product AFTER INSERT dependent history write, transfer trigger/decision path, and application writer gap.
 
 - [C8.1 Signed Product Create verifier / trigger trace — 2026-12-07](reports/CATALOG_C8_1_SIGNED_PRODUCT_CREATE_VERIFIER_TRIGGER_TRACE_2026-12-07.md) — signed adapter, verifier lock/write sequence, Installer-managed history-writer role and real-schema acceptance references.
+
+- [C8.1 Signed Product Create acceptance dispatch blocker — 2026-12-07](reports/CATALOG_C8_1_SIGNED_PRODUCT_CREATE_ACCEPTANCE_DISPATCH_BLOCKER_2026-12-07.md) — manual Actions workflow could not be dispatched through the available session tools; records the required owner action and evidence boundary.
