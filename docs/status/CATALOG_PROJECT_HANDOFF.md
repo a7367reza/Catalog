@@ -302,3 +302,29 @@ Installer PR [#21](https://github.com/a7367reza/Catalog/pull/21) remains OPEN / 
 Complete a read-only per-object Runtime capability / sequence / routine matrix, reconciled to current Django writers and trigger paths, then present the unresolved alternatives for owner decision. See [C8.1 Runtime capability reconciliation checkpoint](../reports/CATALOG_C8_1_RUNTIME_CAPABILITY_RECONCILIATION_CHECKPOINT_2026-12-07.md).
 
 No tests/workflows ran for this documentation batch; no code, SQL, migration, DB, role/grant, key or deployment changed. GitHub API-only; local Working Tree not inspected.
+
+## 2026-12-07 — C8.1 sequence / routine reconciliation handoff
+
+Active branch: f1/installer-v6-implementation  
+PR: [#21](https://github.com/a7367reza/Catalog/pull/21), OPEN / DRAFT / NOT MERGED.  
+Branch head before this documentation batch: 09453901ba7930326064b384654aee3c471c4b48.
+
+### Newly completed read-only work
+
+- Mapped all 49 captured Catalog/Measurement identity sequences to their owning table and source-observed insert consumer. See [the 49-row CSV](../reports/data/CATALOG_C8_1_SEQUENCE_CONSUMER_RECONCILIATION_2026-12-07.csv).
+- Reviewed all five routines outside the 88 non-internal trigger-attached function set: three helper functions invoked by attached triggers, two residual trigger functions after replacement/table removal.
+- Reconciled the F1 Installer's actual role boundary: Runtime has a single signed Product-create EXECUTE entrypoint; verifier and initial-history writer are separate NOLOGIN roles; only the history writer has explicit USAGE on the ProductCategoryAssignment identity sequence.
+- Identified a decision-record mismatch: F-01 is documented as the competing Runtime-signed API vs separate Governance executor trust boundary; DQ-10 remains referenced as unresolved, but no dedicated DQ-10 file exists in the reviewed docs/decisions/ directory. Do not assume these identifiers are identical.
+
+### Still blocking
+
+- Per-operation table/column privileges and lock-target proof for every ordinary service.
+- Positive ordinary Django workflow acceptance under the intended least-privilege non-owner principal.
+- Exact helper EXECUTE needs, PUBLIC/default ACL disposition and cleanup/reverse-migration review for orphan routines.
+- Full per-index writer/error/savepoint/test/run map for all 45 partial unique indexes.
+- Concrete deferred FK/COMMIT/ROLLBACK wait analysis for 171 source FKs and two inbound Commerce edges.
+- Owner decision on F-01 / DQ-10 before generalizing the Runtime write architecture.
+
+C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked. F1 integrated CI remains PASS at the tested code snapshot only; no target DB or production readiness is implied. CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0.
+
+No tests/workflows ran for this source/documentation batch. No application code, SQL, migrations, database, roles, grants, ACLs, keys, or deployment changed. Do not merge PR #21 without separate explicit authorization.
