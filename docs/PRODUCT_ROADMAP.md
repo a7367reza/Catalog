@@ -1259,3 +1259,16 @@ The second rerun confirmed the remaining CATEGORY fixture NameError on the earli
 A bounded User lifecycle review found a plain User.is_active BooleanField, no custom account lifecycle service, default Django UserAdmin update behavior, and a make_superuser recovery command that reactivates accounts without an explicit User row lock. The Catalog bootstrap command locks User only for its separate initial-admin check. This does not establish a coordinated User lifecycle lock contract. Keep Grant's grantee is_active precheck as an unresolved semantics decision; do not add a User row lock or alter runtime behavior without a reviewed lock-order decision.
 
 C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked. Next: monitor run 47832412144, inspect all exact-SHA job logs, and resolve concrete test failures before claiming acceptance.
+
+
+## 2026-12-07 — Cross-Scope Grant/Revoke PostgreSQL CI passed
+
+Full F1 workflow [47832412144](https://github.com/a7367reza/Catalog/actions/runs/47832412144) completed **SUCCESS** on tested SHA 3775c29f9b233e8d871c54f8b9b8688e1e4491e6, which contains source/test commit 63e4c123bb6dfbe8db6ed58d81aaa2cffef36f10. All three jobs passed:
+- Selected Django/PostgreSQL authorization and signed Product Create suite: 48 tests, OK. Both new cross-Scope Grant/Revoke ordering tests passed, as did generated SQL lock-target assertions.
+- Real Django-migrated schema Installer: 318 tests; job SUCCESS.
+- Synthetic schema Installer: 368 tests; job SUCCESS.
+- Real-schema Django adapter E2E: 2 tests, OK (runtime adapter and replay-after-revocation).
+
+Later commits through branch HEAD 58ab9afc91db601384bf61e88f37ba502e3787ab before documentation updates contained documentation/PR metadata only; no application/test/workflow source changed after the tested SHA. Report details: [C8.1 PostgreSQL CI result](reports/CATALOG_C8_1_POSTGRES_CI_FAILURE_DIAGNOSIS_2026-12-07.md).
+
+This validates the two cross-Scope Grant/Revoke schedules but does not close C8.1. The grantee User.is_active lifecycle contract and remaining C8.1 acceptance gates remain open. C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked. PR #21 remains OPEN / DRAFT / NOT MERGED, with no submitted reviews. No runtime/security/database/feature-flag/deployment change; CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0.
