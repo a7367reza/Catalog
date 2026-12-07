@@ -1191,3 +1191,14 @@ The consolidated [Catalog/Commerce Decision Register](decisions/CATALOG_COMMERCE
 This supersedes prior roadmap notes that DQ-10 remained unresolved or that no canonical DQ-10 record existed. DQ-10-B and F-01 are distinct identifiers. Where F-01's candidate alternatives conflict with DQ-10-B, the later approved DQ-10-B decision governs. Any remaining F-01 work is implementation-contract reconciliation, not an open owner choice between those alternatives. See [DQ-10-B authority reconciliation](reports/CATALOG_C8_1_DQ10_B_AUTHORITY_RECONCILIATION_2026-12-07.md).
 
 **Current disposition:** C8.1 remains OPEN / BLOCKING — NO-GO because implementation and acceptance are incomplete. The 73 ORM lock callsites, trigger invoker writes, cross-app Media/Commerce dependencies, fixed coordinator coverage, exact EXECUTE/sequence ACLs, deferred-FK/unique waits, positive Runtime and negative direct-DML proof still require operation-specific closure. C8.2 remains blocked. No target DB, grants, roles, keys, feature flag or deployment changed. PR #21 remains OPEN / DRAFT / NOT MERGED; hold merge until exact-head CI and review evidence exist.
+
+
+## 2026-12-07 — C8.1 operation-to-coordinator coverage matrix
+
+Added [C8.1 Operation-to-Coordinator Coverage Matrix](reports/CATALOG_C8_1_OPERATION_COORDINATOR_COVERAGE_MATRIX_2026-12-07.md). The 73 ORM `select_for_update()` callsites are now grouped into 12 logical operation families: authorization/scope, category and identity revisions, attribute definitions/choices, publication, review, media, lifecycle, Measurement, typed AttributeValues, relationships, VariantPackage, and Category Transfer. The matrix distinguishes descriptive coverage IDs from actual PostgreSQL function names; it does not claim those coordinators exist.
+
+The only currently evidenced fixed Runtime signed domain operation remains Product Create through `catalog_security.consume_signed_command(bytea,bytea)`. No fixed signed operation coverage was evidenced for the remaining service families. Trigger effects, Media cross-app locks, Commerce inbound deferred FKs, 171 Catalog/Measurement deferred FKs, 45 partial unique indexes, 49 sequences, and the PUBLIC EXECUTE surface remain part of the global gate.
+
+**Next bounded action:** freeze typed operation contracts (inputs, Actor binding, scope, lock order, post-lock revalidation, mutation, Audit/Outbox atomicity, verifier owner and exact EXECUTE) before implementation. Capture generated SQL for default joined querysets and add only missing deferred-FK/unique schedules. Preserve passing schedules; do not start C8.2 until C8.1 formally closes.
+
+PR #21 remains OPEN / DRAFT / NOT MERGED pending exact-head CI and review. This batch was read-only source analysis plus documentation; no tests ran and no application/security/database behavior changed. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked.
