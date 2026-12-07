@@ -235,12 +235,12 @@ No implementation or tests were performed. No database or deployment touched. Gi
 
 Owner authorization is in place. Isolated branch: `f1/installer-v6-implementation`; checkpoint commit: `75b36710c6d0619a706407591e0222e065892f23`. The branch preserves the v5 predecessor package and implements the one-function migration-0050 compatibility preflight, v6 verification/state transition, no-role-delta requirement, and added synthetic/real-schema test coverage.
 
-Run [47793461385](https://github.com/a7367reza/Catalog/actions/runs/47793461385) failed; synthetic and real-schema artifacts were retrieved and reviewed. Follow-up fixes address legacy pre-0050 fixtures, v6 test SQL, temporary package contents, and failure propagation/diagnostics. Run [47798720189](https://github.com/a7367reza/Catalog/actions/runs/47798720189) was pending when this handoff was updated. Do not treat the earlier failures as resolved until the new run is complete and logs confirm it.
+Run [47793461385](https://github.com/a7367reza/Catalog/actions/runs/47793461385) failed; synthetic and real-schema artifacts were retrieved and reviewed. Follow-up fixes address legacy pre-0050 fixtures, v6 test SQL, temporary package contents, and failure propagation/diagnostics. At the time of this historical handoff snapshot, run [47798720189](https://github.com/a7367reza/Catalog/actions/runs/47798720189) was pending; its completed result is recorded below and supersedes this pending status.
 
-**Next:** inspect the exact run SHA and all job results; address observed failures; obtain green synthetic, real-schema, Django, signed-command and Runtime adapter acceptance. Keep Commerce separate, do not merge without review, and do not touch target environments or enable `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED`. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved.
+**Historical next action (superseded):** inspect the pending run. See the completed follow-up section below for its result and the remaining integrated acceptance gate. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved.
 
 
-Draft implementation review is tracked in [PR #21](https://github.com/a7367reza/Catalog/pull/21). Latest documentation reconciliation commit: `589c62bdf655d0356ba32705513bb39e373adf54`. Acceptance run [47798720189](https://github.com/a7367reza/Catalog/actions/runs/47798720189) is in progress on code commit `75b36710c6d0619a706407591e0222e065892f23`; all three jobs were still preparing PostgreSQL services at the latest poll. No green result is claimed.
+Draft implementation review is tracked in [PR #21](https://github.com/a7367reza/Catalog/pull/21). This was an intermediate poll before run [47798720189](https://github.com/a7367reza/Catalog/actions/runs/47798720189) completed on code commit `75b36710c6d0619a706407591e0222e065892f23`; see the follow-up result below.
 
 
 ## F1 Installer v6 follow-up — 2026-12-07
