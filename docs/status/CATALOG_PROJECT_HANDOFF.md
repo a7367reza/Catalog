@@ -271,3 +271,34 @@ The transfer preserves the PR implementation: five shortened index names, revers
 The Commerce evidence remains scoped to runs [47786600086](https://github.com/a7367reza/Catalog/actions/runs/47786600086) and [47786977943](https://github.com/a7367reza/Catalog/actions/runs/47786977943), both successful on their recorded PR commits; the full Catalog/Measurement regression was skipped. **No new tests have yet been run on the combined Installer branch.** The next mandatory step is a full F1 workflow on the exact combined branch SHA, including static, synthetic PostgreSQL, real migrated-schema, Django, signer, signed-command and Runtime adapter coverage, with logs/artifacts reviewed.
 
 Installer PR [#21](https://github.com/a7367reza/Catalog/pull/21) remains OPEN / DRAFT / NOT MERGED. Do not merge it until exact-SHA integrated acceptance passes. `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`; no target database, staging/production environment, role/grant, key or deployment was touched. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved.
+
+
+## 2026-12-07 — Verified handoff refresh
+
+**Repository:** `a7367reza/Catalog`  
+**Official base:** `main` at `5a6ccd019de8115b7799a325c15b81fc1606a818`  
+**Active work branch:** `f1/installer-v6-implementation`  
+**PR:** [#21](https://github.com/a7367reza/Catalog/pull/21), OPEN / DRAFT / NOT MERGED.  
+**Last observed branch head before this documentation batch:** `395c3c2036745c6c8a8977394f536ee854774205`.
+
+### Verified progress
+
+- F1 Installer v6 + Commerce integrated workflow [47805569218](https://github.com/a7367reza/Catalog/actions/runs/47805569218) is SUCCESS; all three jobs passed on tested code SHA `31435d741c205c68a2c12af369c26033e4314220`.
+- Comparing tested SHA to the then-current branch head found only the workflow file and documentation changes; application source, migrations, Installer SQL, manifest and test source were unchanged.
+- This closes the integrated CI gate for the tested Installer v6 + Commerce source scope only. It does not close Catalog C8.1/C8.2/C8.3/C9 or authorize target DB / staging / production activity.
+- Durable C8.1 evidence includes the exact post-0050 inventory, 171-FK map, 45 partial-index writer/test map, Product initial-assignment/Category Transfer writer trace, and signed Product-create verifier/trigger trace.
+
+### Current blockers and stop lines
+
+- C8.1 remains OPEN / BLOCKING — NO-GO. The ordinary Django row-lock privilege issue, full per-object Runtime capability model, routine EXECUTE/PUBLIC ACL disposition, sequence consumers/privileges, trigger-dependent writes, and concrete deferred-FK/unique-index wait graph remain open.
+- 11 referential SCCs are not evidence of deadlocks. Do not add concurrency tests without a concrete uncovered wait edge and transaction-path hypothesis.
+- DQ-10 remains unresolved; no Runtime grant architecture is approved by this checkpoint.
+- C8.2 Category Transfer lifecycle remains blocked; no SUBMIT/DECIDE/APPLY workflow implementation should start.
+- `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`. No target DB, grant, role, key, feature flag, staging/production or deployment operation is authorized.
+- Do not merge PR #21 without separate explicit owner authorization.
+
+### Next bounded action
+
+Complete a read-only per-object Runtime capability / sequence / routine matrix, reconciled to current Django writers and trigger paths, then present the unresolved alternatives for owner decision. See [C8.1 Runtime capability reconciliation checkpoint](../reports/CATALOG_C8_1_RUNTIME_CAPABILITY_RECONCILIATION_CHECKPOINT_2026-12-07.md).
+
+No tests/workflows ran for this documentation batch; no code, SQL, migration, DB, role/grant, key or deployment changed. GitHub API-only; local Working Tree not inspected.
