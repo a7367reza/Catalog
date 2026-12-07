@@ -397,3 +397,14 @@ Full workflow [47832412144](https://github.com/a7367reza/Catalog/actions/runs/47
 - Installer on synthetic schema: 368 tests; job SUCCESS.
 
 Subsequent branch commits through pre-doc-update HEAD 58ab9afc91db601384bf61e88f37ba502e3787ab were documentation/PR metadata only, so the tested source is the current source. The execution gap for the two cross-Scope tests is closed. Grantee is_active semantics remain an OPEN contract decision pending a coordinated User lifecycle/lock-order design. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked. No runtime, migration, Installer SQL/manifest, role/grant/ACL, key, target DB, feature flag or deployment change; CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0.
+
+
+## 2026-12-07 — Audit / Outbox contract checkpoint
+
+The C8.1 Audit/Outbox boundary was reconciled against current branch source and approved DQ-10-B. See [C8.1 Audit / Outbox Typed Coordinator Contract Reconciliation](reports/CATALOG_C8_1_AUDIT_OUTBOX_TYPED_COORDINATOR_CONTRACT_2026-12-07.md).
+
+The existing `record_catalog_event` helper atomically creates/reuses an immutable Audit row and idempotent Outbox row with one event UUID, and validates closed action/event/payload contracts plus persisted-row semantics. It remains a Django service helper, not a verifier-owned Runtime trust boundary. Revision-create event coverage remains non-uniform/missing. No dedicated Outbox dispatcher/worker was found; delivery claim/lease/retry and worker privileges remain undefined and unauthorized.
+
+No tests/workflows were run in this documentation-only checkpoint. No code, SQL, migration, role, grant, ACL, key, feature flag, target database or deployment changed. `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`.
+
+**Current gate:** C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked. **Next:** complete per-operation event coverage across remaining domain mutations, preserving DQ-10-B and existing domain lock prefixes.
