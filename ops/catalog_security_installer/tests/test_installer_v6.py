@@ -242,7 +242,7 @@ class V6UpgradeTests(V5Case):
         self.prepare_v5("5")
         found = last_definition(GUARD)
         _, _, body = found
-        self.apply_0050(body_override=body + "\n-- unapproved body drift")
+        self.apply_0050(body_override=body + chr(10) + "-- unapproved body drift")
         before = self.snap()
         with self.assertRaises(installer.InstallerError) as cm:
             self.install_v6("objects")
