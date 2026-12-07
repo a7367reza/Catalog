@@ -230,3 +230,12 @@ This establishes that the SELECT-only Runtime incompatibility spans Revision, Au
 Do not convert 73 callsites into a broad UPDATE grant. For each target, identify the actual caller (Runtime vs fixed verifier vs trigger owner vs owner/migrator), exact relation and columns, and whether joined rows are also locked. Any lock-only column grant requires a database-enforced immutability proof and negative direct-DML test. The existing F1 verifier's narrow column UPDATE privileges are not inherited by Runtime.
 
 No tests/workflows were run; no code or privilege changes occurred. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked. Next: expand dynamic/joined/trigger lock targets and attach the required capability to each actual caller identity.
+
+
+## 1.12 C8.1 ORM / trigger lock-target expansion — 2026-12-07
+
+The source expansion checkpoint [C8.1 Lock-Target Expansion Checkpoint](reports/CATALOG_C8_1_LOCK_TARGET_EXPANSION_CHECKPOINT_2026-12-07.md) identifies concrete dynamic AttributeValue and publication/authorization families, direct MediaAsset/MediaDerivative row locks, Catalog trigger locks in migrations 0038–0050, MeasurementUnit revision trigger writes, and fixed Installer SECURITY DEFINER locks. This is not an approved grant matrix.
+
+**Still open:** caller identity and exact UPDATE/SELECT requirements per relation; query-level joined-row capture for default FOR UPDATE paths; all trigger entrypoint/effective invoker combinations; Commerce inbound transaction paths; and proof that any proposed lock-only UPDATE column cannot be changed directly. The F1 signed verifier lock privileges are operation-specific and must not be generalized to normal ORM workflows.
+
+No code, SQL, roles, grants, revokes, ACLs or database changed; no tests ran. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked. DQ-10 remains unresolved and must not be conflated with F-01. No Runtime privilege architecture is selected by this evidence.
