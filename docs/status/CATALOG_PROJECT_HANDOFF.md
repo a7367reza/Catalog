@@ -328,3 +328,12 @@ Branch head before this documentation batch: 09453901ba7930326064b384654aee3c471
 C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked. F1 integrated CI remains PASS at the tested code snapshot only; no target DB or production readiness is implied. CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0.
 
 No tests/workflows ran for this source/documentation batch. No application code, SQL, migrations, database, roles, grants, ACLs, keys, or deployment changed. Do not merge PR #21 without separate explicit authorization.
+
+
+## 2026-12-07 — ORM row-lock callsite inventory handoff
+
+A source scan of the active branch found 73 explicit Django select_for_update() callsites across 12 modules. The full row-level source map is [here](../reports/data/CATALOG_C8_1_ORM_SELECT_FOR_UPDATE_CALLSITE_MAP_2026-12-07.csv), with analysis [here](../reports/CATALOG_C8_1_ORM_ROW_LOCK_CALLSITE_INVENTORY_2026-12-07.md).
+
+**Do not treat this as a completed lock graph.** The CSV maps base queryset expressions; joined rows selected by default FOR UPDATE, dynamic model classes, trigger/raw SQL locks and cross-app MediaAsset/MediaDerivative targets still need expansion. Assign every resulting relation lock to Runtime, fixed verifier, trigger owner, or owner/migrator before proposing a privilege. The existing verifier column UPDATE grants do not make ordinary Runtime ORM calls work.
+
+No tests/workflows ran; no code or security changes occurred. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked. Next: expand dynamic/joined/trigger locks and complete the caller-specific capability matrix.
