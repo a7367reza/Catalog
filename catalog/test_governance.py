@@ -1712,7 +1712,7 @@ class CatalogAuthorizationGeneratedSqlTests(TestCase):
                 scope_type="GLOBAL"
             )
             cls.category_scope = CatalogScope.objects.create(
-                scope_type=CatalogScopeType.CATEGORY,
+                scope_type="CATEGORY",
                 category=cls.category,
             )
         with catalog_assignment_write():
