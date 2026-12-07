@@ -5,6 +5,7 @@ name: F1 Provisioning Installer (PostgreSQL 18)
 # every database here is a disposable service container.
 # Installer v6 branch acceptance: immutable-v5 upgrade, exact compatibility overlay, and rollback gates.
 # Acceptance snapshot includes fresh-v6 idempotence and immutable-v5 history validation.
+# CI rerun after repairing v6 SQL fixtures, frozen predecessor tests, and runtime provisioning diagnostics.
 # Test harness also preserves pre-0050 legacy fixtures and snapshots all non-installer table data.
 
 on:
