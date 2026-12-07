@@ -327,3 +327,19 @@ The cross-Scope Grant/Revoke tests are implemented but not yet executed. Exact w
 The two PostgreSQL two-connection linearization tests now pass in full workflow [47832412144](https://github.com/a7367reza/Catalog/actions/runs/47832412144), tested SHA 3775c29f9b233e8d871c54f8b9b8688e1e4491e6 (containing source/test commit 63e4c123bb6dfbe8db6ed58d81aaa2cffef36f10). The Django selected suite reports 48 tests OK; both cross-Scope orders pass. The same successful workflow also reports 2 real-schema adapter E2E tests OK, 318 real-migrated-schema Installer tests with job SUCCESS, and 368 synthetic-schema Installer tests with job SUCCESS.
 
 The execution gap for these tests is closed. The separate Grant grantee User.is_active contract remains OPEN: no coordinated User lifecycle writer/lock order has been found. Do not add a User row lock or change runtime behavior by inference. C8.1 remains OPEN / BLOCKING — NO-GO until all remaining acceptance gates are met; C8.2 remains blocked.
+
+
+## C8.1 Audit / Outbox implementation acceptance — OPEN
+
+The current Django helper `record_catalog_event` is transaction-atomic and pairs immutable Audit with idempotent Outbox using one event UUID. This is not yet a verifier-owned Runtime boundary.
+
+Open acceptance items:
+1. Map every domain mutation to its required action, event type, aggregate/revision identity, typed payload and exact service callsite; explicitly resolve Revision-create event omissions/non-uniformity.
+2. Prove Audit/Outbox append under the intended non-owner Runtime identity through fixed DQ-10-B operations, with direct INSERT/UPDATE/DELETE denied outside those operations.
+3. Add two-connection duplicate-event and conflicting-event-ID schedules, plus rollback-after-append proof under the intended identity.
+4. No Outbox delivery worker/dispatcher was found in the current branch. If delivery processing is required, define its claim/lease/retry/ack protocol and exact worker identity/column privileges as a separate owner decision. Do not infer a worker role or table-wide UPDATE permission.
+5. Preserve immutable event identity/payload, terminal-state behavior, and same-outer-transaction atomicity.
+
+Evidence: [C8.1 Audit / Outbox Typed Coordinator Contract Reconciliation](reports/CATALOG_C8_1_AUDIT_OUTBOX_TYPED_COORDINATOR_CONTRACT_2026-12-07.md).
+
+**Status:** OPEN; does not change the overall C8.1 OPEN / BLOCKING — NO-GO gate. DQ-10-B remains approved. No SQL, migration, grant, role, ACL, key, flag or deployment is authorized by this entry.
