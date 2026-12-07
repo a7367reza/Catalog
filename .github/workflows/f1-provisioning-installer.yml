@@ -4,6 +4,7 @@ name: F1 Provisioning Installer (PostgreSQL 18)
 # It does NOT enable Product Create, change the Django migrations, or touch any real database:
 # every database here is a disposable service container.
 # Installer v6 branch acceptance: immutable-v5 upgrade, exact compatibility overlay, and rollback gates.
+# Acceptance snapshot includes fresh-v6 idempotence and immutable-v5 history validation.
 
 on:
   workflow_dispatch:
