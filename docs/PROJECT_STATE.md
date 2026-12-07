@@ -338,3 +338,8 @@ This is a coverage inventory, not a claim that 12 SQL functions should be create
 - Material findings: grant/revoke Assignment lock-order mismatch needs resolution; Scope authority/missing-row races need concurrent proof; Revision operations have non-uniform identity/revision/MeasurementUnit lock sequences; explicit Audit/Outbox semantics are not uniform; Publication pointer/trigger ownership remains unproven.
 - Live GitHub baseline at review: main `5a6ccd019de8115b7799a325c15b81fc1606a818`; PR #21 head `26f73a2ab4814ed6b9212c5cd9390256b252fbd7`. PR body contained stale earlier HEAD metadata. At the inspected head there were no pull_request workflow runs, combined status contexts or review records. PR remains OPEN / DRAFT / NOT MERGED.
 - No generated SQL capture or tests ran. Documentation-only; no application code, migration, Installer SQL, role, grant, ACL, key, feature flag, target DB or deployment changed. `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`. C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked.
+
+
+### Audit / Outbox evidence refinement — 2026-12-07
+
+Follow-up source inspection verified that `record_catalog_event` is `transaction.atomic` and creates/reuses both immutable Audit and idempotent Outbox rows. Scope create, Role grant/revoke and Publication Group create/publish call it. The remaining gap is missing/non-uniform explicit event calls in Revision creation and proof that the DB write path is compatible with the verifier-owned boundary. The typed-contract report was corrected; no tests or code changes were made.
