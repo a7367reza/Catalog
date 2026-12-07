@@ -1237,3 +1237,16 @@ Next: after this run is resolved, implement and execute the two-connection cross
 The first run of the expanded authorization/Scope test selection, [47826406190](https://github.com/a7367reza/Catalog/actions/runs/47826406190), finished with a failure in the new SQL-capture test class setup: undefined `CatalogScopeType` in the fixture. Both Installer jobs passed, and 44 selected Django tests passed before the suite reported the fixture setup error. Corrected the fixture to use the established `"GLOBAL"` value. Also fixed the F1 push path filter to trigger on changes to `catalog/test_governance.py` and `catalog/services/authorization.py`.
 
 The failed Django job was rerun (attempt 2, job `146667949477`) and a fresh full workflow was queued on HEAD `96ae974643954feb6d53085c72604d16f336fc6d` as run [47830617995](https://github.com/a7367reza/Catalog/actions/runs/47830617995). Both were pending/running at checkpoint authoring; no success is claimed. See [failure diagnosis and corrective rerun report](reports/CATALOG_C8_1_POSTGRES_CI_FAILURE_DIAGNOSIS_2026-12-07.md). C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked.
+
+
+## 2026-12-07 — Cross-Scope Grant / authority-Revoke schedules implemented
+
+The expanded PostgreSQL CI rerun exposed a second unresolved fixture symbol: after the earlier GLOBAL literal correction, the CATEGORY fixture still referenced the unimported CatalogScopeType enum. The rerun of [47826406190](https://github.com/a7367reza/Catalog/actions/runs/47826406190), attempt 2, therefore failed at CatalogAuthorizationGeneratedSqlTests setup; both Installer jobs passed and 44 selected Django tests passed. Corrected both fixture values to the established "GLOBAL"/"CATEGORY" literals.
+
+Added two real-connection PostgreSQL concurrency tests to CatalogScopeAssignmentLockOrderTests:
+- Revoke-first: grantor's Global Admin authority is locked/revoked by a second Global Admin; a Category-scope Grant blocks on the authority Assignment, then is denied after commit. Database state and paired Audit/Outbox effects are asserted.
+- Grant-first: the Grant locks the authority Assignment first; a second Global Admin's revoke is observed waiting; Grant commits, then revoke commits. Database state and both Audit/Outbox pairs are asserted.
+
+The tests use separate connections, Events, and pg_stat_activity wait observation. They are implemented but not yet verified by execution. Source commit: 63e4c123bb6dfbe8db6ed58d81aaa2cffef36f10. Exact-SHA full PostgreSQL workflow [47832042085](https://github.com/a7367reza/Catalog/actions/runs/47832042085) was PENDING at the latest poll. Older run 47830617995 targets a prior SHA and cannot validate current HEAD; intermediate run 47831884758 was cancelled after a newer commit.
+
+Next: inspect all jobs/logs for run 47832042085, fix any concrete test failures, and only then decide the grantee is_active linearization contract after reviewing User lifecycle writers. No User row lock or runtime authorization behavior change is authorized by the current evidence. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked; PR #21 remains OPEN / DRAFT / NOT MERGED.
