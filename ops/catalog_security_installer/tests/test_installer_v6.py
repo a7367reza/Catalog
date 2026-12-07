@@ -317,7 +317,7 @@ class V6UpgradeTests(V5Case):
             (package / "manifest_v5.json").write_bytes(V5_ROOT.read_bytes())
             manifest = json.loads(V6_MANIFEST.read_text(encoding="utf-8"))
             table = next(t for t in manifest["table_defs"] if t.get("constraints"))
-            table["constraints"][0]["def"] += " "
+            table["constraints"][0]["def"] = "CHECK (false)"
             manifest_path = package / "manifest.json"
             manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
             with self.assertRaises(installer.InstallerError) as cm:
