@@ -16,7 +16,7 @@ Remaining evidence/work:
 5. Prove denied direct DML and successful ordinary application workflows under the intended actual non-owner Runtime identity.
 6. Reconcile current ORM row-lock targets with the Runtime design; a SELECT-only principal cannot execute current `select_for_update()` paths, while broad UPDATE grants remain prohibited absent explicit approval.
 7. Reconcile invoker-security trigger writes for Product initial Category history, Category Transfer decision aggregation, and MeasurementUnit revision counter/current-pointer updates.
-8. Trace all Commerce writer callsites, map all 45 partial-unique predicates to exact service/test/run evidence, and classify all 49 sequences before proposing any new COMMIT/ROLLBACK schedule.
+8. Trace all Commerce writer callsites, map all 45 partial-unique predicates to exact service/test/run evidence, and reconcile the 49 source-mapped sequence consumers and per-operation privilege requirements before proposing any new COMMIT/ROLLBACK schedule.
 
 Authoritative evidence:
 - [C8.1 final gate disposition](reports/CATALOG_C8_1_FINAL_GATE_DISPOSITION_2026-12-05.md)
@@ -199,3 +199,23 @@ The transfer preserves the PR implementation: five shortened index names, revers
 The Commerce evidence remains scoped to runs [47786600086](https://github.com/a7367reza/Catalog/actions/runs/47786600086) and [47786977943](https://github.com/a7367reza/Catalog/actions/runs/47786977943), both successful on their recorded PR commits; the full Catalog/Measurement regression was skipped. **No new tests have yet been run on the combined Installer branch.** The next mandatory step is a full F1 workflow on the exact combined branch SHA, including static, synthetic PostgreSQL, real migrated-schema, Django, signer, signed-command and Runtime adapter coverage, with logs/artifacts reviewed.
 
 Installer PR [#21](https://github.com/a7367reza/Catalog/pull/21) remains OPEN / DRAFT / NOT MERGED. Do not merge it until exact-SHA integrated acceptance passes. `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`; no target database, staging/production environment, role/grant, key or deployment was touched. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved.
+
+
+## 1.10 C8.1 sequence consumer and routine reconciliation — 2026-12-07
+
+The earlier Commerce audit's statement that raw post-0050 sequence rows were unavailable is superseded by the successfully captured current-repository inventory [47701464534](https://github.com/a7367reza/Catalog/actions/runs/47701464534), artifact 16009387090, and the exact inventory report. All 49 identity sequence names and owning table/columns are now recorded. A source-level consumer map for all 49 sequences is persisted at [sequence consumer reconciliation CSV](reports/data/CATALOG_C8_1_SEQUENCE_CONSUMER_RECONCILIATION_2026-12-07.csv), with evidence and limits in [Runtime Sequence and Routine Reconciliation](reports/CATALOG_C8_1_RUNTIME_SEQUENCE_ROUTINE_RECONCILIATION_2026-12-07.md).
+
+The sequence map identifies current Django service writers, trigger writers, migration/fixture-only rows, and the Category Transfer lifecycle gaps. It does not approve sequence privileges. The disposable inventory reports Runtime/Migrator/Verifier 0/49 and Owner 49/49 for sequence USAGE/SELECT/UPDATE. The F1 Installer separately grants USAGE on the ProductCategoryAssignment identity sequence only to pinmarket_initial_history_writer; the integrated Product-create workflow passes at its tested source scope. No blanket sequence grant is approved.
+
+The five functions outside the 88 attached trigger-function set were source-reviewed:
+- catalog_category_is_valid_published_leaf_fn(bigint), catalog_effective_category_attribute(bigint,bigint), and catalog_normalize_brand_alias_fn(text) are helper functions called from attached trigger functions.
+- catalog_gtin_event_immutable_fn() is a residual function superseded by the active catalog_gtin_event_guard_fn() in migration 0016.
+- measurement_sale_unit_identity_guard_fn() is residual after Measurement SaleUnit is removed in migration 0004 following ownership transfer in Catalog 0046.
+
+All 93 routines were observed with NULL proacl, hence effective PUBLIC EXECUTE in the disposable inventory. No routine ACL was changed; trigger helper execution must be preserved if PUBLIC is narrowed, and orphan cleanup must account for reverse migrations.
+
+The current F1 v6 manifest implements a narrow Product-create boundary: Runtime EXECUTE on the fixed signed command, a NOLOGIN verifier with operation-specific column privileges, and a separate NOLOGIN initial-history writer with a single explicit sequence USAGE grant. Workflow [47805569218](https://github.com/a7367reza/Catalog/actions/runs/47805569218) passed all three jobs on tested code SHA 31435d741c205c68a2c12af369c26033e4314220. This is not a general Runtime grant decision.
+
+Open architecture: F-01 in POSTGRES_RUNTIME_PRIVILEGE_PROOF_REVIEW_v1.md documents the conflict between a Runtime-callable signed API and a separate Governance executor. docs/decisions/ has no dedicated DQ-10 record in the reviewed branch; do not assume DQ-10 and F-01 are the same decision ID. Locate/reconcile the canonical DQ-10 record before final selection.
+
+Next: complete operation-to-column and lock-target mapping, verify identity-sequence behavior under each intended principal, reconcile all trigger helper ACLs and the two orphan functions, then present F-01/DQ-10 options for owner decision. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked. No tests ran for this source/document pass; no code, SQL, role, grant, revoke, key, flag or database changed.
