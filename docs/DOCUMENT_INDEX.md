@@ -117,3 +117,6 @@ The roadmap controls sequencing, not product authority. The state file is a snap
 
 
 - [C8.1 DQ-10-B Authority Reconciliation — 2026-12-07](reports/CATALOG_C8_1_DQ10_B_AUTHORITY_RECONCILIATION_2026-12-07.md) — confirms the canonical approved Runtime lock/write architecture decision and corrects stale DQ-10/F-01 status references; implementation and C8.1 acceptance remain open.
+
+
+- [C8.1 Operation-to-Coordinator Coverage Matrix — 2026-12-07](reports/CATALOG_C8_1_OPERATION_COORDINATOR_COVERAGE_MATRIX_2026-12-07.md) — maps 73 ORM lock callsites into 12 operation families and distinguishes the single evidenced Product Create verifier operation from remaining uncovered service families.
