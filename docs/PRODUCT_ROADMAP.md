@@ -1311,3 +1311,14 @@ This validates the two cross-Scope Grant/Revoke schedules but does not close C8.
 - No tests were run in this documentation pass; no code, SQL, migration, manifest, role/grant/ACL, key, flag, database or deployment changed. `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`.
 - Signed Product Create audit/outcome classification is DONE. Draft/value audit-boundary policy remains OPEN for owner decision. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked.
 - Next: retain the distinction between security command ledger and domain Outbox; resume the global C8.1 Runtime capability, routine/sequence ACL, trigger-write and cross-transaction wait-graph acceptance work.
+
+
+## 2026-12-07 — Runtime effective-privilege verifier gap
+
+- Added [C8.1 Runtime Effective-Privilege Closure — Manifest and Verifier Gap](reports/CATALOG_C8_1_RUNTIME_EFFECTIVE_PRIVILEGE_VERIFIER_GAP_2026-12-07.md).
+- Reconciled Installer v6 `role_state`, `domain_tables`, `schema.table_acls`, and `900_verify.sql`: explicit Runtime ACLs and PinMarket-role memberships are checked, but effective negative checks are finite/object-specific; the domain-table manifest contains 8 relations rather than the full post-0050 set of 49, there is no sequence denied-kind using `has_sequence_privilege`, and public Catalog/Measurement routine EXECUTE is not globally allowlisted/denied.
+- The disposable post-0050 capture reports Runtime 0/49 table privileges and 0/49 sequence privileges, but 93/93 Catalog/Measurement routines EXECUTE through default PUBLIC behavior. This is a verifier coverage gap, not proof of broad table DML in that snapshot.
+- Identified three nested trigger helper routines whose EXECUTE dependency must be preserved or moved deliberately; two orphan legacy trigger functions need reverse-migration review. Do not blanket-revoke PUBLIC EXECUTE.
+- Proposed a manifest-driven effective-privilege allow/deny inventory and drift tests for all 49 tables, 49 sequences and 93 routines. No SQL, manifest, tests, ACL, role, grant, key, flag, DB or deployment changed; no tests run in this source-only pass.
+- C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`.
+- Next: implement the read-only, fail-closed effective-privilege verifier and disposable PUBLIC/default-ACL drift tests, after exact nested-trigger helper classification.
