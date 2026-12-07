@@ -1272,3 +1272,6 @@ Full F1 workflow [47832412144](https://github.com/a7367reza/Catalog/actions/runs
 Later commits through branch HEAD 58ab9afc91db601384bf61e88f37ba502e3787ab before documentation updates contained documentation/PR metadata only; no application/test/workflow source changed after the tested SHA. Report details: [C8.1 PostgreSQL CI result](reports/CATALOG_C8_1_POSTGRES_CI_FAILURE_DIAGNOSIS_2026-12-07.md).
 
 This validates the two cross-Scope Grant/Revoke schedules but does not close C8.1. The grantee User.is_active lifecycle contract and remaining C8.1 acceptance gates remain open. C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked. PR #21 remains OPEN / DRAFT / NOT MERGED, with no submitted reviews. No runtime/security/database/feature-flag/deployment change; CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0.
+
+
+**CI skip accounting clarification:** Run 47832412144's selected Django/PostgreSQL job had no skipped tests (48 tests) and its real-schema adapter E2E had 2 tests OK. The real-schema Installer's one PostGIS-negative test is expectedly skipped because PostGIS is installed; the synthetic Installer's legacy real-schema fixture test is expectedly skipped because that fixture is exercised in the separate real-schema job. All three jobs remain SUCCESS; these are environment/fixture-scoped skips, not failures. See the detailed diagnosis report.
