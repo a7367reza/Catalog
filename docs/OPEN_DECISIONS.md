@@ -297,3 +297,6 @@ Still open:
 - Inspect exact-run job conclusions and test logs before recording acceptance.
 
 C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked. No runtime/security/database behavior changed.
+## C8.1 PostgreSQL CI fixture correction — 2026-12-07
+
+Run [47826406190](https://github.com/a7367reza/Catalog/actions/runs/47826406190) exposed a test-only NameError in `CatalogAuthorizationGeneratedSqlTests.setUpTestData` (`CatalogScopeType` was not imported). Installer synthetic and real-migrated-schema jobs passed; the selected Django suite had 44 passing tests but failed class setup. Corrected the fixture to use `"GLOBAL"` and added source-file paths to the workflow trigger filter. Rerun attempt 2 and a new full exact-HEAD run [47830617995](https://github.com/a7367reza/Catalog/actions/runs/47830617995) were pending/running at checkpoint authoring. See [diagnosis](reports/CATALOG_C8_1_POSTGRES_CI_FAILURE_DIAGNOSIS_2026-12-07.md). Do not record CI acceptance until the rerun and exact-head full workflow finish successfully.
