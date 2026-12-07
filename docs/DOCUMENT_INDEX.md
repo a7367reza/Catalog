@@ -95,3 +95,5 @@ The roadmap controls sequencing, not product authority. The state file is a snap
 - [C8.1 Signed Product Create acceptance dispatch blocker — 2026-12-07](reports/CATALOG_C8_1_SIGNED_PRODUCT_CREATE_ACCEPTANCE_DISPATCH_BLOCKER_2026-12-07.md) — manual Actions workflow could not be dispatched through the available session tools; records the required owner action and evidence boundary.
 
 - [C8.1 F1 signed Product Create acceptance failure analysis — 2026-12-07](reports/CATALOG_C8_1_F1_ACCEPTANCE_FAILURE_ANALYSIS_2026-12-07.md) — run 47775733191 job failures, stale Installer manifest hash, Django Commerce index-name checks, and safe remediation gates.
+
+- [F1 Installer v6 versioning and migration-0050 compatibility design review — 2026-12-07](reports/CATALOG_F1_INSTALLER_V6_VERSIONING_DESIGN_REVIEW_2026-12-07.md) — immutable v5 predecessor requirements, exact compatibility preflight needed for migration 0050, and separate Commerce index migration gates.
