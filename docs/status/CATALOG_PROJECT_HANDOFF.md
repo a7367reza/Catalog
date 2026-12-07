@@ -405,3 +405,16 @@ Next bounded work: implement the cross-Scope Grant-vs-authority-Revoke two-conne
 ## 2026-12-07 — PostgreSQL CI fixture correction
 
 The expanded F1 run [47826406190](https://github.com/a7367reza/Catalog/actions/runs/47826406190) failed in Django test class setup due to a test-only undefined `CatalogScopeType` symbol; both Installer jobs passed and 44 selected Django tests passed. Fixed the fixture to use `"GLOBAL"`. Also added `catalog/test_governance.py` and `catalog/services/authorization.py` to the F1 workflow push path filter. Reran failed Django job (attempt 2, job `146667949477`) and triggered full workflow [47830617995](https://github.com/a7367reza/Catalog/actions/runs/47830617995) on exact HEAD `96ae974643954feb6d53085c72604d16f336fc6d`; outcomes were pending/running at report time. See `docs/reports/CATALOG_C8_1_POSTGRES_CI_FAILURE_DIAGNOSIS_2026-12-07.md`. Do not mark accepted until exact-head CI is green. C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked.
+
+
+## 2026-12-07 — Cross-Scope Grant / authority-Revoke schedules
+
+The second attempt of run [47826406190](https://github.com/a7367reza/Catalog/actions/runs/47826406190) failed because the SQL-capture fixture still referenced unimported CatalogScopeType.CATEGORY after only the GLOBAL reference had been corrected. The 44 other selected Django tests passed; both Installer jobs passed; signer comparison and real-schema adapter E2E were skipped. Both fixture values are now string literals, and no CatalogScopeType references remain in catalog/test_governance.py.
+
+Added two TransactionTestCase PostgreSQL schedules on source commit 63e4c123bb6dfbe8db6ed58d81aaa2cffef36f10:
+1. Revoke-first: grant waits on grantor's Global Admin Assignment and is denied after a second Global Admin commits revocation.
+2. Grant-first: revoke waits on the grantor's locked Global Admin Assignment; grant commits before revocation.
+
+Both tests use separate connections, Events, PostgreSQL wait-state observation, and assert Assignment plus Audit/Outbox results. They are implemented but unexecuted. Exact-SHA full workflow [47832042085](https://github.com/a7367reza/Catalog/actions/runs/47832042085) was pending at last poll. Inspect all job logs before claiming PASS. The earlier run 47830617995 does not test current HEAD; run 47831884758 was cancelled after a newer commit.
+
+Next: validate exact-head CI; fix concrete test failures only; trace User lifecycle writers and settle whether Grant's pre-lock grantee is_active check is a request-start precondition or requires linearization. Do not add User locks or change runtime authorization without that analysis. C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked; PR #21 OPEN / DRAFT / NOT MERGED. No runtime/security/database/deployment changes; CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0.
