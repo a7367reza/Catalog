@@ -248,3 +248,12 @@ The source-level dynamic registries are now enumerated: Publication's nine revis
 **Open:** generated SQL for joined/default row locks; Commerce writer transaction boundaries and concurrent FK tests; same-variant race proof; full cross-app lock/wait graph; caller-specific privileges and negative direct-DML tests. Inventory remains deferred. No grants or architecture are approved.
 
 **PR #21:** do not merge until exact current HEAD has relevant CI and review evidence. The successful integrated workflow is tied to the earlier tested source SHA, while the current Draft head has no check runs and no review records. Owner has delegated timing; no further authorization is required when these objective gates are satisfied.
+
+
+## 1.13 DQ-10-B authority reconciliation — 2026-12-07 (supersedes stale status notes)
+
+The canonical consolidated decision register `decisions/CATALOG_COMMERCE_DECISION_REGISTER.md` records **DQ-10-B — APPROVED (2026-11-22)**. It selects operation/table-specific typed SECURITY DEFINER lock coordinators and signed write operations, fixed safe search_path, non-login verifier ownership, in-transaction locks, post-lock revalidation, exact Runtime EXECUTE grants, and verifier-owned trigger-maintained writes. Broad table UPDATE grants must not be added merely to support ORM `select_for_update()`.
+
+This supersedes prior entries in this register that say DQ-10 is unresolved or that no canonical DQ-10 record exists. DQ-10-B is not the same identifier as F-01. Where F-01's earlier candidate alternatives conflict, the later approved DQ-10-B register entry governs; any remaining F-01 task is contract-to-implementation reconciliation, not an outstanding owner choice between superseded architectures. See [DQ-10-B authority reconciliation](reports/CATALOG_C8_1_DQ10_B_AUTHORITY_RECONCILIATION_2026-12-07.md).
+
+C8.1 remains OPEN / BLOCKING — NO-GO because implementation and acceptance evidence is incomplete: per-operation coordinator coverage, trigger side effects, positive Runtime workflows, negative direct-DML proof, deferred-FK/unique waits, sequence/routine ACLs and verifier safety. C8.2 remains blocked. No grant, role, target DB, key, feature-flag or deployment change is authorized by this correction.
