@@ -313,3 +313,12 @@ Next: finish operation-to-column / lock-target mapping and present the F-01/DQ-1
 - Commerce admin registers StoreProduct, StoreOffer, CommercialPackage, Inventory and InventoryMovement; no dedicated Commerce service module was found. Current Commerce tests do not test FK concurrency or the CommercialPackage same-variant race.
 - Storefront `add_product/product_edit` use a distinct legacy `stores.models.Product`, not Commerce StoreProduct or Catalog Product. Do not conflate these product tables.
 - Commerce admin/model write paths and any external callsites remain to be exercised under the exact intended principal. No new privilege or architecture conclusion.
+
+
+## 2026-12-07 — DQ-10-B decision authority correction
+
+The current consolidated decision register explicitly records **DQ-10-B — APPROVED (2026-11-22)**. The approved direction is typed operation/table-specific SECURITY DEFINER lock coordinators plus signed write operations, fixed safe search_path, non-login verifier ownership, in-transaction locks, post-lock revalidation, exact Runtime EXECUTE grants, and verifier-owned trigger-maintained writes. Broad table UPDATE grants are not an acceptable workaround for ordinary ORM select_for_update().
+
+This corrects earlier state entries describing DQ-10 as unresolved or claiming no canonical record exists. DQ-10-B is distinct from F-01; where older F-01 candidate alternatives conflict, the approved DQ-10-B decision governs. Remaining F-01 work is implementation reconciliation only.
+
+C8.1 remains OPEN / BLOCKING — NO-GO: the architecture is approved, but complete per-operation coordinator coverage, trigger migration, exact role/ACL proof, positive Runtime workflows, negative direct-DML tests, global wait graph and verifier acceptance remain outstanding. C8.2 remains blocked. No security grants, database, feature flag, key or deployment changed. See [DQ-10-B authority reconciliation](reports/CATALOG_C8_1_DQ10_B_AUTHORITY_RECONCILIATION_2026-12-07.md).
