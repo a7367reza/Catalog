@@ -69,7 +69,7 @@ The scan covers Authorization, Category Transfer helpers, GTIN, Revision creatio
 - This is a read-only static source scan; no tests or workflows were run.
 - No code, migrations, Installer SQL/manifest, roles, grants, revokes, ACLs, keys, flags, databases or deployment were changed.
 - The CSV is evidence of source callsites, not a final grant script or accepted lock graph.
-- C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked; DQ-10 and F-01 remain unresolved.
+- C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked. DQ-10-B is owner-approved; remaining work is operation-to-implementation reconciliation under that decision. F-01 is a distinct identifier.
 - `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`.
 
 **Next:** expand the 73 base callsites to joined/dynamic/trigger relation lock targets and map each to a specific caller identity before choosing the Runtime execution architecture.
