@@ -103,6 +103,7 @@ class V6StaticTests(unittest.TestCase):
         self.assertIn("tee django-tests.log", django)
         self.assertIn("set -o pipefail", adapter)
         self.assertIn("tee django-adapter-e2e.log", adapter)
+        self.assertEqual(workflow.count("ops.catalog_security_installer.tests.test_installer_v6"), 2)
 
     def test_tampered_v5_manifest_is_rejected_before_psql(self):
         with tempfile.TemporaryDirectory() as tmp:
