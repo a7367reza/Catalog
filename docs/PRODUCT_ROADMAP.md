@@ -1275,3 +1275,14 @@ This validates the two cross-Scope Grant/Revoke schedules but does not close C8.
 
 
 **CI skip accounting clarification:** Run 47832412144's selected Django/PostgreSQL job had no skipped tests (48 tests) and its real-schema adapter E2E had 2 tests OK. The real-schema Installer's one PostGIS-negative test is expectedly skipped because PostGIS is installed; the synthetic Installer's legacy real-schema fixture test is expectedly skipped because that fixture is exercised in the separate real-schema job. All three jobs remain SUCCESS; these are environment/fixture-scoped skips, not failures. See the detailed diagnosis report.
+
+
+## 2026-12-07 — C8.1 Audit / Outbox typed coordinator contract
+
+- Added [C8.1 Audit / Outbox Typed Coordinator Contract Reconciliation](reports/CATALOG_C8_1_AUDIT_OUTBOX_TYPED_COORDINATOR_CONTRACT_2026-12-07.md).
+- Reconciled the existing `record_catalog_event` helper, closed event registry, Audit/Outbox persistence guards and test evidence against approved DQ-10-B.
+- Established the domain-owned atomic append boundary (same event UUID, same outer transaction, immutable Audit + Outbox pair); this is not a generic Runtime event API.
+- Identified explicit unresolved coverage: Revision-create event calls are non-uniform/missing; no dedicated Outbox dispatcher/worker implementation was found in the branch tree; delivery lease/retry/worker privileges are therefore not designed or authorized.
+- Existing Django Audit/Outbox tests were inspected but not run. No SQL, migration, application code, role/grant/ACL, key, feature flag, target DB or deployment changed.
+- Current status: C8.1 **OPEN / BLOCKING — NO-GO**; C8.2 blocked; DQ-10-B remains approved; `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`.
+- Next authorized action: complete per-operation event coverage across Revision, Review, Media, Measurement, Attribute Value, Relationship and Variant Package mutations; separately seek an owner decision only if an Outbox delivery worker is to be introduced.
