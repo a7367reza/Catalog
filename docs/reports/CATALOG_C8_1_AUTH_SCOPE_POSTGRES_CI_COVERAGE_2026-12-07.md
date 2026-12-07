@@ -43,3 +43,16 @@ The workflow is active and the push trigger created run [47826406190](https://gi
 - No Installer SQL, manifest, role, grant, revoke, ACL, key, target database, feature flag, or deployment changed.
 - `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0` remains unchanged.
 - No test result is inferred from source presence or a running workflow.
+
+
+## Final execution outcome — 2026-12-07
+
+The previously pending execution gap described above is now closed for the cross-Scope Grant/Revoke schedules. Full workflow [47832412144](https://github.com/a7367reza/Catalog/actions/runs/47832412144) completed SUCCESS on tested SHA 3775c29f9b233e8d871c54f8b9b8688e1e4491e6, which includes the two new test methods from source/test commit 63e4c123bb6dfbe8db6ed58d81aaa2cffef36f10.
+
+- Django/PostgreSQL selected suite: 48 tests, OK. Both cross-Scope Grant/Revoke lock-linearization tests passed, along with generated SQL lock-target assertions and the selected signed Product Create suites.
+- Real-schema Django adapter E2E: 2 tests, OK.
+- Installer against the real Django-migrated schema: 318 tests; job SUCCESS.
+- Installer against synthetic schema: 368 tests; job SUCCESS.
+- All three workflow jobs concluded SUCCESS.
+
+This closes only the dedicated test execution gap. It does not close C8.1's global deferred-FK/key-share/trigger/unique/sequence wait graph, per-object Runtime privilege dispositions, signed verifier/Actor binding, or actual non-owner Runtime positive/negative proof. Grant grantee is_active lifecycle semantics remain OPEN. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked. No runtime, migration, Installer SQL/manifest, role/grant/ACL, key, target DB, feature flag or deployment change.
