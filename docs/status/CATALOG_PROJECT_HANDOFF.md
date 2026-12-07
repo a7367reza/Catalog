@@ -457,3 +457,16 @@ Added [C8.1 Domain Mutation Audit / Outbox Coverage Matrix](../reports/CATALOG_C
 No approved audit-boundary policy for all draft/value mutations was found in the reviewed decision register. No automatic event expansion is justified. Tests/workflows were not run; no code, SQL, migration, roles/grants, keys, flags, target DB or deployment changed. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10-B remains approved.
 
 **Next:** resolve audit-boundary policy and classify Product Create SQL audit-equivalent evidence before finalizing any new event contracts.
+
+
+## 2026-12-07 — Signed Product Create SQL Audit / Outcome Reconciliation
+
+Added [C8.1 Signed Product Create SQL Audit / Outcome Reconciliation](../reports/CATALOG_C8_1_SIGNED_PRODUCT_CREATE_SQL_AUDIT_OUTCOME_RECONCILIATION_2026-12-07.md).
+
+The Installer v6 path records append-only command, nonce and outcome rows in one caller-owned transaction. A deferred constraint requires the full triplet. Runtime can execute only the signed consume function and has no direct ledger table/API access. This is a security-command audit trail for successful execution, not a Catalog domain Audit/Outbox event; no Product-created event or delivery worker exists on this path. Failed/aborted attempts do not leave committed ledger records. The adapter does not and must not append a second event after the SQL operation returns.
+
+Verified Actions run [47832412144](https://github.com/a7367reza/Catalog/actions/runs/47832412144): all three PostgreSQL 18 jobs succeeded on tested code SHA `3775c29f9b233e8d871c54f8b9b8688e1e4491e6`. Compare to current branch HEAD `38b0aa816ff82ef8f9b59891d2ed4f87e6b1d979` is 32 ahead / 0 behind and the delta contains documentation-only paths. No tests were run in this documentation pass; no code, SQL, migration, role/grant/ACL, key, flag, target DB or deployment changed. `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`.
+
+**Current gate:** Product Create SQL audit/outcome classification DONE; draft/value and Product-created domain-event policy remains OPEN where a concrete business/downstream requirement must be established. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked.
+
+**Next:** continue the global C8.1 per-object Runtime capability, routine/sequence ACL, trigger-write and cross-transaction wait-graph acceptance work. Do not close C8.1 or begin C8.2 based on this narrow path.
