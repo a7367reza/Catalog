@@ -700,6 +700,7 @@ class LedgerInstallerTests(LedgerCase):
 
 @needs_db
 class UpgradeV2ToV3Tests(DbCase):
+    PRE_0050_SCHEMA = True
     """A genuine v2 installation (frozen copy of the v2 package) is upgraded in place to v3: the installed state is
     verified against the pinned v2 manifest BEFORE any DDL, v1/v2 objects are never re-applied, and ledgers appear
     exactly as in a fresh v3 install."""
