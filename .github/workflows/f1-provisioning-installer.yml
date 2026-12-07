@@ -162,7 +162,7 @@ jobs:
           PINMARKET_INSTALLER_TEMPLATE_DB: pm_real_src
         run: |
           set +e
-          python -m unittest -v ops.catalog_security_installer.tests.test_installer ops.catalog_security_installer.tests.test_real_schema_contract ops.catalog_security_installer.tests.test_key_registry ops.catalog_security_installer.tests.test_command_ledgers ops.catalog_security_installer.tests.test_real_schema_signed_command ops.catalog_security_installer.tests.test_installer_v5 ops.catalog_security_installer.tests.test_stage6_census ops.catalog_security_installer.tests.test_stage6_preflight > installer-real.log 2>&1
+          python -m unittest -v ops.catalog_security_installer.tests.test_installer ops.catalog_security_installer.tests.test_real_schema_contract ops.catalog_security_installer.tests.test_key_registry ops.catalog_security_installer.tests.test_command_ledgers ops.catalog_security_installer.tests.test_real_schema_signed_command ops.catalog_security_installer.tests.test_installer_v5 ops.catalog_security_installer.tests.test_installer_v6 ops.catalog_security_installer.tests.test_stage6_census ops.catalog_security_installer.tests.test_stage6_preflight > installer-real.log 2>&1
           rc=$?
           tail -n 60 installer-real.log
           if [ "$rc" -ne 0 ]; then
