@@ -300,3 +300,14 @@ C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked. No runtime/security/databa
 ## C8.1 PostgreSQL CI fixture correction — 2026-12-07
 
 Run [47826406190](https://github.com/a7367reza/Catalog/actions/runs/47826406190) exposed a test-only NameError in `CatalogAuthorizationGeneratedSqlTests.setUpTestData` (`CatalogScopeType` was not imported). Installer synthetic and real-migrated-schema jobs passed; the selected Django suite had 44 passing tests but failed class setup. Corrected the fixture to use `"GLOBAL"` and added source-file paths to the workflow trigger filter. Rerun attempt 2 and a new full exact-HEAD run [47830617995](https://github.com/a7367reza/Catalog/actions/runs/47830617995) were pending/running at checkpoint authoring. See [diagnosis](reports/CATALOG_C8_1_POSTGRES_CI_FAILURE_DIAGNOSIS_2026-12-07.md). Do not record CI acceptance until the rerun and exact-head full workflow finish successfully.
+
+
+## C8.1 cross-Scope Grant / authority-Revoke test implementation — 2026-12-07
+
+Two PostgreSQL TransactionTestCase schedules are now implemented in CatalogScopeAssignmentLockOrderTests on source commit 63e4c123bb6dfbe8db6ed58d81aaa2cffef36f10. One proves a Category-scope Grant is denied after it waits for and re-resolves a revoked Global Admin authority Assignment; the other proves a Grant that locks authority first commits before the waiting authority Revoke. Both assert resulting Assignment state and transactional Audit/Outbox effects, and use separate connections plus pg_stat_activity lock-wait observation.
+
+These tests are not yet executed. Exact source-SHA workflow [47832042085](https://github.com/a7367reza/Catalog/actions/runs/47832042085) was PENDING at the latest poll. The preceding retry exposed a second test-only NameError (the fixture's CATEGORY enum reference); both GLOBAL and CATEGORY fixture values are now literals, and a source scan shows no remaining CatalogScopeType references in the test module.
+
+**Still open — grantee active-state contract:** grant_catalog_role currently checks grantee is_active before taking Scope and authority Assignment locks and does not lock/revalidate the User row. Do not add a User row lock or change behavior until the User deactivation/reactivation lifecycle writers, their lock order, and any existing security contract are traced. Decide whether is_active is intentionally a request-start precondition or must be linearized with the grant transaction. DQ-10-B remains binding; no broad Runtime grants or ad hoc lock architecture.
+
+C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked. No runtime authorization behavior changed.
