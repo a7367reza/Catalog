@@ -428,3 +428,16 @@ This is strong security-command audit evidence for successful execution, but it 
 The relevant PostgreSQL 18 Actions run [47832412144](https://github.com/a7367reza/Catalog/actions/runs/47832412144) passed all three jobs on tested code SHA `3775c29f9b233e8d871c54f8b9b8688e1e4491e6`; the compare to current HEAD `38b0aa816ff82ef8f9b59891d2ed4f87e6b1d979` contains documentation-only changes. No tests were run in this documentation pass. No code, SQL, migration, role/grant/ACL, key, flag, target DB or deployment changed. `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`.
 
 **Current gate:** Signed Product Create SQL classification DONE; draft/value audit-boundary policy OPEN; C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked. The next technical acceptance work remains the per-object Runtime capability/ACL matrix, trigger-dependent writes, complete lock closure and global wait graph.
+
+
+## 2026-12-07 — Runtime effective ACL verifier coverage gap
+
+A current-source review of Installer v6 found that the manifest compares explicit non-owner ACL grants to `pinmarket_runtime` and checks PinMarket role memberships, but its effective negative checks are object-specific. The manifest's `domain_tables` covers eight relations, not all 49 Catalog/Measurement tables; `900_verify.sql` has no sequence denied-kind using `has_sequence_privilege`; and it does not globally enumerate public Catalog/Measurement routine EXECUTE or default PUBLIC ACL drift.
+
+The disposable post-0050 PostgreSQL capture reports Runtime 0/49 effective table privileges and 0/49 effective sequence privileges, but 93/93 routine EXECUTE via default PUBLIC behavior. This is not evidence of broad table DML in that capture; it is proof that direct ACL census and effective privilege closure are different checks. The real-schema Product Create negative tests cover selected Product/authority/ledger objects, not all 49 tables, 49 sequences and 93 routines.
+
+Three scalar routines are nested helpers called by invoker-security triggers and require careful EXECUTE treatment; two residual routines are orphaned legacy trigger functions with reverse-migration concerns. Do not blanket-revoke PUBLIC EXECUTE until those dependencies are proven. See [the full verifier-gap report](reports/CATALOG_C8_1_RUNTIME_EFFECTIVE_PRIVILEGE_VERIFIER_GAP_2026-12-07.md).
+
+No code, SQL, manifest, test, role, grant, ACL, key, flag, database or deployment changed; no tests were run in this source-only pass. `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`.
+
+**Current gate:** C8.1 OPEN / BLOCKING — NO-GO; C8.2 blocked. **Next:** implement manifest-driven effective table/sequence/routine privilege verification and PUBLIC/default-ACL drift tests without applying privilege changes.
