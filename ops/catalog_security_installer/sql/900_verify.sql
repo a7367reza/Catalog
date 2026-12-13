@@ -403,6 +403,241 @@ BEGIN
     -- PUBLIC: schema / table / function ACLs are compared exactly above; the
     -- effective `denied` checks (has_*_privilege) also account for PUBLIC grants.
 
+    ------------------------------------------------ v6 (C8.1): complete effective Runtime closure (Catalog + Measurement)
+    -- Closed inventory of the in-scope tables, identity sequences and routines; EFFECTIVE Runtime privileges (PUBLIC, role
+    -- membership and column-level grants included); unexpected ACL grantees; default-ACL drift.  READ-ONLY: only has_*_privilege()
+    -- and catalog reads; every deviation is REPORTED here and NEVER repaired.  Missing / unexpected / ambiguous objects fail closed.
+    IF m ? 'runtime_effective' THEN
+        DECLARE
+            re jsonb := m -> 'runtime_effective';
+            re_role text := m -> 'runtime_effective' ->> 'role';
+            re_owner text := m -> 'runtime_effective' ->> 'owner';
+            re_rid oid;
+            re_ns oid;
+            re_pfx text[];
+            re_known text[];
+            re_tabs text[];
+            re_seqs text[];
+            re_rtns text[];
+            re_act text[];
+            re_diff text[];
+            re_privs text[];
+            re_srcs text[];
+            re_pl jsonb;
+            re_list text[];
+            re_kind text;
+            re_exc jsonb;
+            re_acl_a text[];
+            re_acl_b text[];
+            rc record;
+            rp text;
+            rx text;
+            rb boolean;
+            re_sec_r int := 0;
+            re_sec text[] := ARRAY[]::text[];
+            re_detail boolean := coalesce(nullif(current_setting('pm.verify_detail', true), ''), '0') = '1';
+            re_strict boolean := coalesce(nullif(current_setting('pm.runtime_closure_strict', true), ''), '0') = '1';
+            re_expl boolean;
+            re_sec_t int := 0;
+            re_sec_s int := 0;
+            re_gap_cls text[] := ARRAY[]::text[];
+        BEGIN
+            re_rid := (SELECT oid FROM pg_roles WHERE rolname = re_role);
+            re_ns := to_regnamespace(re ->> 'schema')::oid;
+            IF re_rid IS NULL OR re_ns IS NULL THEN
+                v := v || format('runtime_effective: role %s or schema %s is missing', re_role, re ->> 'schema');
+            ELSE
+                re_pfx := ARRAY(SELECT jsonb_array_elements_text(re -> 'prefixes'));
+                re_known := ARRAY(SELECT x2 ->> 'name' FROM jsonb_array_elements(m -> 'roles') x2);
+                SELECT coalesce(array_agg(x ORDER BY x COLLATE "C"), ARRAY[]::text[]) INTO re_tabs FROM jsonb_array_elements_text(re -> 'tables') x;
+                SELECT coalesce(array_agg(x ORDER BY x COLLATE "C"), ARRAY[]::text[]) INTO re_seqs FROM jsonb_array_elements_text(re -> 'sequences') x;
+                SELECT coalesce(array_agg(x2 ->> 'signature' ORDER BY (x2 ->> 'signature') COLLATE "C"), ARRAY[]::text[]) INTO re_rtns FROM jsonb_array_elements(re -> 'routines') x2;
+                -- the manifest inventory must be self-consistent and unambiguous
+                IF coalesce(array_length(re_tabs, 1), 0) <> (re -> 'counts' ->> 'tables')::int
+                   OR coalesce(array_length(re_seqs, 1), 0) <> (re -> 'counts' ->> 'sequences')::int
+                   OR coalesce(array_length(re_rtns, 1), 0) <> (re -> 'counts' ->> 'routines')::int
+                   OR (SELECT count(DISTINCT x) FROM unnest(re_tabs) x) <> coalesce(array_length(re_tabs, 1), 0)
+                   OR (SELECT count(DISTINCT x) FROM unnest(re_seqs) x) <> coalesce(array_length(re_seqs, 1), 0)
+                   OR (SELECT count(DISTINCT x) FROM unnest(re_rtns) x) <> coalesce(array_length(re_rtns, 1), 0) THEN
+                    v := v || 'runtime_effective: the manifest inventory is inconsistent or ambiguous (counts / duplicates)'::text;
+                END IF;
+
+                -- 1. complete scope enumeration: missing and unexpected tables / sequences / routines
+                SELECT coalesce(array_agg(c.relname::text ORDER BY c.relname::text COLLATE "C"), ARRAY[]::text[]) INTO re_act
+                  FROM pg_class c WHERE c.relnamespace = re_ns AND c.relkind IN ('r', 'p')
+                   AND EXISTS (SELECT 1 FROM unnest(re_pfx) q WHERE left(c.relname, length(q)) = q);
+                SELECT coalesce(array_agg(x ORDER BY x COLLATE "C"), ARRAY[]::text[]) INTO re_diff FROM unnest(re_act) x WHERE x <> ALL (re_tabs);
+                IF array_length(re_diff, 1) IS NOT NULL THEN v := v || format('runtime_effective: unexpected in-scope tables %s', re_diff); END IF;
+                SELECT coalesce(array_agg(x ORDER BY x COLLATE "C"), ARRAY[]::text[]) INTO re_diff FROM unnest(re_tabs) x WHERE x <> ALL (re_act);
+                IF array_length(re_diff, 1) IS NOT NULL THEN v := v || format('runtime_effective: missing in-scope tables %s', re_diff); END IF;
+
+                SELECT coalesce(array_agg(c.relname::text ORDER BY c.relname::text COLLATE "C"), ARRAY[]::text[]) INTO re_act
+                  FROM pg_class c WHERE c.relnamespace = re_ns AND c.relkind = 'S'
+                   AND EXISTS (SELECT 1 FROM unnest(re_pfx) q WHERE left(c.relname, length(q)) = q);
+                SELECT coalesce(array_agg(x ORDER BY x COLLATE "C"), ARRAY[]::text[]) INTO re_diff FROM unnest(re_act) x WHERE x <> ALL (re_seqs);
+                IF array_length(re_diff, 1) IS NOT NULL THEN v := v || format('runtime_effective: unexpected in-scope sequences %s', re_diff); END IF;
+                SELECT coalesce(array_agg(x ORDER BY x COLLATE "C"), ARRAY[]::text[]) INTO re_diff FROM unnest(re_seqs) x WHERE x <> ALL (re_act);
+                IF array_length(re_diff, 1) IS NOT NULL THEN v := v || format('runtime_effective: missing in-scope sequences %s', re_diff); END IF;
+
+                SELECT coalesce(array_agg(c.relname::text || ':' || c.relkind::text ORDER BY c.relname::text COLLATE "C"), ARRAY[]::text[]) INTO re_diff
+                  FROM pg_class c WHERE c.relnamespace = re_ns AND c.relkind IN ('v', 'm', 'f')
+                   AND EXISTS (SELECT 1 FROM unnest(re_pfx) q WHERE left(c.relname, length(q)) = q);
+                IF array_length(re_diff, 1) IS NOT NULL THEN v := v || format('runtime_effective: unexpected in-scope view / materialized view / foreign table relations %s', re_diff); END IF;
+
+                SELECT coalesce(array_agg(p2.proname::text || '(' || pg_get_function_identity_arguments(p2.oid) || ')' ORDER BY (p2.proname::text || '(' || pg_get_function_identity_arguments(p2.oid) || ')') COLLATE "C"), ARRAY[]::text[]) INTO re_act
+                  FROM pg_proc p2 WHERE p2.pronamespace = re_ns
+                   AND EXISTS (SELECT 1 FROM unnest(re_pfx) q WHERE left(p2.proname, length(q)) = q)
+                   AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.classid = 'pg_proc'::regclass AND d.objid = p2.oid AND d.deptype = 'e');
+                SELECT coalesce(array_agg(x ORDER BY x COLLATE "C"), ARRAY[]::text[]) INTO re_diff FROM unnest(re_act) x WHERE x <> ALL (re_rtns);
+                IF array_length(re_diff, 1) IS NOT NULL THEN v := v || format('runtime_effective: unexpected in-scope routines %s', re_diff); END IF;
+                SELECT coalesce(array_agg(x ORDER BY x COLLATE "C"), ARRAY[]::text[]) INTO re_diff FROM unnest(re_rtns) x WHERE x <> ALL (re_act);
+                IF array_length(re_diff, 1) IS NOT NULL THEN v := v || format('runtime_effective: missing in-scope routines %s', re_diff); END IF;
+
+                -- 2. tables and identity sequences: owner and EFFECTIVE Runtime privileges (PUBLIC, role membership, column-level and direct grants).
+                -- Grants to OTHER roles are the environment's business (the Installer contract tolerates them); they matter here only if the Runtime
+                -- can use them, which the effective check below reports.
+                FOR rc IN SELECT c.oid, c.relname::text AS relname, c.relkind::text AS relkind, pg_get_userbyid(c.relowner) AS owner, c.relowner, c.relacl
+                            FROM pg_class c WHERE c.relnamespace = re_ns AND c.relkind IN ('r', 'p', 'S')
+                             AND c.relname::text = ANY (re_tabs || re_seqs) ORDER BY c.relname::text COLLATE "C" LOOP
+                    re_kind := CASE WHEN rc.relkind = 'S' THEN 'sequence' ELSE 'table' END;
+                    re_pl := CASE WHEN rc.relkind = 'S' THEN re -> 'sequence_policy' -> 'privileges' ELSE re -> 'table_policy' -> 'privileges' END;
+                    re_exc := CASE WHEN rc.relkind = 'S' THEN re -> 'sequence_policy' -> 'exceptions' ELSE re -> 'table_policy' -> 'exceptions' END;
+                    IF rc.owner <> re_owner THEN
+                        v := v || format('runtime_effective: %s %s.%s owner expected %s got %s', re_kind, re ->> 'schema', rc.relname, re_owner, rc.owner);
+                    END IF;
+                    re_privs := ARRAY[]::text[];
+                    FOR rp IN SELECT jsonb_array_elements_text(re_pl) LOOP
+                        rb := CASE WHEN rc.relkind = 'S' THEN has_sequence_privilege(re_rid, rc.oid, rp) ELSE has_table_privilege(re_rid, rc.oid, rp) END;
+                        IF rb AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(re_exc) x2 WHERE x2 ->> 'object' = rc.relname AND x2 ->> 'privilege' = rp) THEN
+                            re_privs := re_privs || rp;
+                        ELSIF NOT rb AND EXISTS (SELECT 1 FROM jsonb_array_elements(re_exc) x2 WHERE x2 ->> 'object' = rc.relname AND x2 ->> 'privilege' = rp) THEN
+                            v := v || format('runtime_effective: reviewed exception %s on %s %s is stale (privilege not effective)', rp, re_kind, rc.relname);
+                        END IF;
+                    END LOOP;
+                    IF rc.relkind <> 'S' THEN
+                        FOREACH rp IN ARRAY ARRAY['SELECT', 'INSERT', 'UPDATE', 'REFERENCES'] LOOP
+                            IF has_any_column_privilege(re_rid, rc.oid, rp) AND NOT has_table_privilege(re_rid, rc.oid, rp)
+                               AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(re_exc) x2 WHERE x2 ->> 'object' = rc.relname AND x2 ->> 'privilege' = 'column:' || rp) THEN
+                                re_privs := re_privs || ('column:' || rp);
+                            END IF;
+                        END LOOP;
+                    END IF;
+                    IF array_length(re_privs, 1) IS NOT NULL THEN
+                        re_srcs := ARRAY[]::text[];
+                        IF EXISTS (SELECT 1 FROM aclexplode(rc.relacl) a WHERE a.grantee = 0)
+                           OR EXISTS (SELECT 1 FROM pg_attribute att, aclexplode(att.attacl) a WHERE att.attrelid = rc.oid AND a.grantee = 0) THEN
+                            re_srcs := re_srcs || 'PUBLIC'::text;
+                        END IF;
+                        IF EXISTS (SELECT 1 FROM aclexplode(rc.relacl) a WHERE a.grantee = re_rid)
+                           OR EXISTS (SELECT 1 FROM pg_attribute att, aclexplode(att.attacl) a WHERE att.attrelid = rc.oid AND a.grantee = re_rid) THEN
+                            re_srcs := re_srcs || 'direct grant to the Runtime role'::text;
+                        END IF;
+                        -- every effective privilege explained by a DIRECT grant to the Runtime role (and nothing via PUBLIC)?
+                        re_expl := NOT ('PUBLIC' = ANY (re_srcs));
+                        FOREACH rp IN ARRAY re_privs LOOP
+                            IF left(rp, 7) = 'column:' THEN
+                                IF NOT EXISTS (SELECT 1 FROM pg_attribute att, aclexplode(att.attacl) a WHERE att.attrelid = rc.oid AND a.grantee = re_rid AND a.privilege_type = substr(rp, 8)) THEN re_expl := false; END IF;
+                            ELSIF NOT EXISTS (SELECT 1 FROM aclexplode(rc.relacl) a WHERE a.grantee = re_rid AND a.privilege_type = rp) THEN
+                                re_expl := false;
+                            END IF;
+                        END LOOP;
+                        IF NOT re_expl AND NOT ('PUBLIC' = ANY (re_srcs)) THEN re_srcs := re_srcs || 'role membership / inheritance'::text; END IF;
+                        IF re_expl THEN
+                            -- direct grants to the Runtime role only: an OPEN SECURITY FINDING (security result NO-GO), reported completely, never a pass
+                            IF rc.relkind = 'S' THEN re_sec_s := re_sec_s + 1; ELSE re_sec_t := re_sec_t + 1; END IF;
+                            re_sec := re_sec || format('%s %s.%s: Runtime has effective %s via %s; policy: %s', re_kind, re ->> 'schema', rc.relname, re_privs, re_srcs,
+                                                       CASE WHEN rc.relkind = 'S' THEN re -> 'sequence_policy' ->> 'target' ELSE re -> 'table_policy' ->> 'target' END);
+                        ELSE
+                            v := v || format('runtime_effective: %s %s.%s: Runtime has effective %s via %s; must be denied', re_kind, re ->> 'schema', rc.relname, re_privs, re_srcs);
+                        END IF;
+                    END IF;
+                END LOOP;
+
+                -- 3. routines: owner, security attribute, effective Runtime EXECUTE against the reviewed allow-list, ACL state
+                FOR rc IN SELECT p2.oid, p2.proname::text || '(' || pg_get_function_identity_arguments(p2.oid) || ')' AS sig, p2.prosecdef,
+                                 pg_get_userbyid(p2.proowner) AS owner, p2.proowner, p2.proacl
+                            FROM pg_proc p2 WHERE p2.pronamespace = re_ns
+                             AND EXISTS (SELECT 1 FROM unnest(re_pfx) q WHERE left(p2.proname, length(q)) = q)
+                             AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.classid = 'pg_proc'::regclass AND d.objid = p2.oid AND d.deptype = 'e')
+                           ORDER BY (p2.proname::text || '(' || pg_get_function_identity_arguments(p2.oid) || ')') COLLATE "C" LOOP
+                    re_exc := (SELECT x2 FROM jsonb_array_elements(re -> 'routines') x2 WHERE x2 ->> 'signature' = rc.sig);
+                    CONTINUE WHEN re_exc IS NULL;   -- already reported as unexpected
+                    IF rc.owner <> re_exc ->> 'owner' THEN
+                        v := v || format('runtime_effective: routine %s owner expected %s got %s', rc.sig, re_exc ->> 'owner', rc.owner);
+                    END IF;
+                    IF rc.prosecdef IS DISTINCT FROM (re_exc ->> 'security_definer')::boolean THEN
+                        v := v || format('runtime_effective: routine %s SECURITY DEFINER expected %s got %s', rc.sig, re_exc ->> 'security_definer', rc.prosecdef);
+                    END IF;
+                    rb := has_function_privilege(re_rid, rc.oid, 'EXECUTE');
+                    re_srcs := ARRAY[]::text[];
+                    IF rb THEN
+                        IF rc.proacl IS NULL OR EXISTS (SELECT 1 FROM aclexplode(rc.proacl) a WHERE a.grantee = 0) THEN re_srcs := re_srcs || 'PUBLIC'::text; END IF;
+                        IF EXISTS (SELECT 1 FROM aclexplode(rc.proacl) a WHERE a.grantee = re_rid) THEN re_srcs := re_srcs || 'direct grant to the Runtime role'::text; END IF;
+                        IF array_length(re_srcs, 1) IS NULL THEN re_srcs := ARRAY['role membership / inheritance']; END IF;
+                    END IF;
+                    IF rb IS DISTINCT FROM (re_exc ->> 'runtime_execute')::boolean THEN
+                        IF rb AND coalesce((re_exc ->> 'security_open')::boolean, false) THEN
+                            -- reviewed OPEN SECURITY FINDING (security result NO-GO): reported completely, never a pass
+                            re_sec_r := re_sec_r + 1;
+                            re_gap_cls := re_gap_cls || (re_exc ->> 'class');
+                            re_sec := re_sec || format('routine %s (%s): Runtime has effective EXECUTE via %s; policy: %s; closure: %s; blocked by: %s', rc.sig, re_exc ->> 'class',
+                                                       array_to_string(re_srcs, ', '), re -> 'routine_policy' ->> 'target', re_exc ->> 'closure',
+                                                       (SELECT string_agg(b, '; ') FROM jsonb_array_elements_text(re_exc -> 'blocked_by') b));
+                        ELSE
+                            v := v || format('runtime_effective: routine %s: Runtime effective EXECUTE expected %s got %s (%s; class %s)', rc.sig,
+                                             re_exc ->> 'runtime_execute', rb, coalesce(array_to_string(re_srcs, ', '), 'none'), re_exc ->> 'class');
+                        END IF;
+                    ELSIF coalesce((re_exc ->> 'security_open')::boolean, false) THEN
+                        v := v || format('runtime_effective: routine %s: security finding is stale (Runtime EXECUTE is already denied); re-prove the trigger/helper dependencies and update the manifest (class %s)', rc.sig, re_exc ->> 'class');
+                    END IF;
+                    IF re_exc ->> 'acl' = 'closed' THEN   -- reviewed closed state: EXECUTE for the owner only (a future approved ACL change)
+                        SELECT coalesce(array_agg(format('%s/%s:%s:%s', a.grantee, a.grantor, a.privilege_type, a.is_grantable) ORDER BY format('%s/%s:%s:%s', a.grantee, a.grantor, a.privilege_type, a.is_grantable) COLLATE "C"), ARRAY[]::text[]) INTO re_acl_a
+                          FROM aclexplode(coalesce(rc.proacl, acldefault('f', rc.proowner))) a;
+                        re_acl_b := ARRAY[format('%s/%s:EXECUTE:f', rc.proowner, rc.proowner)];
+                        IF re_acl_a IS DISTINCT FROM re_acl_b THEN
+                            v := v || format('runtime_effective: routine %s ACL differs from the reviewed closed state (owner-only EXECUTE)', rc.sig);
+                        END IF;
+                    END IF;
+                    IF re_exc ->> 'acl' = 'default' AND rc.proacl IS NOT NULL THEN
+                        SELECT coalesce(array_agg(format('%s/%s:%s:%s', a.grantee, a.grantor, a.privilege_type, a.is_grantable) ORDER BY format('%s/%s:%s:%s', a.grantee, a.grantor, a.privilege_type, a.is_grantable) COLLATE "C"), ARRAY[]::text[]) INTO re_acl_a FROM aclexplode(rc.proacl) a;
+                        SELECT coalesce(array_agg(format('%s/%s:%s:%s', a.grantee, a.grantor, a.privilege_type, a.is_grantable) ORDER BY format('%s/%s:%s:%s', a.grantee, a.grantor, a.privilege_type, a.is_grantable) COLLATE "C"), ARRAY[]::text[]) INTO re_acl_b FROM aclexplode(acldefault('f', rc.proowner)) a;
+                        IF re_acl_a IS DISTINCT FROM re_acl_b THEN
+                            v := v || format('runtime_effective: routine %s ACL differs from the reviewed default (explicit grant or revoke present)', rc.sig);
+                        END IF;
+                    END IF;
+                END LOOP;
+
+                -- security result: OPEN findings make the result `OPEN / BLOCKING - NO-GO` by default (no GUC needed); only zero findings is CLOSED
+                IF re_sec_t + re_sec_s + re_sec_r > 0 THEN
+                    RAISE NOTICE 'runtime_effective: SECURITY STATUS: OPEN / BLOCKING - NO-GO; findings=%; tables=%; sequences=%; routines=%; classes=%',
+                        re_sec_t + re_sec_s + re_sec_r, re_sec_t, re_sec_s, re_sec_r,
+                        coalesce((SELECT string_agg(g.cls || '=' || g.cnt, ', ' ORDER BY g.cls) FROM (SELECT gc AS cls, count(*) AS cnt FROM unnest(re_gap_cls) gc GROUP BY gc) g), 'none');
+                    IF re_detail THEN
+                        FOREACH rx IN ARRAY re_sec LOOP RAISE NOTICE 'runtime_effective: FINDING %', rx; END LOOP;
+                    END IF;
+                    IF re_strict THEN   -- optional in-SQL enforcement for callers of the raw verifier; NOT the only mechanism
+                        v := v || format('runtime_effective: strict closure: SECURITY STATUS: OPEN / BLOCKING - NO-GO; findings=%s; tables=%s; sequences=%s; routines=%s', re_sec_t + re_sec_s + re_sec_r, re_sec_t, re_sec_s, re_sec_r);
+                        FOREACH rx IN ARRAY re_sec LOOP v := v || ('runtime_effective: strict finding: ' || rx); END LOOP;
+                    END IF;
+                ELSE
+                    RAISE NOTICE 'runtime_effective: SECURITY STATUS: CLOSED; findings=0; tables=0; sequences=0; routines=0';
+                END IF;
+
+                -- 4. default-privilege drift: pg_default_acl rows for any pinmarket role or for schema public must be reviewed exceptions
+                FOR rc IN SELECT pg_get_userbyid(d.defaclrole) AS rolname, d.defaclnamespace, d.defaclobjtype::text AS objtype, d.defaclacl::text AS acltext
+                            FROM pg_default_acl d
+                           WHERE pg_get_userbyid(d.defaclrole) = ANY (re_known) OR d.defaclnamespace = re_ns
+                           ORDER BY 1, 2, 3 LOOP
+                    rx := format('%s|%s|%s|%s', rc.rolname, CASE WHEN rc.defaclnamespace = 0 THEN '*' ELSE rc.defaclnamespace::regnamespace::text END, rc.objtype, rc.acltext);
+                    IF NOT EXISTS (SELECT 1 FROM jsonb_array_elements_text(re -> 'default_acl_policy' -> 'exceptions') x WHERE x = rx) THEN
+                        v := v || format('runtime_effective: default privileges drift (role|schema|objtype|acl) %s', rx);
+                    END IF;
+                END LOOP;
+            END IF;
+        END;
+    END IF;
+
+
     ------------------------------------------------------ v5 (F-A): exact extension ACL (pgsodium)
     IF m ? 'extension_acl' THEN
         ea := m -> 'extension_acl';

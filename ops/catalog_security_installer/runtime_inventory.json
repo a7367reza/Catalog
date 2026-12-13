@@ -1,0 +1,1496 @@
+{
+ "contract": 2,
+ "counts": {
+  "routines": 93,
+  "sequences": 49,
+  "tables": 49
+ },
+ "description": "Closed, deterministic object inventory of the Catalog + Measurement domain objects in schema public that the Installer verifies for effective pinmarket_runtime privileges. It records the MIGRATION-DERIVED state (Django migrations catalog 0001..0050, measurement 0001..0004, applied on PostgreSQL 18.6 + PostGIS before the Installer objects phase). tests/test_runtime_effective.py::RealSchemaInventoryReconciliationTests re-derives every field from a real migrated schema and fails on any missing, unexpected or misclassified object. Counts are never trusted on their own.",
+ "routine_classes": {
+  "attached_trigger_function": "trigger function attached to at least one non-internal trigger",
+  "nested_trigger_helper": "ordinary function called from the bodies of attached SECURITY INVOKER trigger functions",
+  "orphan_trigger_function": "trigger function with no attached trigger and no caller (legacy)"
+ },
+ "routines": [
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_attribute_choice_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_attribute_choice_pointer_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_attribute_choice_revision_delete_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_attribute_choice_revision_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_attribute_definition_current_revision_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_attribute_definition_identity_immutable_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_attribute_definition_revision_immutable_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_attribute_definition_revision_owner_immutable_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_attribute_definition_revision_type_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_attribute_measurement_revision_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_attribute_value_choice_cardinality_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_attribute_value_choice_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_attribute_value_choice_integrity_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_attribute_value_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_attribute_value_integrity_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_audit_event_immutable_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_brand_alias_normalization_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_brand_current_revision_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_brand_revision_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_category_attribute_choice_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_category_attribute_choice_integrity_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_category_attribute_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_category_attribute_integrity_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_category_attribute_revision_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_category_current_revision_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "nested_trigger_helper",
+   "identity_args": "p_category_id bigint",
+   "language": "plpgsql",
+   "name": "catalog_category_is_valid_published_leaf_fn",
+   "owner": "pinmarket_owner",
+   "result": "boolean",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_category_parent_edge_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_category_revision_choice_publication_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_category_revision_immutable_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_category_revision_owner_immutable_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_category_revision_parent_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_check_current_revision_pointer",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_check_model_revision_parent",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_check_variant_model_parent",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_check_variant_revision_parent",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "nested_trigger_helper",
+   "identity_args": "p_category_revision_id bigint, p_attribute_definition_id bigint",
+   "language": "sql",
+   "name": "catalog_effective_category_attribute",
+   "owner": "pinmarket_owner",
+   "result": "TABLE(category_attribute_id bigint, attribute_definition_revision_id bigint, is_enabled boolean, allowed_choice_mode character varying)",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_gtin_assignment_immutable_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_gtin_current_assignment_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_gtin_event_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "orphan_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_gtin_event_immutable_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_gtin_identifier_immutable_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_gtin_request_approval_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_gtin_request_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_identity_current_revision_context_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_identity_lifecycle_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_media_usage_integrity_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "nested_trigger_helper",
+   "identity_args": "value text",
+   "language": "plpgsql",
+   "name": "catalog_normalize_brand_alias_fn",
+   "owner": "pinmarket_owner",
+   "result": "text",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_outbox_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_package_type_code_immutable_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_permission_registry_immutable_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_prevent_identity_parent_reassignment",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_prevent_published_revision_mutation",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_product_brand_revision_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_product_category_assignment_immutable_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_product_category_assignment_insert_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_product_category_immutable_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_product_category_initial_assignment_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_product_category_transfer_decision_apply_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_product_category_transfer_decision_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_product_category_transfer_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_product_relationship_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_product_relationship_identity_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_product_relationship_publication_metadata_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_product_revision_category_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_publication_group_guard",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_publication_group_member_guard",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_relationship_review_decision_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_relationship_review_target_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_relationship_scope_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_review_decision_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_review_request_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_revision_identity_lifecycle_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_revision_publication_context_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_role_assignment_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_role_assignment_insert_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_role_permission_immutable_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_sale_unit_identity_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_scope_immutable_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_validate_category_revision_publication_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_validate_product_category_publication_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_validate_published_revision_dependencies",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_validate_required_attribute_values_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_variant_measurement_revision_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_variant_package_current_revision_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_variant_package_identity_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "catalog_variant_package_revision_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "measurement_dimension_code_immutable_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "orphan_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "measurement_sale_unit_identity_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "measurement_unit_current_revision_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "measurement_unit_identity_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "measurement_unit_revision_guard_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "measurement_unit_revision_publish_pointer_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  },
+  {
+   "class": "attached_trigger_function",
+   "identity_args": "",
+   "language": "plpgsql",
+   "name": "measurement_unit_revision_sequence_advance_fn",
+   "owner": "pinmarket_owner",
+   "result": "trigger",
+   "schema": "public",
+   "security_definer": false
+  }
+ ],
+ "scope": {
+  "name_prefixes": [
+   "catalog_",
+   "measurement_"
+  ],
+  "schema": "public"
+ },
+ "sequences": [
+  {
+   "name": "catalog_attributechoice_id_seq",
+   "owner": "pinmarket_owner",
+   "schema": "public",
+   "table": "catalog_attributechoice"
+  },
+  {
+   "name": "catalog_attributechoicerevision_id_seq",
+   "owner": "pinmarket_owner",
+   "schema": "public",
+   "table": "catalog_attributechoicerevision"
+  },
+  {
+   "name": "catalog_attributedefinition_id_seq",
+   "owner": "pinmarket_owner",
+   "schema": "public",
+   "table": "catalog_attributedefinition"
+  },
+  {
+   "name": "catalog_attributedefinitionrevision_id_seq",
+   "owner": "pinmarket_owner",
+   "schema": "public",
+   "table": "catalog_attributedefinitionrevision"
+  },
+  {
+   "name": "catalog_attributevaluechoice_id_seq",
+   "owner": "pinmarket_owner",
+   "schema": "public",
+   "table": "catalog_attributevaluechoice"
+  },
+  {
+   "name": "catalog_brand_id_seq",
+   "owner": "pinmarket_owner",
+   "schema": "public",
+   "table": "catalog_brand"
+  },
+  {
+   "name": "catalog_brandalias_id_seq",
+   "owner": "pinmarket_owner",
+   "schema": "public",
+   "table": "catalog_brandalias"
+  },
+  {
+   "name": "catalog_brandrevision_id_seq",
+   "owner": "pinmarket_owner",
+   "schema": "public",
+   "table": "catalog_brandrevision"
+  },
+  {
+   "name": "catalog_catalogauditevent_id_seq",
+   "owner": "pinmarket_owner",
+   "schema": "public",
+   "table": "catalog_catalogauditevent"
+  },
+  {
+   "name": "catalog_catalogmediausage_id_seq",
+   "owner": "pinmarket_owner",
+   "schema": "public",
+   "table": "catalog_catalogmediausage"
+  },
+  {
+   "name": "catalog_catalogoutboxevent_id_seq",
+   "owner": "pinmarket_owner",
+   "schema": "public",
+   "table": "catalog_catalogoutboxevent"
+  },
+  {
+   "name": "catalog_catalogpermission_id_seq",
+   "owner": "pinmarket_owner",
+   "schema": "public",
+   "table": "catalog_catalogpermission"
+  },
+  {
+   "name": "catalog_catalogpublicationgroup_id_seq",
+   "owner": "pinmarket_owner",
+   "schema": "public",
+   "table": "catalog_catalogpublicationgroup"
+  },
+  {
+   "name": "catalog_catalogpublicationgroupmember_id_seq",
+   "owner": "pinmarket_owner",
+   "schema": "public",
+   "table": "catalog_catalogpublicationgroupmember"
+  },
+  {
+   "name": "catalog_catalogreviewdecision_id_seq",
+   "owner": "pinmarket_owner",
+   "schema": "public",
+   "table": "catalog_catalogreviewdecision"
+  },
+  {
+   "name": "catalog_catalogreviewrequest_id_seq",
+   "owner": "pinmarket_owner",
+   "schema": "public",
+   "table": "catalog_catalogreviewrequest"
+  },
+  {
+   "name": "catalog_catalogroleassignment_id_seq",
+   "owner": "pinmarket_owner",
+   "schema": "public",
+   "table": "catalog_catalogroleassignment"
+  },
+  {
+   "name": "catalog_catalogrolepermission_id_seq",
+   "owner": "pinmarket_owner",
+   "schema": "public",
+   "table": "catalog_catalogrolepermission"
+  },
+  {
+   "name": "catalog_catalogscope_id_seq",
+   "owner": "pinmarket_owner",
+   "schema": "public",
+   "table": "catalog_catalogscope"
+  },
+  {
+   "name": "catalog_category_id_seq",
+   "owner": "pinmarket_owner",
+   "schema": "public",
+   "table": "catalog_category"
+  },
+  {
+   "name": "catalog_categoryattribute_id_seq",
+   "owner": "pinmarket_owner",
+   "schema": "public",
+   "table": "catalog_categoryattribute"
+  },
+  {
+   "name": "catalog_categoryattributechoice_id_seq",
+   "owner": "pinmarket_owner",
+   "schema": "public",
+   "table": "catalog_categoryattributechoice"
+  },
+  {
+   "name": "catalog_categoryrevision_id_seq",
+   "owner": "pinmarket_owner",
+   "schema": "public",
+   "table": "catalog_categoryrevision"
+  },
+  {
+   "name": "catalog_gtinassignment_id_seq",
+   "owner": "pinmarket_owner",
+   "schema": "public",
+   "table": "catalog_gtinassignment"
+  },
+  {
+   "name": "catalog_gtinchangeevent_id_seq",
+   "owner": "pinmarket_owner",
+   "schema": "public",
+   "table": "catalog_gtinchangeevent"
+  },
+  {
+   "name": "catalog_gtinchangerequest_id_seq",
+   "owner": "pinmarket_owner",
+   "schema": "public",
+   "table": "catalog_gtinchangerequest"
+  },
+  {
+   "name": "catalog_gtincurrentassignment_id_seq",
+   "owner": "pinmarket_owner",
+   "schema": "public",
+   "table": "catalog_gtincurrentassignment"
+  },
+  {
+   "name": "catalog_gtinidentifier_id_seq",
+   "owner": "pinmarket_owner",
+   "schema": "public",
+   "table": "catalog_gtinidentifier"
+  },
+  {
+   "name": "catalog_packagetype_id_seq",
+   "owner": "pinmarket_owner",
+   "schema": "public",
+   "table": "catalog_packagetype"
+  },
+  {
+   "name": "catalog_product_id_seq",
+   "owner": "pinmarket_owner",
+   "schema": "public",
+   "table": "catalog_product"
+  },
+  {
+   "name": "catalog_productattributevalue_id_seq",
+   "owner": "pinmarket_owner",
+   "schema": "public",
+   "table": "catalog_productattributevalue"
+  },
+  {
+   "name": "catalog_productcategoryassignment_id_seq",
+   "owner": "pinmarket_owner",
+   "schema": "public",
+   "table": "catalog_productcategoryassignment"
+  },
+  {
+   "name": "catalog_productcategorytransfer_id_seq",
+   "owner": "pinmarket_owner",
+   "schema": "public",
+   "table": "catalog_productcategorytransfer"
+  },
+  {
+   "name": "catalog_productcategorytransferdecision_id_seq",
+   "owner": "pinmarket_owner",
+   "schema": "public",
+   "table": "catalog_productcategorytransferdecision"
+  },
+  {
+   "name": "catalog_productmodel_id_seq",
+   "owner": "pinmarket_owner",
+   "schema": "public",
+   "table": "catalog_productmodel"
+  },
+  {
+   "name": "catalog_productmodelattributevalue_id_seq",
+   "owner": "pinmarket_owner",
+   "schema": "public",
+   "table": "catalog_productmodelattributevalue"
+  },
+  {
+   "name": "catalog_productmodelrevision_id_seq",
+   "owner": "pinmarket_owner",
+   "schema": "public",
+   "table": "catalog_productmodelrevision"
+  },
+  {
+   "name": "catalog_productrelationship_id_seq",
+   "owner": "pinmarket_owner",
+   "schema": "public",
+   "table": "catalog_productrelationship"
+  },
+  {
+   "name": "catalog_productrelationshiprevision_id_seq",
+   "owner": "pinmarket_owner",
+   "schema": "public",
+   "table": "catalog_productrelationshiprevision"
+  },
+  {
+   "name": "catalog_productrevision_id_seq",
+   "owner": "pinmarket_owner",
+   "schema": "public",
+   "table": "catalog_productrevision"
+  },
+  {
+   "name": "catalog_productvariant_id_seq",
+   "owner": "pinmarket_owner",
+   "schema": "public",
+   "table": "catalog_productvariant"
+  },
+  {
+   "name": "catalog_productvariantattributevalue_id_seq",
+   "owner": "pinmarket_owner",
+   "schema": "public",
+   "table": "catalog_productvariantattributevalue"
+  },
+  {
+   "name": "catalog_productvariantrevision_id_seq",
+   "owner": "pinmarket_owner",
+   "schema": "public",
+   "table": "catalog_productvariantrevision"
+  },
+  {
+   "name": "catalog_saleunit_id_seq",
+   "owner": "pinmarket_owner",
+   "schema": "public",
+   "table": "catalog_saleunit"
+  },
+  {
+   "name": "catalog_variantpackage_id_seq",
+   "owner": "pinmarket_owner",
+   "schema": "public",
+   "table": "catalog_variantpackage"
+  },
+  {
+   "name": "catalog_variantpackagerevision_id_seq",
+   "owner": "pinmarket_owner",
+   "schema": "public",
+   "table": "catalog_variantpackagerevision"
+  },
+  {
+   "name": "measurement_measurementdimension_id_seq",
+   "owner": "pinmarket_owner",
+   "schema": "public",
+   "table": "measurement_measurementdimension"
+  },
+  {
+   "name": "measurement_measurementunit_id_seq",
+   "owner": "pinmarket_owner",
+   "schema": "public",
+   "table": "measurement_measurementunit"
+  },
+  {
+   "name": "measurement_measurementunitrevision_id_seq",
+   "owner": "pinmarket_owner",
+   "schema": "public",
+   "table": "measurement_measurementunitrevision"
+  }
+ ],
+ "tables": [
+  {
+   "name": "catalog_attributechoice",
+   "owner": "pinmarket_owner",
+   "schema": "public"
+  },
+  {
+   "name": "catalog_attributechoicerevision",
+   "owner": "pinmarket_owner",
+   "schema": "public"
+  },
+  {
+   "name": "catalog_attributedefinition",
+   "owner": "pinmarket_owner",
+   "schema": "public"
+  },
+  {
+   "name": "catalog_attributedefinitionrevision",
+   "owner": "pinmarket_owner",
+   "schema": "public"
+  },
+  {
+   "name": "catalog_attributevaluechoice",
+   "owner": "pinmarket_owner",
+   "schema": "public"
+  },
+  {
+   "name": "catalog_brand",
+   "owner": "pinmarket_owner",
+   "schema": "public"
+  },
+  {
+   "name": "catalog_brandalias",
+   "owner": "pinmarket_owner",
+   "schema": "public"
+  },
+  {
+   "name": "catalog_brandrevision",
+   "owner": "pinmarket_owner",
+   "schema": "public"
+  },
+  {
+   "name": "catalog_catalogauditevent",
+   "owner": "pinmarket_owner",
+   "schema": "public"
+  },
+  {
+   "name": "catalog_catalogmediausage",
+   "owner": "pinmarket_owner",
+   "schema": "public"
+  },
+  {
+   "name": "catalog_catalogoutboxevent",
+   "owner": "pinmarket_owner",
+   "schema": "public"
+  },
+  {
+   "name": "catalog_catalogpermission",
+   "owner": "pinmarket_owner",
+   "schema": "public"
+  },
+  {
+   "name": "catalog_catalogpublicationgroup",
+   "owner": "pinmarket_owner",
+   "schema": "public"
+  },
+  {
+   "name": "catalog_catalogpublicationgroupmember",
+   "owner": "pinmarket_owner",
+   "schema": "public"
+  },
+  {
+   "name": "catalog_catalogreviewdecision",
+   "owner": "pinmarket_owner",
+   "schema": "public"
+  },
+  {
+   "name": "catalog_catalogreviewrequest",
+   "owner": "pinmarket_owner",
+   "schema": "public"
+  },
+  {
+   "name": "catalog_catalogroleassignment",
+   "owner": "pinmarket_owner",
+   "schema": "public"
+  },
+  {
+   "name": "catalog_catalogrolepermission",
+   "owner": "pinmarket_owner",
+   "schema": "public"
+  },
+  {
+   "name": "catalog_catalogscope",
+   "owner": "pinmarket_owner",
+   "schema": "public"
+  },
+  {
+   "name": "catalog_category",
+   "owner": "pinmarket_owner",
+   "schema": "public"
+  },
+  {
+   "name": "catalog_categoryattribute",
+   "owner": "pinmarket_owner",
+   "schema": "public"
+  },
+  {
+   "name": "catalog_categoryattributechoice",
+   "owner": "pinmarket_owner",
+   "schema": "public"
+  },
+  {
+   "name": "catalog_categoryrevision",
+   "owner": "pinmarket_owner",
+   "schema": "public"
+  },
+  {
+   "name": "catalog_gtinassignment",
+   "owner": "pinmarket_owner",
+   "schema": "public"
+  },
+  {
+   "name": "catalog_gtinchangeevent",
+   "owner": "pinmarket_owner",
+   "schema": "public"
+  },
+  {
+   "name": "catalog_gtinchangerequest",
+   "owner": "pinmarket_owner",
+   "schema": "public"
+  },
+  {
+   "name": "catalog_gtincurrentassignment",
+   "owner": "pinmarket_owner",
+   "schema": "public"
+  },
+  {
+   "name": "catalog_gtinidentifier",
+   "owner": "pinmarket_owner",
+   "schema": "public"
+  },
+  {
+   "name": "catalog_packagetype",
+   "owner": "pinmarket_owner",
+   "schema": "public"
+  },
+  {
+   "name": "catalog_product",
+   "owner": "pinmarket_owner",
+   "schema": "public"
+  },
+  {
+   "name": "catalog_productattributevalue",
+   "owner": "pinmarket_owner",
+   "schema": "public"
+  },
+  {
+   "name": "catalog_productcategoryassignment",
+   "owner": "pinmarket_owner",
+   "schema": "public"
+  },
+  {
+   "name": "catalog_productcategorytransfer",
+   "owner": "pinmarket_owner",
+   "schema": "public"
+  },
+  {
+   "name": "catalog_productcategorytransferdecision",
+   "owner": "pinmarket_owner",
+   "schema": "public"
+  },
+  {
+   "name": "catalog_productmodel",
+   "owner": "pinmarket_owner",
+   "schema": "public"
+  },
+  {
+   "name": "catalog_productmodelattributevalue",
+   "owner": "pinmarket_owner",
+   "schema": "public"
+  },
+  {
+   "name": "catalog_productmodelrevision",
+   "owner": "pinmarket_owner",
+   "schema": "public"
+  },
+  {
+   "name": "catalog_productrelationship",
+   "owner": "pinmarket_owner",
+   "schema": "public"
+  },
+  {
+   "name": "catalog_productrelationshiprevision",
+   "owner": "pinmarket_owner",
+   "schema": "public"
+  },
+  {
+   "name": "catalog_productrevision",
+   "owner": "pinmarket_owner",
+   "schema": "public"
+  },
+  {
+   "name": "catalog_productvariant",
+   "owner": "pinmarket_owner",
+   "schema": "public"
+  },
+  {
+   "name": "catalog_productvariantattributevalue",
+   "owner": "pinmarket_owner",
+   "schema": "public"
+  },
+  {
+   "name": "catalog_productvariantrevision",
+   "owner": "pinmarket_owner",
+   "schema": "public"
+  },
+  {
+   "name": "catalog_saleunit",
+   "owner": "pinmarket_owner",
+   "schema": "public"
+  },
+  {
+   "name": "catalog_variantpackage",
+   "owner": "pinmarket_owner",
+   "schema": "public"
+  },
+  {
+   "name": "catalog_variantpackagerevision",
+   "owner": "pinmarket_owner",
+   "schema": "public"
+  },
+  {
+   "name": "measurement_measurementdimension",
+   "owner": "pinmarket_owner",
+   "schema": "public"
+  },
+  {
+   "name": "measurement_measurementunit",
+   "owner": "pinmarket_owner",
+   "schema": "public"
+  },
+  {
+   "name": "measurement_measurementunitrevision",
+   "owner": "pinmarket_owner",
+   "schema": "public"
+  }
+ ]
+}

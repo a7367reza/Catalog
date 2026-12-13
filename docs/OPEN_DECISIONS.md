@@ -12,6 +12,15 @@ Remaining evidence/work:
 1. Complete the source-level transaction-path matrix for all 11 FK SCCs, then reconcile every FK constraint/column and deferred constraint-trigger/key-share timing; include both inbound Commerce-to-Catalog foreign keys. SCC membership is not deadlock evidence.
 2. Reconcile remaining unique/partial-index, trigger, and sequence waits without repeating already-passing schedules.
 3. Freeze per-object Runtime DML/DDL/EXECUTE dispositions, including the PUBLIC EXECUTE routine surface.
+
+**Owner decision recorded 2026-12-08 (final, no re-approval needed):** the normal verifier is fail-closed; open Runtime effective access keeps C8.1 `OPEN / BLOCKING — NO-GO` (CLI `verify` exits 4); the table/sequence DML policy and the routine EXECUTE policy are separate; the helper design must be compatible with DQ-10-B; orphans are not removed without reverse-migration and restore evidence; Installer v6 is extended in place.
+
+**Open decisions that remain (none is taken here):**
+1. The owner-approved Installer-managed ACL change that closes the 87 trigger-function and 2 orphan-function findings (functionally safe to close; six are also pinned by the function-ACL census, which must change in the same reviewed change).
+2. The DQ-10-B coordinator inventory and per-operation EXECUTE surface, including the helper ACL (no PUBLIC / Runtime EXECUTE; EXECUTE for coordinator owners) — applicable only after the coordinators replace the legacy Runtime DML path.
+3. The approved Runtime procedure `staging/provision_runtime_v1.sql` grants `SELECT` on 6 in-scope tables (measured: 98 findings, exit 4): decide how it is reconciled with the table policy.
+4. Orphan fate: removal needs reverse-migration and restore evidence that does not exist.
+**DQ-10-B reconciliation:** DQ-10-B is APPROVED (2026-11-22) in `docs/decisions/CATALOG_COMMERCE_DECISION_REGISTER.md` ([authority reconciliation](reports/CATALOG_C8_1_DQ10_B_AUTHORITY_RECONCILIATION_2026-12-07.md)). Earlier entries that say "DQ-10 unresolved" are superseded for the architecture selection only; coordinators, per-operation EXECUTE surface and workflow proof remain open, so approval does not close C8.1.
 4. Complete the actual-schema fixed verifier contract and prerequisites: operation 1, signed Scope operations 4/5, signer/Actor binding, replay/atomicity/rollback, and owner/migrator-only bootstrap.
 5. Prove denied direct DML and successful ordinary application workflows under the intended actual non-owner Runtime identity.
 6. Reconcile current ORM row-lock targets with the Runtime design; a SELECT-only principal cannot execute current `select_for_update()` paths, while broad UPDATE grants remain prohibited absent explicit approval.

@@ -148,3 +148,9 @@ The roadmap controls sequencing, not product authority. The state file is a snap
 
 
 - [C8.1 Runtime Effective-Privilege Closure — Manifest and Verifier Gap — 2026-12-07](reports/CATALOG_C8_1_RUNTIME_EFFECTIVE_PRIVILEGE_VERIFIER_GAP_2026-12-07.md) — distinguishes explicit Runtime ACL census from effective PUBLIC/membership privileges; records the 49-table, 49-sequence, 93-routine verifier coverage gap and safe implementation sequence.
+
+- [C8.1 Runtime Effective-Privilege Verifier — implementation and evidence (§11 of the gap report), 2026-12-08](reports/CATALOG_C8_1_RUNTIME_EFFECTIVE_PRIVILEGE_VERIFIER_GAP_2026-12-07.md) — fail-closed security gate (`OPEN / BLOCKING — NO-GO`, exit 4), separate DML/EXECUTE policies, PostgreSQL 18.6 proofs, corrections and local test evidence; not pushed, no CI run.
+- [C8.1 93-routine final-state reconciliation, 2026-12-08](reports/CATALOG_C8_1_ROUTINE_RECONCILIATION_2026-12-08.md) — every routine's identity, class, owner, final ACL, Runtime EXECUTE and finding status; asserted against the live database by a test.
+- [C8.1 nested-helper EXECUTE architecture under DQ-10-B (design + proof), 2026-12-08](design/CATALOG_C8_1_HELPER_EXECUTE_ARCHITECTURE_v1.md) — target ACL, why it cannot be applied before the coordinators exist, real-schema proof.
+- `ops/catalog_security_installer/runtime_inventory.json` — deterministic inventory of 49 tables, 49 identity sequences and 93 routines (re-derived from a real migrated schema by the tests).
+- `ops/catalog_security_installer/tests/test_runtime_effective.py` — static, PostgreSQL-semantics, CLI-gate, adversarial drift, closed-path, helper-architecture and reconciliation tests.

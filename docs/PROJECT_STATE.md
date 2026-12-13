@@ -46,6 +46,12 @@ The post-0050 inventory was captured from a disposable PostgreSQL 18.6 / PostGIS
 
 These are inventory observations, not proof of deadlock cycles or an approved deployable Runtime grant model.
 
+### Implementation checkpoint — 2026-12-08
+
+The effective-privilege verifier is implemented in Installer v6 (v5 frozen; no v7). **Owner decision (2026-12-08): the normal verifier is fail-closed.** Any effective Runtime access not yet compatible with the approved policy (direct grants, PUBLIC, role membership / inheritance, column-level grants; tables, sequences, routines) keeps the security result at `OPEN / BLOCKING — NO-GO`: `verify` prints that banner and exits 4, never prints a security pass (`--integrity-only` prints NOT EVALUATED), and needs no GUC; PUBLIC / membership / column-level access is also an integrity failure. Today there are **92 open findings** (87 trigger functions + 3 nested helpers + 2 orphans; 1 of the 88 attached trigger functions is closed by the Installer); direct Runtime grants add more (the approved `provision_runtime_v1.sql` adds 6 table findings → 98). Table/sequence DML policy and routine EXECUTE policy are separate manifest sections. Proven on PostgreSQL 18.6: a trigger function cannot be invoked directly and needs no EXECUTE to fire; a nested helper needs EXECUTE for the role that fires the trigger; the target helper design (no PUBLIC / Runtime EXECUTE, explicit EXECUTE for SECURITY DEFINER coordinator owners) works on the real schema but cannot be applied before the DQ-10-B coordinators exist ([design](design/CATALOG_C8_1_HELPER_EXECUTE_ARCHITECTURE_v1.md)). The two orphans were not removed. Nothing was revoked, granted or deployed. Local evidence only (PG 18.6 built from source); not pushed; no GitHub Actions run. Details: [gap report §11](reports/CATALOG_C8_1_RUNTIME_EFFECTIVE_PRIVILEGE_VERIFIER_GAP_2026-12-07.md); [93-routine reconciliation](reports/CATALOG_C8_1_ROUTINE_RECONCILIATION_2026-12-08.md). **C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked.**
+
+**Correction:** the post-0050 note above says 93 routines are effectively executable; after the Installer objects phase it is 92 of 93 (the managed history function is closed). Earlier text that the Runtime has an explicit `privileges: []` census is inaccurate: the manifest has no `privileges` key for the Runtime role, and direct Runtime grants are now open security findings.
+
 See [post-0050 evidence](reports/CATALOG_C8_1_POST_0050_EVIDENCE_2026-12-06.md), [lock graph inventory](reports/CATALOG_C8_1_POST_0050_LOCK_GRAPH_INVENTORY_2026-12-06.md), and [final C8.1 disposition](reports/CATALOG_C8_1_FINAL_GATE_DISPOSITION_2026-12-05.md).
 
 ## 4. Next authorized work
@@ -59,7 +65,7 @@ Continue C8.1 only:
 
 **Explicit unresolved C8.1 blocker — ORM row locking:** PostgreSQL requires `UPDATE` privilege on the target relation for `SELECT ... FOR UPDATE`. A strictly SELECT-only Runtime principal therefore cannot execute the current Django ORM row-lock paths. In addition, some `SECURITY INVOKER` triggers perform dependent writes during ordinary operations. This is a blocker to record and resolve through the approved C8.1 process; it does not approve broad Runtime DML or select a new security architecture. See `docs/design/CATALOG_MEASUREMENT_RUNTIME_WRITE_MATRIX_v1.md`, §9.
 
-**DQ-10 remains unresolved.** No scope or implementation choice is inferred by this provenance update.
+**DQ-10-B reconciliation:** DQ-10-B is APPROVED (2026-11-22) in `docs/decisions/CATALOG_COMMERCE_DECISION_REGISTER.md` ([authority reconciliation](reports/CATALOG_C8_1_DQ10_B_AUTHORITY_RECONCILIATION_2026-12-07.md)). Earlier entries that say "DQ-10 unresolved" are superseded for the architecture selection only; coordinators, per-operation EXECUTE surface and workflow proof remain open, so approval does not close C8.1.
 5. Complete the actual-schema fixed verifier contract and prove both denied direct DML and successful ordinary workflows under the intended non-owner Runtime identity.
 6. Only after those prerequisites, revisit blocked schedule rows 6/12 and issue a formal C8.1 decision.
 

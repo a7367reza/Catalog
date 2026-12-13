@@ -136,3 +136,85 @@ Tests run in this review: **none**. This was source and verifier-logic inspectio
 - C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked.
 
 **Next bounded implementation task:** design and implement the complete manifest-driven effective-privilege verifier for all 49 tables, 49 sequences and 93 routines, with an explicit trigger-helper allowlist and PUBLIC/default-ACL drift tests. Do not revoke PUBLIC or grant any new privilege until the exact trigger-helper dependencies and real-schema regression are proven.
+
+## 11. Implementation update — 2026-12-08 (local PostgreSQL 18.6 evidence; not pushed, no CI run)
+
+**Status: C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 remains blocked.** Installer v6 is extended in place (v5 frozen; no v7). This change adds verification only: no role, grant, revoke, ACL, key, feature flag or deployment changed, and `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`.
+
+### 11.1 Owner decision implemented (final, 2026-12-08)
+
+The normal verifier is **fail-closed**. Any effective Runtime access that is not yet compatible with the approved policy keeps the security result at `OPEN / BLOCKING — NO-GO`, for direct grants, PUBLIC, role membership / inherited privileges and column-level grants, on tables, sequences and routines:
+
+- `python -m ops.catalog_security_installer verify` prints `VERIFY OK (integrity)` and then `SECURITY STATUS: OPEN / BLOCKING - NO-GO; findings=N (tables=…, sequences=…, routines=…) … this is not a security pass` and **exits 4** (`EXIT_SECURITY_OPEN`). No GUC is involved. `--detail` lists every finding.
+- `verify --integrity-only` prints `SECURITY STATUS: NOT EVALUATED … not a security pass` (exit 0). `install` prints the same status and exits 0 (the installation succeeded; the gate is `verify`).
+- Only zero findings prints `SECURITY STATUS: CLOSED`. A closed claim is itself verified (a routine ACL that no longer matches the closed state fails integrity).
+- Access through PUBLIC, role membership or column-level PUBLIC grants is additionally an **integrity failure** (VERIFY FAILED). `pm.runtime_closure_strict` remains only a secondary in-SQL enforcement for raw-verifier callers.
+- `installer.verify()` keeps raising only on integrity drift and exposes `proc.security`; this is why no existing test had to change.
+- The table/sequence DML policy (`table_policy`, `sequence_policy`), the routine EXECUTE policy (`routine_policy`) and `default_acl_policy` are separate manifest sections.
+
+### 11.2 What was implemented
+
+`runtime_inventory.json` (49 tables, 49 identity sequences, 93 routines; schema, owner, identity arguments, result, language, class); `build_manifest.py` / `manifest.json` (`runtime_effective`, contract 2); `sql/900_verify.sql` (read-only): closed inventory with missing / unexpected / overloaded / wrong-kind objects failing closed; `has_table_privilege`, `has_any_column_privilege`, `has_sequence_privilege`, `has_function_privilege`; owner and SECURITY DEFINER attributes; routine ACL baseline (`default`, `managed`, `closed`); `pg_default_acl` drift; `installer.py`; synthetic-fixture stubs in `tests/harness.py`; `tests/test_runtime_effective.py` (53 tests); the workflow runs the new module, its `paths` filter includes `ops/catalog_security_installer/**` and `.github/actions/**`, and its Phase 3 CLI step now requires exit 4 plus the NO-GO banner (never a silent pass).
+
+### 11.3 The 93 routines (final state)
+
+See [routine reconciliation](CATALOG_C8_1_ROUTINE_RECONCILIATION_2026-12-08.md) (asserted against the live database by a test). **88 attached trigger functions = 1 closed by the Installer + 87 open; plus 3 nested helpers and 2 orphans: 92 open findings, 1 closed, 93 total.** Direct Runtime grants add findings: after the approved `provision_runtime_v1.sql` the measured result is **98 findings (6 tables + 92 routines), exit 4**.
+
+### 11.4 Routine safety — proven on PostgreSQL 18.6
+
+- **EV-TRIGGER-DIRECT** — a trigger function cannot be invoked directly, even by a role holding EXECUTE.
+- **EV-TRIGGER-FIRING** — a trigger fires for a DML role with no EXECUTE on the trigger function (also on the real `catalog_brandalias` trigger).
+- **EV-NESTED-HELPER** — a nested helper needs EXECUTE for the role that fires the invoker trigger.
+- **EV-NO-DML** — a role without DML (the Runtime, before and after the Installer objects phase) never reaches a trigger or helper.
+- **EV-HELPER-CALLERS** — the three helpers are called only from attached SECURITY INVOKER trigger functions (2, 4, 1 callers).
+- **EV-ORPHAN-LEGACY-MIGRATIONS** — `catalog_gtin_event_immutable_fn()` (Catalog 0015, dropped by its reverse; 0016 replaced only the trigger) and `measurement_sale_unit_identity_guard_fn()` (Measurement 0002, orphaned by 0004). **Neither was removed or revoked**; removal needs reverse-migration and restore evidence that does not exist.
+- **Helper architecture (EV-LEGACY-RUNTIME-DML-HELPER-DEPENDENCY, EV-HELPER-COORDINATOR-DESIGN)** — see [the design](../design/CATALOG_C8_1_HELPER_EXECUTE_ARCHITECTURE_v1.md): target = no PUBLIC / Runtime EXECUTE, explicit EXECUTE for SECURITY DEFINER coordinator owners; proven on the real schema, **not applicable until the coordinators exist** because the legacy Runtime DML path would break. Nothing was granted to make tests pass.
+- The Installer-managed `catalog_product_category_initial_assignment_fn()` is SECURITY DEFINER, owned by the writer, ACL `{pinmarket_initial_history_writer=X/…}`, Runtime EXECUTE denied (closed).
+- Closing a routine is safe for firing triggers (trigger functions, orphans) but needs an owner-approved Installer-managed ACL change; six trigger functions are also pinned by the existing function-ACL census (`functions[].acl = []`) and must change together with it (shown by `ClosedPathTests`).
+
+### 11.5 Corrections to earlier sections
+
+- Section 3's "Runtime `privileges: []` census" is inaccurate: the manifest `role_state` entry for the Runtime has no `privileges` key, and the Installer contract tolerates direct Runtime grants (`RealSchemaLegacyProductTests`, design P8). They are **no longer tolerated as a pass**: they are open security findings.
+- The pre-Installer count of effective Runtime EXECUTE is 93; after the objects phase it is 92 of 93.
+- An earlier local draft (`3c6234f`) treated the 92 routines as a reviewed ledger that passed in normal mode and failed only in strict mode; that is superseded by 11.1.
+
+### 11.6 DQ-10-B reconciliation
+
+DQ-10-B is **APPROVED (2026-11-22)** in `docs/decisions/CATALOG_COMMERCE_DECISION_REGISTER.md` ([authority reconciliation](CATALOG_C8_1_DQ10_B_AUTHORITY_RECONCILIATION_2026-12-07.md)). Earlier "DQ-10 unresolved" wording is superseded for the architecture selection only. It does **not** close C8.1: coordinators, per-operation EXECUTE surface, signed-operation and ordinary-workflow proof, and the blockers below remain open.
+
+### 11.7 Test evidence (local; PostgreSQL 18.6, PostGIS 3.6.4, pgsodium `a8b8a27`; PG/PostGIS built from source — not the CI runner)
+
+Final code; base `0281c3f74cfff866c3a35316c6baa30151e195c4` plus the local commit chain. **No GitHub Actions run exists for it.**
+
+| Suite | Fixture | Result |
+|---|---|---|
+| `test_runtime_effective` (new) | real migrated schema | 53 passed |
+| new module + v6 + stage6 census/hardening/preflight/drills | synthetic | 93 passed, 9 skipped |
+| `test_installer`, `test_key_registry` | synthetic | 155 passed, 1 skipped |
+| `test_command_ledgers` | synthetic | 65 passed |
+| `test_signed_command`, `test_installer_v5` | synthetic | 108 passed |
+| `test_real_schema_contract`, `_signed_command`, v6, census, preflight, v5 | real | 98 passed, 1 skipped |
+| `test_installer` | real | 87 passed, 15 skipped |
+| `test_key_registry`, `test_command_ledgers` | real | 133 passed |
+| `test_real_schema_django_adapter` (unprivileged runner, real `sudo`) | real | 2 passed |
+| Django lock-order + signed Product Create | PG 18.6 + PostGIS | 48 passed |
+| Django `test_attribute_trigger_lock_order`, `test_category_transfer` (0050), `test_review_workflow` | PG 18.6 + PostGIS | 36 passed |
+
+The workflow's Phase 3 CLI block (install, verify → rc 4 + NO-GO banner, verify --integrity-only, re-install, verify → rc 4) was executed locally on the final text and passed. The Installer static tests run inside `test_installer`. `python manage.py check` still reports the pre-existing `models.E034` note.
+
+### 11.8 Remaining C8.1 blockers
+
+ORM `SELECT … FOR UPDATE` needs UPDATE privilege; invoker triggers with dependent writes; the 92 open routine findings (87 + 3 + 2) need an owner-approved Installer-managed ACL change, the helpers additionally need the DQ-10-B coordinators; direct Runtime grants (the approved `provision_runtime_v1.sql` adds 6 `SELECT` findings); orphan removal; 11 FK SCC transaction-path closure; 45 partial-unique-index writer/test mapping; rows 6/12; coordinator inventory under DQ-10-B.
+
+## 12. Addendum 2026-12-09 — PostgreSQL 17+ `MAINTAIN` table privilege (independent-audit finding closed)
+
+**Finding.** `RUNTIME_TABLE_PRIVILEGES` checked SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES and TRIGGER but not `MAINTAIN` (VACUUM, ANALYZE, CLUSTER, REFRESH MATERIALIZED VIEW, REINDEX, LOCK TABLE).
+Reproduced on PostgreSQL 18.6 before the fix: after `GRANT MAINTAIN ON public.catalog_category TO pinmarket_runtime`, `has_table_privilege(...,'MAINTAIN')` was `true` while the verifier still reported `tables=0` (the NO-GO banner was visible only because of the 92 routine findings, which hid the gap); `GRANT pg_maintain TO pinmarket_runtime` was caught only by the closed-membership census, not by the effective check.
+
+**Fix (verification only; nothing is revoked).** `MAINTAIN` is added to the single central definition `build_manifest.RUNTIME_TABLE_PRIVILEGES` (now eight privileges); `900_verify.sql` reads the list from `table_policy.privileges` and holds no list of its own, so no SQL change was needed. The sequence privileges (USAGE, SELECT, UPDATE), the routine EXECUTE policy, DQ-10-B and provisioning are untouched.
+
+**Coverage.** `MAINTAIN` is checked with `has_table_privilege` on all **49** in-scope tables, so every effective path is covered: a direct grant to the Runtime (an open security finding, exit 4), PUBLIC and role membership / inheritance including the predefined role `pg_maintain` (integrity failure, `VERIFY FAILED`, exit 1). Strict mode lists each table. A grant on one table, several, or all 49 is reported table by table.
+
+**Tests** (`tests/test_runtime_effective.py::MaintainPrivilegeTests` and static tests; real PostgreSQL 18.6 and synthetic fixture): baseline produces no new finding; direct, PUBLIC, intermediate-role and `pg_maintain` grants are detected; all 49 tables covered; revoking in the disposable database clears each finding; `verify` (default, `--detail`, `--integrity-only`, strict, also while failing) changes no ACL, membership or data; `--integrity-only` is never a security pass; a static test enforces one central list and no stale seven-privilege list in code, SQL or tests. **Negative control:** the same tests fail (9 failures) against the pre-fix manifest builder.
+
+**Scope note.** Installer-managed tables such as `catalog_security.*` already have an exact ACL census; a `MAINTAIN` grant there is reported as `ACL drift` (measured), so they needed no change. C8.1 remains **OPEN / BLOCKING — NO-GO**; C8.2 remains blocked.

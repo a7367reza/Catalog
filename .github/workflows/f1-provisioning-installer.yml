@@ -15,6 +15,8 @@ on:
       - f1/installer-v6-implementation
     paths:
       - ".github/workflows/f1-provisioning-installer.yml"
+      - ".github/actions/**"
+      - "ops/catalog_security_installer/**"
       - "catalog/test_governance.py"
       - "catalog/services/authorization.py"
 
@@ -67,7 +69,7 @@ jobs:
       - name: Installer tests (fresh, re-install, verify, drift, fail-closed)
         run: |
           set -o pipefail
-          python -m unittest -v ops.catalog_security_installer.tests.test_installer ops.catalog_security_installer.tests.test_key_registry ops.catalog_security_installer.tests.test_command_ledgers ops.catalog_security_installer.tests.test_signed_command ops.catalog_security_installer.tests.test_installer_v5 ops.catalog_security_installer.tests.test_installer_v6 ops.catalog_security_installer.tests.test_stage6_census ops.catalog_security_installer.tests.test_stage6_hardening ops.catalog_security_installer.tests.test_stage6_drills ops.catalog_security_installer.tests.test_stage6_preflight 2>&1 | tee installer-synthetic.log
+          python -m unittest -v ops.catalog_security_installer.tests.test_installer ops.catalog_security_installer.tests.test_key_registry ops.catalog_security_installer.tests.test_command_ledgers ops.catalog_security_installer.tests.test_signed_command ops.catalog_security_installer.tests.test_installer_v5 ops.catalog_security_installer.tests.test_installer_v6 ops.catalog_security_installer.tests.test_runtime_effective ops.catalog_security_installer.tests.test_stage6_census ops.catalog_security_installer.tests.test_stage6_hardening ops.catalog_security_installer.tests.test_stage6_drills ops.catalog_security_installer.tests.test_stage6_preflight 2>&1 | tee installer-synthetic.log
       - name: Upload logs
         if: always()
         uses: actions/upload-artifact@v4
@@ -149,12 +151,21 @@ jobs:
             echo "$out"
             if [ "$rc" -ne 0 ]; then annotate "$out" "installer step failed rc=$rc: ${*: -2}"; exit "$rc"; fi
           }
+          # C8.1 security gate: `verify` exits 4 (security OPEN / BLOCKING - NO-GO) while the Runtime closure has open findings. That is the EXPECTED, documented
+          # state until the owner-approved ACL changes land: the step requires exit 4 AND the NO-GO banner, never a silent pass; any other exit code fails the job.
+          run_cli_nogo() {
+            local out rc
+            out="$("$@" 2>&1)"; rc=$?
+            echo "$out"
+            if [ "$rc" -ne 4 ] || ! grep -q "SECURITY STATUS: OPEN / BLOCKING - NO-GO" <<<"$out"; then annotate "$out" "verify did not report the expected C8.1 NO-GO (rc=$rc)"; exit 1; fi
+          }
           psql -v ON_ERROR_STOP=1 -c "CREATE DATABASE pm_real_cli TEMPLATE pm_real_src"
           DSN="dbname=pm_real_cli"
           echo "--- install";    run_cli python -m ops.catalog_security_installer --dsn "$DSN" install --phase objects
-          echo "--- verify";     run_cli python -m ops.catalog_security_installer --dsn "$DSN" verify
+          echo "--- verify (integrity passes, security gate NO-GO, rc 4)"; run_cli_nogo python -m ops.catalog_security_installer --dsn "$DSN" verify
+          echo "--- verify --integrity-only (never a security pass)"; run_cli python -m ops.catalog_security_installer --dsn "$DSN" verify --integrity-only
           echo "--- re-install"; run_cli python -m ops.catalog_security_installer --dsn "$DSN" install --phase objects
-          echo "--- verify";     run_cli python -m ops.catalog_security_installer --dsn "$DSN" verify
+          echo "--- verify (rc 4)"; run_cli_nogo python -m ops.catalog_security_installer --dsn "$DSN" verify
           psql -d pm_real_cli -c "SELECT id, installer_version, manifest_sha256 FROM catalog_security.installer_state"
           psql -d pm_real_cli -c "SELECT p.oid::regprocedure, p.prosecdef, pg_get_userbyid(p.proowner) AS owner, p.proconfig, p.proacl FROM pg_proc p WHERE p.proname = 'catalog_product_category_initial_assignment_fn'"
           # the CLI smoke database owns objects of pinmarket_key_registry; drop it so the test harness can reset cluster-global roles
@@ -166,7 +177,7 @@ jobs:
           PINMARKET_INSTALLER_TEMPLATE_DB: pm_real_src
         run: |
           set +e
-          python -m unittest -v ops.catalog_security_installer.tests.test_installer ops.catalog_security_installer.tests.test_real_schema_contract ops.catalog_security_installer.tests.test_key_registry ops.catalog_security_installer.tests.test_command_ledgers ops.catalog_security_installer.tests.test_real_schema_signed_command ops.catalog_security_installer.tests.test_installer_v5 ops.catalog_security_installer.tests.test_installer_v6 ops.catalog_security_installer.tests.test_stage6_census ops.catalog_security_installer.tests.test_stage6_preflight > installer-real.log 2>&1
+          python -m unittest -v ops.catalog_security_installer.tests.test_installer ops.catalog_security_installer.tests.test_real_schema_contract ops.catalog_security_installer.tests.test_key_registry ops.catalog_security_installer.tests.test_command_ledgers ops.catalog_security_installer.tests.test_real_schema_signed_command ops.catalog_security_installer.tests.test_installer_v5 ops.catalog_security_installer.tests.test_installer_v6 ops.catalog_security_installer.tests.test_runtime_effective ops.catalog_security_installer.tests.test_stage6_census ops.catalog_security_installer.tests.test_stage6_preflight > installer-real.log 2>&1
           rc=$?
           tail -n 60 installer-real.log
           if [ "$rc" -ne 0 ]; then
