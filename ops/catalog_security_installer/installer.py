@@ -13,6 +13,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -20,6 +21,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 MANIFEST = HERE / "manifest.json"
 EXIT_OK, EXIT_DRIFT, EXIT_PRECONDITION, EXIT_FAILURE = 0, 1, 2, 3
+# The integrity verification passed but the Runtime effective-privilege closure (C8.1) has OPEN security findings: security result OPEN / BLOCKING - NO-GO.
+EXIT_SECURITY_OPEN = 4
+_SECURITY_STATUS = re.compile(r"runtime_effective: SECURITY STATUS: (OPEN|CLOSED)(?: / BLOCKING - NO-GO)?; findings=(\d+); tables=(\d+); sequences=(\d+); routines=(\d+)")
 
 
 class InstallerError(Exception):
@@ -72,7 +76,15 @@ def load_previous(manifest, base):
     return previous, sha
 
 
-def _run_psql(base, manifest, sha, files, read_only, dsn, psql):
+def security_status(proc):
+    """The C8.1 security result reported by 900_verify.sql: None when the manifest has no runtime_effective section (not evaluated)."""
+    found = None
+    for m in _SECURITY_STATUS.finditer(proc.stderr or ""):
+        found = {"status": m.group(1), "findings": int(m.group(2)), "tables": int(m.group(3)), "sequences": int(m.group(4)), "routines": int(m.group(5))}
+    return found
+
+
+def _run_psql(base, manifest, sha, files, read_only, dsn, psql, env=None):
     previous, prev_sha = load_previous(manifest, base)
     cmd = [psql, "-X", "-q", "-v", "ON_ERROR_STOP=1", "--single-transaction",
            "-v", "manifest=" + json.dumps(manifest, sort_keys=True, separators=(",", ":")),
@@ -86,11 +98,12 @@ def _run_psql(base, manifest, sha, files, read_only, dsn, psql):
     for name in files:
         cmd += ["-f", str(base / "sql" / name)]
     try:
-        proc = subprocess.run(cmd, capture_output=True, text=True, env=os.environ.copy())
+        proc = subprocess.run(cmd, capture_output=True, text=True, env={**os.environ, **(env or {})})
     except FileNotFoundError:
         raise InstallerError(f"psql executable not found: {psql}", EXIT_FAILURE)
     text = proc.stderr
     if proc.returncode == 0:
+        proc.security = security_status(proc)
         return proc
     if "VERIFY FAILED" in text:
         raise InstallerError(text.strip(), EXIT_DRIFT)
@@ -108,9 +121,10 @@ def install(phase="all", dsn=None, psql="psql", manifest_path=MANIFEST):
     return sha
 
 
-def verify(dsn=None, psql="psql", manifest_path=MANIFEST):
+def verify(dsn=None, psql="psql", manifest_path=MANIFEST, detail=False):
+    """Integrity verification (raises on drift). `proc.security` carries the C8.1 security result; it is NOT a pass unless its status is CLOSED."""
     manifest, sha, base = load_package(manifest_path)
-    proc = _run_psql(base, manifest, sha, ["900_verify.sql"], True, dsn, psql)
+    proc = _run_psql(base, manifest, sha, ["900_verify.sql"], True, dsn, psql, {"PGOPTIONS": (os.environ.get("PGOPTIONS", "") + " -c pm.verify_detail=1").strip()} if detail else None)
     return sha, proc
 
 
@@ -122,16 +136,40 @@ def main(argv=None):
     sub = parser.add_subparsers(dest="command", required=True)
     p_install = sub.add_parser("install", help="roles + catalog_security objects (idempotent, fail-closed)")
     p_install.add_argument("--phase", choices=["roles", "objects", "all"], default="all")
-    sub.add_parser("verify", help="read-only drift verification; never repairs")
+    p_verify = sub.add_parser("verify", help="read-only verification; never repairs; exits 4 while the Runtime closure has OPEN security findings")
+    p_verify.add_argument("--integrity-only", action="store_true", help="integrity verification only; the security result is NOT EVALUATED (never a security pass)")
+    p_verify.add_argument("--detail", action="store_true", help="list every OPEN security finding")
     args = parser.parse_args(argv)
     try:
         if args.command == "install":
             sha = install(args.phase, args.dsn, args.psql, args.manifest)
             print(f"INSTALL OK phase={args.phase} manifest_sha256={sha}")
+            if args.phase in ("objects", "all"):   # the installation succeeded; the security gate is `verify`, but never hide its result
+                _, proc = verify(args.dsn, args.psql, args.manifest)
+                print(_security_line(proc.security))
         else:
-            sha, _ = verify(args.dsn, args.psql, args.manifest)
-            print(f"VERIFY OK manifest_sha256={sha}")
+            sha, proc = verify(args.dsn, args.psql, args.manifest, args.detail)
+            print(f"VERIFY OK (integrity) manifest_sha256={sha}")
+            if args.integrity_only:
+                print("SECURITY STATUS: NOT EVALUATED (--integrity-only); this is not a security pass")
+                return EXIT_OK
+            print(_security_line(proc.security))
+            if args.detail:
+                for line in proc.stderr.splitlines():
+                    if "runtime_effective: FINDING" in line:
+                        print("  " + line.split("NOTICE:", 1)[-1].strip())
+            if not proc.security or proc.security["status"] != "CLOSED":
+                return EXIT_SECURITY_OPEN
     except InstallerError as exc:
         print(str(exc), file=sys.stderr)
         return exc.code
     return EXIT_OK
+
+
+def _security_line(sec):
+    if sec is None:
+        return "SECURITY STATUS: NOT EVALUATED (the manifest has no runtime_effective section); fail-closed, not a security pass"
+    if sec["status"] == "CLOSED":
+        return "SECURITY STATUS: CLOSED; findings=0"
+    return (f"SECURITY STATUS: OPEN / BLOCKING - NO-GO; findings={sec['findings']} (tables={sec['tables']}, sequences={sec['sequences']}, routines={sec['routines']}); "
+            "integrity verification passed but the Runtime effective-privilege closure is NOT achieved; this is not a security pass")

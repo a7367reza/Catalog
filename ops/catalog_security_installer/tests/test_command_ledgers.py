@@ -640,7 +640,7 @@ class LedgerInstallerTests(LedgerCase):
             self.install()
         self.assertEqual(_snap(self.db), before)
         self.assertEqual(self.counts(), "1|1|1")
-        self.assertEqual(self.q("SELECT string_agg(installer_version::text, ',' ORDER BY id) FROM catalog_security.installer_state"), "5")
+        self.assertEqual(self.q("SELECT string_agg(installer_version::text, ',' ORDER BY id) FROM catalog_security.installer_state"), "6")
 
     def assertDrift(self, mutation, *needles):
         self.sql(mutation)
@@ -700,6 +700,7 @@ class LedgerInstallerTests(LedgerCase):
 
 @needs_db
 class UpgradeV2ToV3Tests(DbCase):
+    PRE_0050_SCHEMA = True
     """A genuine v2 installation (frozen copy of the v2 package) is upgraded in place to v3: the installed state is
     verified against the pinned v2 manifest BEFORE any DDL, v1/v2 objects are never re-applied, and ledgers appear
     exactly as in a fresh v3 install."""
@@ -753,6 +754,7 @@ class UpgradeV2ToV3Tests(DbCase):
         self.install_v3()
         other = h.fresh_db()
         self.addCleanup(h.drop_db, other)
+        self.restore_pre_0050(other)
         h.sh("DROP EXTENSION IF EXISTS pgsodium", other)
         installer.install("objects", dsn=h.as_dsn(other), psql=h.PSQL, manifest_path=self.V3)
         self.assertEqual(h.q(h.SNAPSHOT_NOSTATE, other), h.q(h.SNAPSHOT_NOSTATE, self.db))

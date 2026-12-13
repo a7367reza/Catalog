@@ -128,3 +128,15 @@ Remaining boundaries:
 C8.1 remains **OPEN / BLOCKING — NO-GO**. C8.2 remains blocked. DQ-10 remains unresolved.
 
 Next: obtain a current-repository run of the focused real-schema signed-command and Django adapter acceptance tests, review its logs and exact tested commit, then continue the remaining per-object Runtime capability/global wait graph. Do not enable the flag or begin Category Transfer implementation as part of this step.
+
+
+## Addendum — integrated F1 acceptance result, 2026-12-07
+
+The source-only limitation recorded in §6–§8 is superseded for the tested source snapshot by the later current-repository integrated workflow [47805569218](https://github.com/a7367reza/Catalog/actions/runs/47805569218), tested code SHA `31435d741c205c68a2c12af369c26033e4314220`. The workflow completed SUCCESS, and the current GitHub job listing confirms:
+- Synthetic Installer job `146582525921`: PASS.
+- Django/PostgreSQL job `146582526398`: PASS, including independent Ed25519 signer comparison, signed Product-create adapter coverage, two-connection P3 lock-order tests, and Django adapter E2E against the real installed schema as Runtime.
+- Real migrated-schema Installer job `146582526479`: PASS.
+
+The branch head reviewed after this tested SHA was `395c3c2036745c6c8a8977394f536ee854774205`. GitHub compare shows eight commits ahead / zero behind; the changed paths after the tested SHA are limited to the F1 workflow trigger/comment and documentation. No application source, migration, Installer SQL, manifest or test source changed after the tested snapshot.
+
+This supersedes the earlier statement that no current Actions PASS had been established for the signed Product-create and Django adapter tests, but only at the exact tested source scope. It does not establish target database state, staging/production qualification, general Runtime privileges for other Catalog/Measurement operations, or C8.1 closure. `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0` remains unchanged. No target DB, grant, role, key or deployment operation is implied.

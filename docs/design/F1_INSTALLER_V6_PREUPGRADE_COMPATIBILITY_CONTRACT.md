@@ -1,6 +1,6 @@
 # F1 Installer v6 — v5 Pre-upgrade Compatibility Contract
 
-**Status:** DESIGN REVIEW COMPLETE — IMPLEMENTATION AUTHORIZED BY OWNER (2026-12-07); V6 IMPLEMENTATION PENDING  
+**Status:** DESIGN REVIEW COMPLETE — IMPLEMENTATION NOT AUTHORIZED BY THIS DOCUMENT  
 **Date:** 2026-12-07  
 **Applies to:** `ops/catalog_security_installer`, PostgreSQL >= 16  
 **Predecessor:** immutable Catalog Security Installer v5 package  
@@ -135,29 +135,49 @@ All database tests must run only on disposable PostgreSQL databases. No target e
 - Existing v5 roles phase changes no role, membership, or role setting.
 
 ### End-to-end acceptance
-Rerun the F1 workflow on the exact current-main SHA after implementation. Require success of static checks, synthetic PostgreSQL Installer tests, Django checks and targeted lock-order/Signed Product Create tests, real Django-migrated-schema Installer install/verify, signed-command SQL tests, and Runtime adapter E2E. Capture exact SHA, job logs, artifacts, PostgreSQL version, and skipped/not-reached tests. A workflow pass is not permission to deploy to target environments or enable the feature flag.
+The first implementation acceptance run [47798720189](https://github.com/a7367reza/Catalog/actions/runs/47798720189), on code SHA `75b36710c6d0619a706407591e0222e065892f23`, passed static checks, synthetic PostgreSQL Installer tests, and the real Django-migrated-schema install/verify/re-install/verify plus Phase 4 integration suite. Its Django job failed at `manage.py check` on the five independent Commerce `models.E034` index-name violations; signer, signed-command and Runtime adapter E2E steps were therefore not reached. After the Commerce migration is reviewed and integrated, rerun the full F1 workflow on the exact combined SHA and require success of static checks, synthetic PostgreSQL tests, Django checks, targeted lock-order/Signed Product Create tests, real-schema install/verify, signed-command SQL tests, and Runtime adapter E2E. Capture exact SHA, logs, artifacts, PostgreSQL version, and skipped/not-reached tests. A workflow pass is not permission to deploy to target environments or enable the feature flag.
 
-## 8. Independent Commerce blocker — CI remediation verified
+## 8. Independent Commerce blocker
 
-The five overlength Commerce index names were remediated separately in Draft [PR #19](https://github.com/a7367reza/Catalog/pull/19):
-- `commerce/migrations/0004_rename_overlength_indexes.py` adds five reversible `RenameIndex` operations.
-- `commerce/models.py` uses the corresponding names no longer than 30 characters.
-- `commerce/migrations/0001_initial.py` remains unchanged.
+The five overlength Commerce index names remain a separate acceptance blocker:
 
-Focused PostgreSQL evidence: [run 47786600086](https://github.com/a7367reza/Catalog/actions/runs/47786600086) passed Django checks, migration-state checks, fresh-schema migration application, and CommerceModelContractTests (2/2). [Run 47786977943](https://github.com/a7367reza/Catalog/actions/runs/47786977943) additionally reversed migration 0004 to 0003, verified all five original PostgreSQL index names, reapplied 0004, verified all five shortened names, and passed both focused tests again. The full Catalog/Measurement regression was skipped. PR #19 remains Draft pending review/merge; no target database was touched.
+- `commerce_inventory_movement_inventory_time_idx`
+- `commerce_inventory_movement_source_idx`
+- `commerce_offer_product_avail_idx`
+- `commerce_store_product_active_idx`
+- `commerce_store_product_variant_idx`
+
+Draft PR [#19](https://github.com/a7367reza/Catalog/pull/19) implements the five renames in a new reversible forward migration and aligns Django model state without editing `commerce/migrations/0001_initial.py`. Its two scoped PostgreSQL workflow runs [47786600086](https://github.com/a7367reza/Catalog/actions/runs/47786600086) and [47786977943](https://github.com/a7367reza/Catalog/actions/runs/47786977943) both passed. The scoped evidence covers Django checks, `makemigrations --check --dry-run`, Commerce model tests (2/2), and forward/reverse rename verification. PR #19 remains Draft and unmerged, so these changes are not yet integrated with Installer v6. Complete normal review/integration, then verify the combined branch's migration and actual PostgreSQL index state and rerun the full F1 workflow. Do not edit `0001_initial.py` or waive `models.E034`.
 
 ## 9. Acceptance and authorization status
 
-This document closes the design analysis for the v5 predecessor compatibility gate; it does not establish implementation or operational acceptance.
+This document closes the design analysis for the v5 predecessor compatibility gate. The owner authorized implementation on 2026-12-07. Implementation is present on isolated branch `f1/installer-v6-implementation` and is under review in Draft PR #21; partial CI evidence does not establish full operational acceptance or deployment authorization.
 
 - C8.1 remains OPEN / BLOCKING — NO-GO.
 - C8.2 remains blocked.
 - DQ-10 remains unresolved.
 - `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`.
-- No roles, grants, triggers, Installer SQL, manifest, migrations, keys, database, or deployment were changed in this design checkpoint.
-- No tests or workflows were run.
-- GitHub API-only; local Working Tree and target environments were not inspected.
+- The branch preserves v5 as the immutable predecessor and adds v6 compatibility/verification logic. Run [47793461385](https://github.com/a7367reza/Catalog/actions/runs/47793461385) failed on initial fixture/harness defects; the follow-up [47798720189](https://github.com/a7367reza/Catalog/actions/runs/47798720189) passed static, synthetic PostgreSQL, and real migrated-schema Installer suites, but failed the overall workflow at the separate Commerce Django system-check gate.
+- PR #19's independent Commerce migration passed its two scoped runs but remains Draft/unmerged; therefore the signer, signed-command and Runtime adapter E2E acceptance steps have not yet passed on an integrated SHA.
+- No target database, role/grant, key, feature flag, staging/production environment, or deployment was changed.
+- See [F1 Installer v6 implementation checkpoint](../reports/CATALOG_F1_INSTALLER_V6_IMPLEMENTATION_CHECKPOINT_2026-12-07.md) for exact commit and test evidence.
 
-**Implementation authorization:** the owner explicitly authorized the two isolated remediation work packages in the 2026-12-07 project conversation: (1) Installer v6 under this contract and (2) the separate reversible Commerce index migration. This approval supersedes the earlier statement that owner approval was still pending. It does not authorize installation against Development, Staging, or Production; deployment; feature-flag enablement; or any changes outside the contract.
+**Next:** complete normal review/integration of Commerce PR #19, then run the full F1 workflow on the exact combined SHA and verify Django, signer, signed-command and Runtime adapter E2E along with the already-passing Installer suites. Obtain normal review before any merge.
 
-**Implementation status at 2026-12-07:** Installer v6 code, SQL, and manifest have not yet been changed. The immutable v5 package remains untouched. Commerce is CI-verified in Draft PR #19 as described in §8; this evidence is limited to the focused disposable PostgreSQL workflow and does not imply target-database migration or Installer acceptance. GitHub API-only; no local Working Tree or target database was inspected.
+
+## Commerce PR #19 merged and integrated into Installer branch — 2026-12-07
+
+The repository owner explicitly authorized the merge. Commerce PR [#19](https://github.com/a7367reza/Catalog/pull/19) was successfully squash-merged into `main` as commit `5a6ccd019de8115b7799a325c15b81fc1606a818`. It is CLOSED / MERGED. The five-index reversible migration, model state, focused tests, and PostgreSQL workflow correction have now also been integrated into `f1/installer-v6-implementation` as a separate sequence of commits; no direct changes were made to `main` after the PR merge.
+
+Integrated files:
+- `.github/catalog-test-trigger.txt`
+- `.github/workflows/catalog-postgres-tests.yml`
+- `commerce/models.py`
+- `commerce/migrations/0004_rename_overlength_indexes.py`
+- `commerce/tests.py`
+
+The transfer preserves the PR implementation: five shortened index names, reversible Commerce 0004 RenameIndex operations, model metadata assertions, and CI verification of reverse-to-0003 / forward-to-0004. `commerce/migrations/0001_initial.py` remains unchanged. The workflow no longer suppresses the five `models.E034` errors and verifies old/new index names in disposable PostgreSQL.
+
+The Commerce evidence remains scoped to runs [47786600086](https://github.com/a7367reza/Catalog/actions/runs/47786600086) and [47786977943](https://github.com/a7367reza/Catalog/actions/runs/47786977943), both successful on their recorded PR commits; the full Catalog/Measurement regression was skipped. **No new tests have yet been run on the combined Installer branch.** The next mandatory step is a full F1 workflow on the exact combined branch SHA, including static, synthetic PostgreSQL, real migrated-schema, Django, signer, signed-command and Runtime adapter coverage, with logs/artifacts reviewed.
+
+Installer PR [#21](https://github.com/a7367reza/Catalog/pull/21) remains OPEN / DRAFT / NOT MERGED. Do not merge it until exact-SHA integrated acceptance passes. `CATALOG_SIGNED_PRODUCT_CREATE_ENABLED=0`; no target database, staging/production environment, role/grant, key or deployment was touched. C8.1 remains OPEN / BLOCKING — NO-GO; C8.2 blocked; DQ-10 unresolved.

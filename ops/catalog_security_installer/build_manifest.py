@@ -100,12 +100,81 @@ EXTENSION_ACL = {
 def previous_sha():
     sys.path.insert(0, str(HERE.parents[1]))
     from ops.catalog_security_installer.installer import canonical_sha256
-    return canonical_sha256(json.loads((HERE / "manifest_v4.json").read_text(encoding="utf-8")))
+    return canonical_sha256(json.loads((HERE / "manifest_v5.json").read_text(encoding="utf-8")))
 
 
 # Catalog structure of the managed tables as deparsed by PostgreSQL (columns, constraints, non-constraint indexes).
 # Reviewed data, captured from a real install; the CI jobs run on PostgreSQL 18 and fail on any deparse difference.
 TABLE_DEFS = json.loads((HERE / "table_defs.json").read_text(encoding="utf-8"))
+
+# C8.1 -- complete effective Runtime privilege closure over the Catalog + Measurement object set (Installer v6, owner decision 2026-12-08).
+# runtime_inventory.json is reviewed, deterministic data that tests/test_runtime_effective.py re-derives from a real Django-migrated
+# PostgreSQL schema. This section changes no privilege: the verifier reports and never repairs.
+#
+# SECURITY MODEL. Any effective Runtime access that is not yet compatible with the approved policy is an OPEN SECURITY FINDING and makes the
+# security result `OPEN / BLOCKING - NO-GO` by default (the CLI `verify` exits non-zero; no GUC is needed). Findings are reported completely but are
+# never displayed as a security PASS. Access through PUBLIC, role membership or column-level PUBLIC grants is additionally an integrity failure.
+# The table/sequence DML policy and the routine EXECUTE policy are separate sections on purpose.
+RUNTIME_INVENTORY = json.loads((HERE / "runtime_inventory.json").read_text(encoding="utf-8"))
+# The single central definition of the table privileges the verifier checks (PostgreSQL 17+ added MAINTAIN: VACUUM, ANALYZE, CLUSTER, REFRESH MATERIALIZED VIEW,
+# REINDEX, LOCK TABLE). 900_verify.sql reads this list from the manifest; no other list exists.
+RUNTIME_TABLE_PRIVILEGES = ["SELECT", "INSERT", "UPDATE", "DELETE", "TRUNCATE", "REFERENCES", "TRIGGER", "MAINTAIN"]
+RUNTIME_SEQUENCE_PRIVILEGES = ["USAGE", "SELECT", "UPDATE"]
+# Per-class disposition of the routines whose Runtime EXECUTE is still effective (PostgreSQL default PUBLIC EXECUTE). `closure` states what the evidence
+# proves about closing it; `blocked_by` names why it is still open. NONE of these is an accepted exception.
+RUNTIME_ROUTINE_FINDINGS = {
+    "attached_trigger_function": {
+        "closure": "safe to close: a trigger function needs no EXECUTE to fire and cannot be invoked directly (EV-TRIGGER-FIRING, EV-TRIGGER-DIRECT, EV-NO-DML)",
+        "blocked_by": ["owner-approved Installer-managed ACL change (not authorized in this task)"],
+        "evidence": ["EV-TRIGGER-DIRECT", "EV-TRIGGER-FIRING", "EV-NO-DML"]},
+    "nested_trigger_helper": {
+        "closure": "NOT safe yet: the legacy Runtime DML path (design P8) calls the helper through attached triggers (EV-LEGACY-RUNTIME-DML-HELPER-DEPENDENCY); "
+                   "target design: EXECUTE only for the SECURITY DEFINER coordinator owners, none for PUBLIC or the Runtime (EV-HELPER-COORDINATOR-DESIGN)",
+        "blocked_by": ["DQ-10-B coordinators / signed write operations are not implemented, so the legacy Runtime DML path still needs the helper"],
+        "evidence": ["EV-NESTED-HELPER", "EV-NO-DML", "EV-HELPER-CALLERS", "EV-LEGACY-RUNTIME-DML-HELPER-DEPENDENCY", "EV-HELPER-COORDINATOR-DESIGN"]},
+    "orphan_trigger_function": {
+        "closure": "functionally safe to close (no trigger, no caller) but removal needs reverse-migration and restore evidence that does not exist (EV-ORPHAN-LEGACY-MIGRATIONS)",
+        "blocked_by": ["owner-approved ACL change; removal prohibited without reverse-migration and restore evidence"],
+        "evidence": ["EV-TRIGGER-DIRECT", "EV-ORPHAN-LEGACY-MIGRATIONS"]},
+}
+
+# Six of the open routines are ALSO pinned by the existing direct function-ACL census (manifest `functions[].acl == []`, i.e. the default ACL):
+# closing them must change that census entry in the same reviewed change, otherwise the census reports drift.
+CENSUS_PINNED = {"catalog_check_current_revision_pointer", "catalog_identity_current_revision_context_guard_fn", "catalog_identity_lifecycle_guard_fn",
+                 "catalog_product_category_immutable_fn", "catalog_product_category_assignment_insert_guard_fn", "catalog_product_category_assignment_immutable_fn"}
+
+
+def runtime_effective():
+    inv = RUNTIME_INVENTORY
+    assert inv["counts"] == {"tables": len(inv["tables"]), "sequences": len(inv["sequences"]), "routines": len(inv["routines"])}
+    assert all(o["schema"] == inv["scope"]["schema"] and o["owner"] == OWNER for o in inv["tables"] + inv["sequences"] + inv["routines"] if o["name"] != HIST_FN)
+    assert sorted(s["table"] for s in inv["sequences"]) == sorted(t["name"] for t in inv["tables"]), "each in-scope table owns exactly one identity sequence"
+    routines = []
+    for r in inv["routines"]:
+        f = RUNTIME_ROUTINE_FINDINGS[r["class"]]
+        entry = {"schema": r["schema"], "signature": f"{r['name']}({r['identity_args']})", "class": r["class"], "owner": OWNER,
+                 "security_definer": False, "acl": "default", "runtime_execute": False, "security_open": True,
+                 "closure": f["closure"], "blocked_by": list(f["blocked_by"]), "evidence": list(f["evidence"])}
+        if r["name"] == HIST_FN:   # the single Installer-managed function: SECURITY DEFINER, writer-owned, Runtime EXECUTE denied (closed)
+            entry.update({"owner": WRITER, "security_definer": True, "acl": "managed", "security_open": False, "closure": "closed by the Installer",
+                          "blocked_by": [], "evidence": ["INSTALLER-MANAGED"]})
+        if r["name"] in CENSUS_PINNED:
+            entry["closure"] += "; ALSO pinned by the existing function ACL census (functions[].acl = []): closing must change that census entry in the same reviewed change"
+            entry["blocked_by"].append("existing function ACL census entry (default ACL) must change together with the closure")
+        routines.append(entry)
+    assert len({r["signature"] for r in routines}) == len(routines), "ambiguous duplicate routine signature"
+    return {
+        "contract": 2, "role": RUNTIME, "schema": inv["scope"]["schema"], "owner": OWNER, "prefixes": inv["scope"]["name_prefixes"],
+        "counts": inv["counts"],
+        # DML policy of tables and sequences (DQ-10-B: no broad Runtime DML). Separate from the routine EXECUTE policy below.
+        "table_policy": {"target": "no effective Runtime privilege on any in-scope table", "privileges": RUNTIME_TABLE_PRIVILEGES, "exceptions": []},
+        "sequence_policy": {"target": "no effective Runtime privilege on any in-scope identity sequence", "privileges": RUNTIME_SEQUENCE_PRIVILEGES, "exceptions": []},
+        # EXECUTE policy of routines.
+        "routine_policy": {"target": "no effective Runtime EXECUTE on any in-scope routine (its only domain entry point is catalog_security.consume_signed_command, outside this scope)",
+                           "privilege": "EXECUTE", "exceptions": []},
+        "default_acl_policy": {"target": "no default privileges for the pinmarket roles or schema public", "exceptions": []},
+        "tables": [t["name"] for t in inv["tables"]], "sequences": [s["name"] for s in inv["sequences"]], "routines": routines,
+    }
 
 
 def build():
@@ -264,9 +333,9 @@ def build():
     deny_key_fns = [{"kind": "function", "object": REG_SIG, "privilege": "EXECUTE"},
                     {"kind": "function", "object": TRN_SIG, "privilege": "EXECUTE"}]
     manifest = {
-        "installer_version": 5,
+        "installer_version": 6,
         "previous_manifest_sha256": previous_sha(),
-        "description": "F1 catalog_security Installer v5: v4 (roles, key registry, ledgers, signed-command verification and execution; Feature Flag stays OFF, D4 not executed) plus (F-A) the pgsodium hardening as part of the contract: PUBLIC has no USAGE on schema pgsodium and no EXECUTE on any pgsodium function, the verifier alone holds USAGE on the schema and EXECUTE on crypto_sign_verify_detached(bytea,bytea,bytea), the Runtime has no pgsodium access, and any other ACL (including one re-issued by ALTER EXTENSION pgsodium UPDATE) is drift; and (F-B) an exact, versioned allow-list of the only five CHECK definitions that pg_restore re-parenthesises (associativity of AND), every other constraint difference stays drift.",
+        "description": "F1 catalog_security Installer v6: immutable v5 predecessor with exact migration-0050 compatibility preflight and selected-manifest verification; no role or membership delta. Retains the v5 F-A pgsodium hardening and F-B exact restore-equivalent CHECK allow-list. Feature Flag stays OFF; D4 not executed.",
         "names": {"owner": OWNER, "migrator": MIGRATOR, "runtime": RUNTIME, "verifier": VERIFIER,
                   "writer": WRITER, "key_admin": KEY_ADMIN, "key_registry": KEY_REGISTRY, "command_ledger": LEDGER},
         "roles": [
@@ -284,7 +353,8 @@ def build():
             {"role": OWNER, "member": MIGRATOR, "admin": False, "inherit": False, "set": True, "required": True},
             {"role": KEY_ADMIN, "member": OPERATOR, "admin": False, "inherit": False, "set": True, "required": False},
         ],
-        "required_migrations": [{"app": "catalog", "name": "0044_legacy_attribute_value_trigger_table_safe_guards"}],
+        "required_migrations": [{"app": "catalog", "name": "0044_legacy_attribute_value_trigger_table_safe_guards"},
+                               {"app": "catalog", "name": "0050_product_category_assignment_lock_order"}],
         "domain_tables": [
             {"name": "catalog_product", "columns": ["id", "created_at", "created_by_id", "category_id", "lifecycle_status"]},
             {"name": "catalog_productcategoryassignment", "columns": ["id", "product_id", "assignment_type"]},
@@ -314,6 +384,7 @@ def build():
         },
         "functions": functions,
         "table_defs": TABLE_DEFS,
+        "runtime_effective": runtime_effective(),
         "triggers": triggers,
         "role_state": [
             {"role": MIGRATOR, "owned": [], "privileges": [],

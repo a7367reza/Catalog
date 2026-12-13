@@ -14,7 +14,7 @@ from unittest import mock
 from pathlib import Path
 
 from ops.catalog_security_installer import build_manifest, installer
-from ops.catalog_security_installer.migration_bodies import body_sha256
+from ops.catalog_security_installer.migration_bodies import body_sha256, last_definition_before
 from ops.catalog_security_installer.tests import harness as h
 
 PKG = Path(installer.__file__).resolve().parent
@@ -38,7 +38,7 @@ class StaticTests(unittest.TestCase):
     def test_package_checksums_and_manifest_sha(self):
         manifest, sha, _ = installer.load_package()
         self.assertEqual(len(sha), 64)
-        self.assertEqual(manifest["installer_version"], 5)
+        self.assertEqual(manifest["installer_version"], 6)
 
     def test_manifest_function_hashes_match_migration_source(self):
         manifest = json.loads((PKG / "manifest.json").read_text())
@@ -97,6 +97,18 @@ class DbCase(unittest.TestCase):
         self.db = h.fresh_db()
         self.addCleanup(h.drop_db, self.db)
         self.dsn = h.as_dsn(self.db)
+        if getattr(self, "PRE_0050_SCHEMA", False):
+            self.restore_pre_0050(self.db)
+
+    def restore_pre_0050(self, db):
+        found = last_definition_before("catalog_product_category_assignment_insert_guard_fn", "0050_")
+        if found is None:
+            raise AssertionError("pre-0050 trigger definition not found")
+        _, head, body = found
+        sql = ("CREATE OR REPLACE FUNCTION public.catalog_product_category_assignment_insert_guard_fn()"
+               + head + "$pre0050$" + body + "$pre0050$;")
+        h.sh(sql, db)
+        h.sh("DELETE FROM public.django_migrations WHERE app = 'catalog' AND name = '0050_product_category_assignment_lock_order'", db)
 
     def install(self, **kw):
         return installer.install("objects", dsn=self.dsn, psql=h.PSQL, **kw)
@@ -125,7 +137,7 @@ class FreshInstallTests(DbCase):
         self.verify()
         row = self.q(f"SELECT prosecdef, pg_get_userbyid(proowner), proconfig::text, proacl::text FROM pg_proc WHERE oid = '{FN}'::regprocedure")
         self.assertEqual(row, 't|pinmarket_initial_history_writer|{"search_path=pg_catalog, public, pg_temp"}|{pinmarket_initial_history_writer=X/pinmarket_initial_history_writer}')
-        self.assertEqual(self.q("SELECT count(*), min(installer_version) FROM catalog_security.installer_state"), "1|5")
+        self.assertEqual(self.q("SELECT count(*), min(installer_version) FROM catalog_security.installer_state"), "1|6")
         self.assertEqual(self.q("SELECT pg_get_userbyid(nspowner), nspacl::text FROM pg_namespace WHERE nspname='catalog_security'"),
                          "pinmarket_key_registry|{pinmarket_key_registry=U/pinmarket_key_registry,pinmarket_verifier=U/pinmarket_key_registry,pinmarket_key_admin=U/pinmarket_key_registry,pinmarket_command_ledger=U/pinmarket_key_registry,pinmarket_runtime=U/pinmarket_key_registry}")
         writer = self.q("""SELECT string_agg(has_table_privilege('pinmarket_initial_history_writer', t, p)::text, ',')
@@ -278,7 +290,7 @@ class ReinstallTests(DbCase):
         before = _snap(self.db)
         with tempfile.TemporaryDirectory() as tmp:
             shutil.copytree(PKG / "sql", Path(tmp) / "sql")
-            shutil.copy(PKG / "manifest_v4.json", Path(tmp) / "manifest_v4.json")
+            shutil.copy(PKG / "manifest_v5.json", Path(tmp) / "manifest_v5.json")
             m = json.loads((PKG / "manifest.json").read_text())
             m["description"] = "tampered"
             (Path(tmp) / "manifest.json").write_text(json.dumps(m))

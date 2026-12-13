@@ -431,6 +431,7 @@ class KeyRegistryDriftTests(RegistryCase):
 
 @needs_db
 class UpgradeV1ToV2Tests(DbCase):
+    PRE_0050_SCHEMA = True
     """A genuine v1 installation (frozen copy of the v1 package) is upgraded in place; drift in the installed v1 state
     blocks the upgrade BEFORE any DDL; the upgrade never re-applies v1 objects."""
     FIX = Path(__file__).resolve().parent / "fixtures"
@@ -487,6 +488,7 @@ class UpgradeV1ToV2Tests(DbCase):
         self.install()
         other = h.fresh_db()
         self.addCleanup(h.drop_db, other)
+        self.restore_pre_0050(other)
         h.sh("DROP EXTENSION IF EXISTS pgsodium", other)
         installer.install("objects", dsn=h.as_dsn(other), psql=h.PSQL, manifest_path=self.V2)
         # the upgraded database legitimately carries one more (append-only) state row, so compare without state

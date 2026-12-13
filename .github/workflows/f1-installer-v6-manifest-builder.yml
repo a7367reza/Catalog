@@ -1,0 +1,70 @@
+name: F1 Installer v6 manifest candidate
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - f1/installer-v6-implementation
+    paths:
+      - "ops/catalog_security_installer/build_manifest.py"
+      - "ops/catalog_security_installer/manifest_v5.json"
+      - "ops/catalog_security_installer/sql/**"
+      - "catalog/migrations/**"
+      - ".github/workflows/f1-installer-v6-manifest-builder.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out tested commit
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build manifest from the committed v6 builder
+        run: python -m ops.catalog_security_installer.build_manifest
+      - name: Commit generated manifest to the isolated v6 branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF_NAME" != "f1/installer-v6-implementation" ]]; then
+            echo "::error::Manifest builder may write only to f1/installer-v6-implementation"
+            exit 1
+          fi
+          if ! git diff --quiet -- ops/catalog_security_installer/manifest.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add ops/catalog_security_installer/manifest.json
+            git commit -m "installer-v6: generate manifest from pinned builder"
+            git fetch origin "$GITHUB_REF_NAME"
+            git rebase "origin/$GITHUB_REF_NAME"
+            git push origin "HEAD:$GITHUB_REF_NAME"
+          fi
+      - name: Record v5 predecessor and v6 candidate checksums
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from ops.catalog_security_installer.installer import canonical_sha256
+          package = Path("ops/catalog_security_installer")
+          v5 = json.loads((package / "manifest_v5.json").read_text(encoding="utf-8"))
+          v6 = json.loads((package / "manifest.json").read_text(encoding="utf-8"))
+          print("v5 canonical SHA-256:", canonical_sha256(v5))
+          print("v6 canonical SHA-256:", canonical_sha256(v6))
+          print("v6 previous_manifest_sha256:", v6["previous_manifest_sha256"])
+          assert v6["installer_version"] == 6
+          assert v6["previous_manifest_sha256"] == canonical_sha256(v5)
+          PY
+      - name: Upload generated manifest candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-v6-manifest-candidate
+          path: ops/catalog_security_installer/manifest.json
+          if-no-files-found: error
+          retention-days: 7
